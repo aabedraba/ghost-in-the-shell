@@ -1,0 +1,1 @@
+Always use ASD-STE100 Simplified Technical English.
