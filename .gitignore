@@ -1,0 +1,9 @@
+.DS_Store
+
+# install.sh moves a conflicting global skill here rather than deleting it.
+skills-backup-*/
+
+# Third-party skills under .agents/skills and .claude/skills are committed on
+# purpose, even though skills-lock.json can restore them. They instruct an
+# agent, so an update should arrive as a diff I read before it changes
+# behavior, and a fresh clone should need no network.

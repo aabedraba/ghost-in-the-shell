@@ -1,0 +1,28 @@
+{
+  "name": "agent-memory",
+  "displayName": "Abdallah's agent memory",
+  "version": "0.1.0",
+  "description": "Writing, testing, and committing skills held to ASD-STE100 Simplified Technical English, plus a test-writer subagent.",
+  "author": {
+    "name": "Abdallah Abedraba"
+  },
+  "repository": "https://github.com/aabedraba/agent-memory",
+  "license": "MIT",
+  "keywords": [
+    "simplified-technical-english",
+    "asd-ste100",
+    "writing",
+    "testing",
+    "commits",
+    "typescript"
+  ],
+  "skills": [
+    "./skills/committing",
+    "./skills/writing-code-comments",
+    "./skills/writing-pr-descriptions",
+    "./skills/writing-simplified-technical-english",
+    "./skills/writing-tests",
+    "./skills/writing-user-facing-copy"
+  ],
+  "agents": ["./agents/test-writer.md"]
+}
