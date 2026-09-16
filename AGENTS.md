@@ -2,7 +2,7 @@
 
 **Prose.** Every word a person reads is ASD-STE100 Simplified Technical English: chat, code comments, commit messages, PR bodies, docs, error strings. Not identifiers, not code. Invoke `writing-simplified-technical-english` and run its check.
 
-**Commits.** Never name yourself in one. No `Co-Authored-By` for a model or a bot, no "Generated with" line, no session URL, no `AI:` note. Never pass `--author`, never write `git config user.*`, never work around a signing failure. The repository's git config is the only authority on identity, and a conditional include makes it differ per directory. Invoke `committing` for the message. Ask first before `push`, before `amend` on a pushed commit, before `rebase` or `reset --hard`, and before any commit on the default branch.
+**Commits.** Never name yourself in one. No `Co-Authored-By` for a model or a bot, no "Generated with" line, no session URL, no `AI:` note. Never pass `--author`, never write `git config user.*`, never work around a signing failure. The repository's git config is the only authority on identity, and a conditional include makes it differ per directory. Ask first before `push`, before `amend` on a pushed commit, before `rebase` or `reset --hard`, and before any commit on the default branch.
 
 **JavaScript and TypeScript.** Use `nub`, never `node`, `npm`, `npx`, `pnpm`, `yarn`, or `nvm`. Invoke `nub`.
 

@@ -32,54 +32,161 @@ fi
 # ---------------------------------------------------------------------------
 # 1. Skills
 #
-# Two sets live here. `skills/` holds the ones I wrote or vendored and edit by
-# hand. `.claude/skills/` and `.agents/skills/` hold third-party ones the
-# skills.sh CLI installed, pinned in skills-lock.json.
+# `skills/` holds every skill this repository distributes: the ones I wrote or
+# vendored, and the third-party ones that skills-lock.json pins. The lock is
+# the only boundary between the two. `.claude/skills/` holds the skills about
+# this repository itself. Claude Code loads that path when it opens this
+# directory, and nothing links it out.
 #
-# Both sets link into ~/.agents/skills, because that is the first directory
-# `sbx skills import` scans, and it follows a top-level symlink to a directory.
-# ~/.claude/skills then mirrors it the way the skills CLI does, so Claude Code
-# picks the skills up in every project.
+# Every skill in `skills/` links into ~/.agents/skills, because that is the
+# first directory `sbx skills import` scans, and it follows a top-level symlink
+# to a directory. ~/.claude/skills then mirrors it the way the skills CLI does,
+# so Claude Code picks the skills up in every project.
+#
+# The link always lives in the global store and points here. The repository is
+# the source. That keeps ~/.agents/skills and ~/.claude/skills in the place the
+# skills CLI expects, so `skills add` still works.
 # ---------------------------------------------------------------------------
 step "Skills"
 run mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
 
+MACHINE_LOCK="$HOME/.agents/.skill-lock.json"
+REPO_LOCK="$REPO/skills-lock.json"
+
+in_lock() { # in_lock <lockfile> <name>
+  [[ -f "$1" ]] || return 1
+  jq -e --arg n "$2" '.skills | has($n)' "$1" >/dev/null 2>&1
+}
+
+in_list() { # in_list <name> <items...>
+  local want="$1" n
+  shift
+  for n in "$@"; do [[ "$n" == "$want" ]] && return 0; done
+  return 1
+}
+
+# Land: the CLI-to-repository direction.
+#
+# A project-scoped `skills add` writes the pin into skills-lock.json and the
+# files into .claude/skills/<name>. Without an agent flag it writes them into
+# .agents/skills/<name> and links .claude/skills/<name> to that. The CLI has no
+# flag for another path. So a name the repository lock holds moves from either
+# path into skills/, and it replaces the copy there. An update arrives the same
+# way, and `git diff` then shows what changed upstream.
+for root in "$REPO/.claude/skills" "$REPO/.agents/skills"; do
+  [[ -d "$root" ]] || continue
+  for dir in "$root"/*/; do
+    dir="${dir%/}"
+    name="$(basename "$dir")"
+    in_lock "$REPO_LOCK" "$name" || continue
+    if [[ -L "$dir" ]]; then
+      info "drop ${dir#$REPO/} (a link the skills CLI made)"
+      run rm -f "$dir"
+      continue
+    fi
+    [[ -f "$dir/SKILL.md" ]] || continue
+    info "land $name -> skills/$name (was ${dir#$REPO/})"
+    run rm -rf "$REPO/skills/$name"
+    run mv "$dir" "$REPO/skills/$name"
+  done
+done
+if [[ $DRY -eq 0 && -d "$REPO/.agents" ]]; then
+  find "$REPO/.agents" -type d -empty -delete 2>/dev/null || true
+fi
+
+# Adopt: the machine-to-repository direction.
+#
+# A global `skills add` writes a new skill as a real directory in the global
+# store, and nothing carried it back here, so it lived on one machine only.
+# This step moves such a directory into skills/. The link step below then links
+# it back, so the round trip closes and a second machine gets the skill from a
+# clone. A name the machine lock holds came from upstream, so its pin joins
+# skills-lock.json below.
+declare -a ADOPTED=()
+for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+  [[ -d "$store" ]] || continue
+  for dir in "$store"/*/; do
+    dir="${dir%/}"
+    # A symlink already resolves into this repository. Only a real directory is new.
+    [[ -L "$dir" ]] && continue
+    [[ -f "$dir/SKILL.md" ]] || continue
+    name="$(basename "$dir")"
+    [[ -e "$REPO/skills/$name" || -e "$REPO/.claude/skills/$name" ]] && continue
+    info "adopt $name -> skills/$name (was ${store/#$HOME/~} only)"
+    run mv "$dir" "$REPO/skills/$name"
+    ADOPTED+=("$name")
+  done
+done
+
+# Carry the pin forward. A global `skills add` records a third-party skill in
+# the machine lock only, and skills-lock.json is what a fresh clone restores
+# from. So every pinned skill, and every adopted skill the machine lock knows,
+# takes its entry from the machine lock. An entry the machine lock has never
+# seen survives untouched. A skill the repository lock does not name is mine,
+# whatever the machine lock says, because a vendored skill keeps its old name.
+declare -a THEIRS=()
+for dir in "$REPO"/skills/*/; do
+  [[ -f "${dir}SKILL.md" ]] || continue
+  name="$(basename "${dir%/}")"
+  if in_lock "$REPO_LOCK" "$name" || in_list "$name" ${ADOPTED[@]+"${ADOPTED[@]}"}; then
+    in_lock "$MACHINE_LOCK" "$name" && THEIRS+=("$name")
+  fi
+done
+
+if [[ ${#THEIRS[@]} -gt 0 ]]; then
+  names="$(printf '%s\n' "${THEIRS[@]}" | jq -R . | jq -sc .)"
+  merged="$(mktemp)"
+  jq -s --argjson names "$names" '
+    .[0] as $repo | .[1] as $machine |
+    $repo | .skills = (
+      $repo.skills
+      + ($machine.skills
+         | with_entries(select(.key | IN($names[])))
+         | with_entries(.value |= (
+             {source, sourceType, sourceUrl, skillPath, skillFolderHash}
+             | with_entries(select(.value != null)))))
+      | to_entries | sort_by(.key) | from_entries)
+  ' "$REPO_LOCK" "$MACHINE_LOCK" > "$merged"
+  if cmp -s "$merged" "$REPO_LOCK"; then
+    info "ok   skills-lock.json"
+    rm -f "$merged"
+  else
+    info "pin  skills-lock.json picks up $(jq -r '.skills | keys | length' "$merged") skills"
+    if [[ $DRY -eq 1 ]]; then
+      rm -f "$merged"
+    else
+      mv "$merged" "$REPO_LOCK"
+    fi
+  fi
+fi
+
 # Upstream skills ship a manifest per agent under <skill>/agents/. I use Claude
 # only, and Claude reads the SKILL.md frontmatter instead, so those files are
-# inert here. `skills update` restores them, so prune on every run.
+# inert here. A new install restores them, so prune on every run.
 # This targets the yaml manifests by name. It never touches SKILL.md or a
 # reference file.
-for stale in $(find "$REPO/.claude/skills" "$REPO/.agents/skills" -path '*/agents/*' -name '*.yaml' 2>/dev/null); do
+for stale in $(find "$REPO/skills" "$REPO/.claude/skills" -path '*/agents/*' -name '*.yaml' 2>/dev/null); do
   info "prune ${stale#$REPO/}"
   run rm -f "$stale"
 done
 if [[ $DRY -eq 0 ]]; then
-  find "$REPO/.claude/skills" "$REPO/.agents/skills" -type d -name agents -empty -delete 2>/dev/null || true
+  find "$REPO/skills" "$REPO/.claude/skills" -type d -name agents -empty -delete 2>/dev/null || true
 fi
 
-declare -a SOURCES=()
-for root in "$REPO/skills" "$REPO/.agents/skills" "$REPO/.claude/skills"; do
-  [[ -d "$root" ]] || continue
-  for dir in "$root"/*/; do
-    [[ -f "${dir}SKILL.md" ]] || continue
-    SOURCES+=("${dir%/}")
-  done
+# A skill under .claude/skills is about this repository. Its location is the
+# whole rule: it loads here and never enters the global store. A name the lock
+# holds is a landing that a dry run did not move, so it is not reported here.
+for dir in "$REPO"/.claude/skills/*/; do
+  [[ -f "${dir}SKILL.md" ]] || continue
+  name="$(basename "${dir%/}")"
+  in_lock "$REPO_LOCK" "$name" && continue
+  info "hold $name in this repository only"
 done
 
-declare -a SEEN=()
-seen() { local n; for n in ${SEEN[@]+"${SEEN[@]}"}; do [[ "$n" == "$1" ]] && return 0; done; return 1; }
-
-for src in ${SOURCES[@]+"${SOURCES[@]}"}; do
+for src in "$REPO"/skills/*/; do
+  src="${src%/}"
+  [[ -f "$src/SKILL.md" ]] || continue
   name="$(basename "$src")"
-
-  # `skills/` wins over `.agents/skills/`, which wins over `.claude/skills/`.
-  # This also collapses .claude/skills/nub, which is a symlink to the .agents copy.
-  if seen "$name"; then
-    info "skip $name (already linked from a higher-priority source)"
-    continue
-  fi
-  SEEN+=("$name")
-
   target="$HOME/.agents/skills/$name"
 
   if [[ -L "$target" ]]; then
@@ -118,6 +225,23 @@ for src in ${SOURCES[@]+"${SOURCES[@]}"}; do
   else
     run ln -s "../../.agents/skills/$name" "$mirror"
   fi
+done
+
+# Sweep: a link into this repository whose skill no longer exists is dead. A
+# deleted skill would otherwise stay listed in /skills and in the sbx store.
+# Only a link this script or the skills CLI made is touched. ~/.agents comes
+# first, because the ~/.claude mirror points at it and dies with it. A name
+# that skills/ still holds is not dead, because the link step above re-points
+# it, and a dry run has to read the same way as the apply.
+for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+  for link in "$store"/*; do
+    [[ -L "$link" && ! -e "$link" ]] || continue
+    [[ -f "$REPO/skills/$(basename "$link")/SKILL.md" ]] && continue
+    raw="$(readlink "$link")"
+    [[ "$raw" == "$REPO/"* || "$raw" == ../../.agents/skills/* ]] || continue
+    info "sweep ${link/#$HOME/~} (dead link to $raw)"
+    run rm -f "$link"
+  done
 done
 
 # ---------------------------------------------------------------------------
@@ -169,8 +293,8 @@ done
 # ---------------------------------------------------------------------------
 # 4. Commit attribution
 #
-# The settings switch stops Claude Code adding its own trailer. AGENTS.md and
-# the committing skill cover the agents that do not read this file.
+# The settings switch stops Claude Code adding its own trailer. AGENTS.md
+# covers the agents that do not read this setting.
 #
 # `commit` and `pr` must be the empty string, not `false`. Claude Code types
 # them as the attribution text, and an empty string means "no text". A boolean

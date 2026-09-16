@@ -58,7 +58,7 @@ A commit records who is accountable, and that is the human.
 - Read `git config user.email` before your first commit here. A conditional include may resolve a different address in this directory than outside it.
 - A signing failure is a stop. Never use `--no-gpg-sign` and never turn signing off.
 
-This repository uses Conventional Commits, and CI validates them. Read `git log --format='%s' -20` and match the type, the scope, and the capitalization before you write one. Invoke the `committing` skill for the full rules.
+This repository uses Conventional Commits, and CI validates them. Read `git log --format='%s' -20` and match the type, the scope, and the capitalization before you write one.
 
 Ask first before `git push`, before `git commit --amend` on a pushed commit, and before any commit on the default branch.
 

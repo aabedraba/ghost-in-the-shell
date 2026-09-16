@@ -5,7 +5,7 @@ description: >
   Use ALWAYS before writing or editing user-facing copy, and whenever a code change adds or changes a string a person will see.
   Enforces a humane, neutral tone: no editorializing, no sales-y or edgy one-liners, no em-dashes, sentence case, plain language.
   Carries the rule that an error or an empty state must point to a next step, and the rules for naming a feature consistently.
-  Not for internal code comments (see `/writing-code-comments`), commit messages (see `/committing`), or variable names.
+  Not for internal code comments (see `/writing-code-comments`), commit messages, or variable names.
 ---
 
 # Writing user-facing copy

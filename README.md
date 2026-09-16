@@ -1,7 +1,6 @@
 # agent-memory
 
 My agent configuration, in one checkout. Skills I wrote or vendored, third-party skills pinned to a version, path-scoped rules, and a subagent. One script links it into every place an agent tool looks for it.
-
 ## The constraint that decides the layout
 
 Four transports carry this content, and they carry different things:
@@ -27,17 +26,27 @@ agent-memory/
 ├── AGENTS.md              always-on core: Simplified Technical English, commits, nub
 ├── CLAUDE.md              symlink to AGENTS.md, so Claude Code reads it too
 ├── install.sh             links this repo into ~/.claude, ~/.agents, and the sbx store
-├── build-kit.sh           generates sbx-kit/ from AGENTS.md + rules/ + settings, for sandboxes
+├── build-kit.sh           fills the generated half of sbx-kit/ from AGENTS.md, rules/, and the host git config
+├── sbx-kit/               the sbx mixin kit: a hand-written spec.yaml, scripts under files/home/, generated copies
 │
-├── skills/                MINE. Authored or vendored, edited by hand, no upstream
+├── skills/                every skill this repo distributes. The lock says which are upstream's
+│   ├── README.md          the two classes, and how a skill gets in and out
+│   ├── nub/               MINE. The command map for nub
 │   ├── writing-simplified-technical-english/
-│   ├── committing/
 │   ├── writing-code-comments/
 │   ├── writing-tests/
 │   │   ├── SKILL.md
 │   │   └── references/mistakes-we-make.md
 │   ├── writing-user-facing-copy/
-│   └── writing-pr-descriptions/
+│   ├── domain-modeling/   UPSTREAM. From here down, skills-lock.json names each one
+│   ├── gh-stack/
+│   ├── grill-with-docs/
+│   ├── grilling/
+│   ├── handoff/
+│   ├── receiving-code-review/
+│   ├── wait-what/
+│   └── writing-for-agents/
+├── skills-lock.json       the pin list. A name in it is upstream's, a name not in it is mine
 │
 ├── agents/
 │   └── test-writer.md     subagent that runs the writing-tests gate before it writes
@@ -47,22 +56,27 @@ agent-memory/
 │   ├── writing-code-comments.md   triggers on a source file
 │   └── writing-tests.md           triggers on a test file
 │
-├── .agents/skills/        THEIRS. Installed by the skills.sh CLI
-├── .claude/skills/        THEIRS. Same, plus symlinks the CLI made
-├── skills-lock.json       the pin list for everything under THEIRS
+├── .claude/skills/        skills about this repository. Claude Code loads them here, nothing links them out
+│   ├── README.md
+│   └── syncing-skills/
 │
 ├── templates/project/
 │   └── CLAUDE.md          starter to commit into a project, so it reaches a sandbox
 │
-├── tooling/javascript.md  my own reference note on nub
 └── memory/                hand-curated notes. NOT Claude's auto-memory, see below
 ```
 
-`skills/` and `.agents/skills/` hold different classes of thing. `skills/` is content I own and edit. `.agents/skills/` and `.claude/skills/` are third-party installs, restorable from `skills-lock.json`. Never edit a `SKILL.md` in that tree, because the next `skills update` overwrites the change. Fork it into `skills/` instead.
+One directory holds every skill I distribute, and `skills-lock.json` is the only line through it. A skill the lock names is upstream's. The `skills` CLI fetched it, and the next install of that skill replaces the directory, so never edit it. To make it mine, delete its entry from the lock. A skill the lock does not name is mine, and this repository is its upstream.
 
-The one exception is automated. Upstream skills ship a manifest per agent under `<skill>/agents/*.yaml`, for Codex and other agents. I use Claude only, and Claude reads the `SKILL.md` frontmatter instead, so those files are inert here. `install.sh` prunes them on every run, which keeps them out after an update.
+`.claude/skills/` holds the skills about this repository itself. Claude Code loads that path when it opens this directory, which is all the reach such a skill needs, and `install.sh` never links a skill from there into the global store. The location is the whole rule.
 
-Vendoring is one-way. Once a skill in `skills/` is edited it has no upstream, so it cannot be updated automatically. `writing-code-comments`, `writing-tests`, `writing-user-facing-copy`, and `writing-pr-descriptions` came from [PostHog](https://github.com/PostHog/posthog) and are edited: the Django, ClickHouse, kea, and Python parts are gone, and the test skill is retargeted to TypeScript and vitest.
+Both directories carry a `README.md` with these rules, so the answer sits where you trip over the question rather than only here.
+
+The `skills` CLI has no flag for an install path. A project-scoped `skills add` writes the pin into `skills-lock.json` and the files into `.claude/skills/<name>`. `install.sh` moves every directory there that the lock names into `skills/`, and it replaces the copy. An update arrives the same way, as a `git diff` I read before I commit it.
+
+Upstream skills ship a manifest per agent under `<skill>/agents/*.yaml`, for Codex and other agents. I use Claude only, and Claude reads the `SKILL.md` frontmatter instead, so those files are inert here. `install.sh` prunes them on every run, which keeps them out after an update.
+
+Vendoring is one-way. Once a skill in `skills/` is edited it has no upstream, so it cannot be updated automatically. `writing-code-comments`, `writing-tests`, and `writing-user-facing-copy` came from [PostHog](https://github.com/PostHog/posthog) and are edited: the Django, ClickHouse, kea, and Python parts are gone, and the test skill is retargeted to TypeScript and vitest.
 
 ## Install
 
@@ -71,14 +85,16 @@ Vendoring is one-way. Once a skill in `skills/` is edited it has no upstream, so
 ./install.sh             # apply
 ```
 
-It does six things:
+It does eight things:
 
-1. Links every skill, mine and theirs, into `~/.agents/skills/<name>`, then mirrors `~/.claude/skills/<name>` to it. `~/.agents/skills` is the first directory `sbx skills import` scans, and it follows a top-level symlink to a directory.
-2. Links `rules/` to `~/.claude/rules/agent-memory`. A symlink is the only way to share rules, because a plugin cannot carry them.
-3. Links each file in `agents/` into `~/.claude/agents/`, which makes the subagent available in every project.
-4. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
-5. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
-6. Rebuilds `sbx-kit/` from `AGENTS.md` and `rules/`, then runs `sbx skills import --force`.
+1. Lands what a project-scoped `skills add` wrote. A directory in `.claude/skills/` that `skills-lock.json` names moves into `skills/` and replaces the copy there.
+2. Adopts any skill that exists only on this machine. A global `skills add` writes a new skill as a real directory in `~/.agents/skills` or `~/.claude/skills`, and nothing carried it back here. This step moves such a directory into `skills/`, so a clone on a second machine gets it. It then refreshes `skills-lock.json` from `~/.agents/.skill-lock.json` for every skill the repository lock names, and for every adopted skill the machine lock knows, so the pin travels with the skill. An entry the machine lock has never seen survives untouched.
+3. Links every skill in `skills/` into `~/.agents/skills/<name>`, then mirrors `~/.claude/skills/<name>` to it. `~/.agents/skills` is the first directory `sbx skills import` scans, and it follows a top-level symlink to a directory. A skill in `.claude/skills/` is held back from both stores. A dead link into this repository, left by a deleted skill, is swept.
+4. Links `rules/` to `~/.claude/rules/agent-memory`. A symlink is the only way to share rules, because a plugin cannot carry them.
+5. Links each file in `agents/` into `~/.claude/agents/`, which makes the subagent available in every project.
+6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
+7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
+8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
@@ -103,7 +119,9 @@ Pick one per machine. Both at once loads the skills in `skills/` twice.
 
 ## Adding things
 
-**A skill of my own.** Create `skills/<name>/SKILL.md`, add the path to the `skills` array in `.claude-plugin/plugin.json`, then run `./install.sh`. Write the frontmatter `description` for the model that has to decide whether to invoke it: say what it does, when to use it, and what it is not for.
+**A skill of my own.** Create `skills/<name>/SKILL.md`, then run `./install.sh`. The `skills` array in `.claude-plugin/plugin.json` is a separate decision: add the path only if the skill is worth sharing. A skill tied to one project stays out of the array and reaches my machines through the symlink alone. Write the frontmatter `description` for the model that has to decide whether to invoke it: say what it does, when to use it, and what it is not for.
+
+**A skill about this repository.** Create `.claude/skills/<name>/SKILL.md`. Claude Code loads it when it opens this directory, and nothing links it out.
 
 **A third-party skill.** Install it project-scoped, so `skills-lock.json` records the pin:
 
@@ -112,7 +130,7 @@ nub dlx skills add <owner>/<repo> -s <skill> -s <other-skill> -a claude-code -y
 ./install.sh
 ```
 
-Repeat `-s` per skill. A comma-separated list is rejected, and the agent id is `claude-code`, not `claude`. Restore on a new machine with `nub dlx skills experimental_install`.
+Repeat `-s` per skill. A comma-separated list is rejected, and the agent id is `claude-code`, not `claude`. The CLI writes the files into `.claude/skills/`, and `install.sh` moves them into `skills/`. The same two commands update a pinned skill. A fresh clone needs no restore step, because the skill directories are committed.
 
 **A rule.** Add `rules/<topic>.md`. Give it `paths:` frontmatter unless it genuinely applies to every session, because a rule without `paths` loads at startup in every project and spends context there. Keep the content in a skill and let the rule point at it.
 
@@ -134,7 +152,7 @@ So `test-writer` does not exist inside a sandbox. The `writing-tests` skill it w
 
 Committing `CLAUDE.md` to a work repository needs approval. A **kit** closes the gap from outside the repository instead, so nothing is committed anywhere.
 
-`build-kit.sh` generates `sbx-kit/` from `AGENTS.md` and `rules/`, and `install.sh` rebuilds it on every run so it cannot drift.
+The kit is a directory. `spec.yaml` and the scripts under `sbx-kit/files/home/.local/lib/agent-memory/` are written by hand. `build-kit.sh` writes the rest: a copy of `AGENTS.md` as `files/home/.claude/CLAUDE.md`, copies of `rules/`, and two git config files. `install.sh` runs it on every run so the copies cannot drift, and `.gitignore` keeps them out of the repository.
 
 ```sh
 sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
@@ -151,10 +169,11 @@ Verified inside a fresh `claude` sandbox: `~/.claude/CLAUDE.md`, all three rules
 | `rules/` | yes | the kit |
 | The `attribution` key in `~/.claude/settings.json` | yes | the kit, with a `jq` merge |
 | The commit signing rule for work repositories | yes | the kit, with a git `includeIf` |
+| Worktrunk, as the `wt` binary and the Claude Code plugin | yes | the kit, with an install command |
 
 ### The attribution setting
 
-sbx owns `~/.claude/settings.json`. The `claude` agent spec writes the whole file at create time, with the theme, the model, and the `bypassPermissions` flags. A `setup.files` entry at that path either loses to that write or replaces those flags, so the kit merges one key instead:
+sbx owns `~/.claude/settings.json`. The `claude` agent spec writes the whole file at create time, with the theme, the model, and the `bypassPermissions` flags. A `setup.files` entry at that path either loses to that write or replaces those flags, so `attribution.sh` merges one key instead:
 
 ```json
 { "attribution": { "commit": "", "pr": "", "sessionUrl": false } }
@@ -184,7 +203,7 @@ sbx writes the container's `~/.gitconfig` with the resolved identity for the wor
 - The ssh agent is forwarded, and it holds the key. Check with `sbx exec <name> -- ssh-add -l`.
 - A bind-mounted workspace keeps its host path inside the container, so the same `includeIf` pattern still selects the work repositories.
 
-So `build-kit.sh` reads the pattern out of `~/.gitconfig`, expands the `~` to the absolute host home, and puts two things in the kit. A `setup.files` entry writes `/home/agent/.gitconfig-unikraft`, and a command registers the `includeIf` in the container's `~/.gitconfig`.
+So `build-kit.sh` reads the pattern out of `~/.gitconfig`, expands the `~` to the absolute host home, and writes two files under `files/home/`. `.gitconfig-unikraft` holds the signing config and the public key. `.gitconfig-agent-memory` holds the `includeIf` for that pattern. One static install command registers the second file as `include.path` in the container's `~/.gitconfig`. git ignores an include whose file is absent, so the command is safe on a host with no work rule.
 
 `user.signingkey` is a literal `key::ssh-ed25519 AAAA...`, not a path, because the container has no `~/.ssh`. git then asks the forwarded agent to sign. Verified in a sandbox: a repository under the work path resolves `commit.gpgsign=true` and the commit carries a `gpgsig` header, and a repository outside that path leaves `commit.gpgsign` unset.
 
@@ -194,37 +213,66 @@ The kit does not copy the work config itself. That file also sets the work email
 
 `templates/project/CLAUDE.md` is still there for a repository you *can* commit to, where a teammate should inherit the conventions. The kit is the route when you cannot, or when the preferences are only yours.
 
+### Worktrunk in a sandbox
+
+`wt` manages git worktrees, and its Claude Code plugin is what makes the agent reach for it. The kit installs both.
+
+The sandbox image holds no `xz`, no `apt`, and no `cargo`, so worktrunk's own installer script fails: it unpacks a `.tar.xz`. Python holds the `lzma` module, so `worktrunk.sh` fetches the release asset, checks the sha256, and unpacks it without `xz`. The two binaries go to `~/.local/bin`, which is already on the sandbox PATH.
+
+The plugin comes from worktrunk's own marketplace:
+
+```sh
+claude plugin marketplace add max-sixty/worktrunk
+claude plugin install worktrunk@worktrunk --scope user --yes
+```
+
+It carries two skills, `worktrunk` and `wt-switch-create`. They route worktree creation through `wt switch --create` and not through `git worktree`. It also carries the hooks that mark an active session in `wt list`. So `AGENTS.md` needs no rule for `wt`.
+
+`claude plugin install` declares `extraKnownMarketplaces` and `enabledPlugins` in `~/.claude/settings.json`, which sbx owns and can re-seed. So `worktrunk-plugin.sh` runs at startup as well as at install, the same as the attribution merge. Both halves are idempotent, and each one exits 0 when the work is already done or when the network is not available.
+
+`worktrunk.sh` takes the release as its one argument. The kit argument `worktrunk_version` supplies it, and it defaults to `latest`. Pin one version with `--kit-arg worktrunk_version=v0.77.0` at create. The upstream `.sha256` file checks the asset in both cases.
+
+Verified in a fresh sandbox: `wt v0.77.0`, and `claude plugin list` shows `worktrunk@worktrunk` as enabled. `wt list` reads the mounted workspace, and all of it survives a container restart.
+
+The statusline is the one piece the kit leaves out. `"statusLine": {"type": "command", "command": "wt list statusline --format=claude-code"}` in `~/.claude/settings.json` shows the worktree state, the model, and the context use. Add it to the same `jq` merge if you want it.
+
 ### The kit spec
 
-`sbx kit` is experimental and undocumented. The schema below came from probing the binary's strict YAML parser, so treat it as observed rather than official. `spec.yaml` is generated as JSON, because YAML is a superset of JSON and that removes every escaping bug.
+`sbx kit` is experimental, and Docker documents it. The normative text is [SPEC-v2.md](https://github.com/docker/sbx-kits-contrib/blob/main/spec/SPEC-v2.md) in `docker/sbx-kits-contrib`, and that repository holds the kits to copy from. A kit is a directory with a `spec.yaml` and an optional `files/` directory:
 
-| Field | Value |
+| Piece | What it does |
 | --- | --- |
-| `schemaVersion` | `"1"` or `"2"` |
-| `kind` | `sandbox` or `mixin`. Use `mixin` to extend an agent |
-| `name`, `version`, `description` | strings |
-| `setup.files[]` | `{path (absolute, required), content, mode}`. No other field, so a file has no `user` and no append mode |
-| `setup.install[]` | `{command (a shell string), user, description}`. Runs at create time, after the agent spec's own install |
-| `setup.startup[]` | `{command (an argv array), user, description}`. Runs at every container start |
-| `environment.variables` | a map |
-| `agentInstructions.content` | a string. **Unverified**, see below |
-| `credentials` | not explored |
+| `files/home/<path>` | Lands in `/home/agent/<path>` at create. A later kit wins. Only `home` and `workspace` are valid targets |
+| `setup.install[]` | `{command (a shell string), user, description}`. Runs once at create, after the agent spec's own install |
+| `setup.startup[]` | `{command (an argv array), user, description, background}`. Runs at every container start |
+| `setup.files[]` | `{path (absolute), content, mode, onlyIfMissing}`. Inline content, for a file that needs `${WORKDIR}` |
+| `requires.agent` | The base agent this mixin composes onto |
+| `args` | Declared arguments, each with a `default` or `required: true`. `${{ kit.args.<name> }}` substitutes before decode |
+| `agentInstructions.content` | For a mixin, the spec says it lands in `kits-memory/<kit-name>.md`. This repo does not use it, see below |
 
-The two command blocks take different `command` shapes, which the parser does not forgive. `setup.install` wants a string and rejects an array. `setup.startup` wants an array and rejects a string. A kit command can run as root with `user: "0"`, and a `setup.files` entry cannot, so a file outside `/home/agent` needs a command.
+Three facts shape this kit:
 
-`agentInstructions.content` is the field that looks right for `AGENTS.md`, and this repo deliberately does not use it. It left nothing on disk in either a `shell` or a `claude` sandbox, so it presumably reaches the agent at launch where `sbx exec` cannot observe it. An injected file is verifiable, so `AGENTS.md` goes in through `setup.files`. Using both would risk loading the text twice.
+- A file under `files/home/` arrives with mode 0644, whatever its mode on disk. So each script runs as `sh <path>`, never as an executable.
+- A symlink that resolves outside the kit directory fails validation. So `build-kit.sh` copies `AGENTS.md` and `rules/` and does not link them.
+- The two command blocks take different `command` shapes. `setup.install` wants a string and rejects an array. `setup.startup` wants an array and rejects a string. A command can run as root with `user: "0"`, and a `files/home/` entry cannot leave `/home/agent`, so a file outside it needs a command.
+
+`agentInstructions.content` is the field that looks right for `AGENTS.md`, and this repo deliberately does not use it. It left nothing visible under `/home/agent` in a probe, so it presumably reaches the agent at launch where `sbx exec` cannot observe it. A file under `files/home/.claude/` is verifiable, so `AGENTS.md` goes in that way. Both together would risk a second copy of the text.
 
 ### Other sandbox facts
 
 - `sbx skills import` **skips a symlink inside a skill folder**, so a skill directory must hold real files. A top-level symlink to a directory *is* followed, which is what makes the `install.sh` link farm work.
 - `sbx reset` clears the skills store, so re-run `./install.sh` after one.
+- `sbx skills import` adds and replaces, and never removes. After you delete a skill, `sbx skills rm --force <name>` takes it out of the store. The `syncing-skills` skill carries the checks.
 - The sandbox home is `/home/agent` and the user is `agent`. `build-kit.sh` hardcodes this. Re-check with `sbx exec <name> -- sh -lc 'echo $HOME'` if a future sbx release changes it.
 
 ## Third-party sources
 
-- [`mattpocock/skills`](https://github.com/mattpocock/skills): `grill-with-docs`, `grilling`, `domain-modeling`, `wait-what`, `handoff`. `grill-with-docs` is a three-line stub that calls `grilling` and `domain-modeling`, so all three have to be installed together.
-- [`nubjs/nub`](https://github.com/nubjs/nub): the `nub` skill.
+- [`mattpocock/skills`](https://github.com/mattpocock/skills): `grill-with-docs`, `grilling`, `domain-modeling`, `wait-what`, `handoff`, `writing-for-agents`. `grill-with-docs` is a three-line stub that calls `grilling` and `domain-modeling`, so all three have to be installed together.
+- [`github/gh-stack`](https://github.com/github/gh-stack): the `gh-stack` skill.
+- [`cloudflare/workerd`](https://github.com/cloudflare/workerd): the `receiving-code-review` skill.
 - [PostHog](https://github.com/PostHog/posthog): the four writing skills and the `test-writer` agent, all vendored and edited.
+
+The `nub` skill is mine. The upstream one from `nubjs/nub` was long, and the short command map I kept as a note served better, so the note became the skill.
 
 ## Memory
 

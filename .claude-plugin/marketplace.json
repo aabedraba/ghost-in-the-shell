@@ -9,7 +9,7 @@
     {
       "name": "agent-memory",
       "source": "./",
-      "description": "Writing, testing, and committing skills held to ASD-STE100 Simplified Technical English, plus a test-writer subagent.",
+      "description": "Personal skills",
       "category": "productivity",
       "keywords": ["writing", "testing", "commits", "simplified-technical-english"]
     }

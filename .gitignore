@@ -3,7 +3,13 @@
 # install.sh moves a conflicting global skill here rather than deleting it.
 skills-backup-*/
 
-# Third-party skills under .agents/skills and .claude/skills are committed on
-# purpose, even though skills-lock.json can restore them. They instruct an
-# agent, so an update should arrive as a diff I read before it changes
-# behavior, and a fresh clone should need no network.
+# Third-party skills under skills/ are committed on purpose, even though
+# skills-lock.json can restore them. They instruct an agent, so an update
+# must arrive as a diff I read before it changes behavior, and a fresh clone
+# must need no network.
+
+# build-kit.sh generates these from AGENTS.md, rules/, and the host's git
+# config. The hand-written half of the kit, spec.yaml and the scripts under
+# files/home/.local/lib, is committed.
+sbx-kit/files/home/.claude/
+sbx-kit/files/home/.gitconfig-*

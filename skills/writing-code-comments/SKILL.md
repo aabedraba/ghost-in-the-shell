@@ -5,7 +5,7 @@ description: >
   Use ALWAYS before writing or editing a comment in any language (TypeScript, JavaScript, Go, Rust, Python, SQL, shell), and when reviewing a diff that adds comments.
   Removes the comment types that clutter a codebase: narration that restates the code, change-history and chat-context notes ("previously did X", "per PR #123", "AI:"), perishable measurements and current-state stamps ("~20 min build", "currently", "today"), commented-out code, and docstrings that repeat the signature.
   Keeps the ones that earn their place: a non-obvious why, a warning about a non-local consequence, a pointer to context a future reader cannot reconstruct.
-  Not for user-facing copy (see `/writing-user-facing-copy`) or commit messages (see `/committing`).
+  Not for user-facing copy (see `/writing-user-facing-copy`) or commit messages.
 ---
 
 # Writing code comments

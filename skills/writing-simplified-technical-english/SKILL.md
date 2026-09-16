@@ -1,18 +1,19 @@
 ---
 name: writing-simplified-technical-english
 description: >
-  Carries the actual rules of ASD-STE100 Simplified Technical English, so "use Simplified Technical English" stops being a label and becomes a checkable shape.
-  Use ALWAYS before writing prose a person reads: a chat reply, a code comment, a commit message, a PR body, a docstring, a README, a design note, an error string.
-  Holds the rules that survive into software writing (active voice, simple tenses, no -ing clauses, keep the articles, noun strings of at most three words, one instruction per sentence, 20 words procedural and 25 descriptive, one topic per paragraph, consistent terms, no idioms) and the rewrite patterns for the two that are hardest in prose about code: the passive and the -ing form.
+  Carries the rules of ASD-STE100 Simplified Technical English, each with the cue that detects a breach. Makes "use Simplified Technical English" a pass you run, not a label you claim.
+  Use ALWAYS before you write prose a person reads: a chat reply, a code comment, a commit message, a docstring, a README, a design note, an error string.
   Also says which rules do not transfer, so nobody applies aircraft-manual rules to a variable name.
-  For the gate on whether a comment should exist at all use `/writing-code-comments`; for product copy use `/writing-user-facing-copy`; for a PR body use `/writing-pr-descriptions`.
+  For the gate on whether a comment should exist at all use `/writing-code-comments`; for product copy use `/writing-user-facing-copy`.
 ---
 
 # Writing Simplified Technical English
 
-ASD-STE100 is a controlled-language standard: 53 writing rules plus a dictionary of about 900 approved words, each carrying one meaning and one part of speech. It exists so that a reader who is tired, rushed, or reading in a second language gets the sentence right on the first pass.
+ASD-STE100 is a controlled-language standard: 53 writing rules plus a dictionary of about 900 approved words. Each word carries one meaning and one part of speech. The standard exists so that a reader who is tired, rushed, or new to English gets the sentence right on the first pass.
 
-Two things it is not. It is not brevity. A rule-following sentence is often *longer* than the clever one it replaces, because a connective costs more words than a dash. It is not a tone. Nothing here asks for a friendly or a formal voice.
+Two things it is not. It is not brevity. A sentence that obeys the rules is often *longer* than the clever one it replaces, because a connective costs more words than a dash. It is not a tone. Nothing here asks for a friendly or a formal voice.
+
+Every rule below carries a **cue**: the mechanical thing you search for, or count, to find a breach. The cue is what makes the rule checkable. Feel is not a cue.
 
 ## What this applies to
 
@@ -30,25 +31,29 @@ The dictionary is licensed, so the approved-word list is not reproduced here. Vo
 
 ## The rules that carry
 
-### 1. Active voice, with a stated subject
+### 1. Name the thing that acts
 
-Name the thing that acts. The passive hides it, and a reader who cannot tell who acts cannot check the claim.
+Write the actor as the subject. The passive hides the actor, and a reader who cannot tell who acts cannot check the claim.
 
 - Bad: `The cache is invalidated when the key changes.`
 - Good: `A key change invalidates the cache.`
 
 Keep the passive only where the actor is genuinely unknown or genuinely irrelevant: `The connection was closed before the handshake finished.`
 
-### 2. Simple tenses only
+**Cue:** search for `is`, `was`, `were`, and `been` in front of a past participle.
 
-Use the present, past, and future simple. Do not use the perfect or the progressive.
+### 2. Use the simple tenses
+
+Use the present, past, and future simple. The perfect and the progressive both blur when the thing happened.
 
 - Bad: `The client has been retrying since the pool was exhausted.`
 - Good: `The client retries because the pool is empty.`
 
-### 3. No `-ing` clauses
+**Cue:** search for `has`, `have`, `had`, `is being`, and `was being` as helper verbs.
 
-This is the rule that changes software prose the most, because participles are how most of us write about code. Replace the participle with a relative clause, an infinitive, or a second sentence.
+### 3. Turn a participle into a relative clause
+
+This rule changes software prose the most, because participles are how most of us write about code. Use a relative clause, an infinitive, or a second sentence instead.
 
 | Instead of | Write |
 | --- | --- |
@@ -60,38 +65,52 @@ This is the rule that changes software prose the most, because participles are h
 
 A noun that is an `-ing` word in name only is fine: `a string`, `a setting`, `a warning`, `logging` as the name of a subsystem.
 
+**Cue:** search for `ing`. For each hit, decide: real noun, or participle to rewrite?
+
 ### 4. Keep the articles
 
-Do not drop `a`, `an`, or `the` to sound terse. Headline grammar reads as machine output.
+Write `a`, `an`, and `the` in full. Headline grammar saves three characters and reads as machine output.
 
 - Bad: `Handler drops request when queue full.`
 - Good: `The handler drops the request when the queue is full.`
 
-### 5. Noun strings of at most three words
+**Cue:** find a sentence that starts with a bare noun.
 
-Break a longer one with a preposition. Long noun stacks force the reader to guess which word modifies which.
+### 5. Hold a noun string to three words
+
+Break a longer one with a preposition. A long noun stack forces the reader to guess which word modifies which.
 
 - Bad: `the flag evaluation column codec`
 - Good: `the codec on the flag evaluation column`
 
-### 6. One instruction per sentence
+**Cue:** find a run of four or more nouns.
+
+### 6. Put one instruction in one sentence
 
 In anything procedural, one sentence carries one action. Two actions share a sentence only when they happen at the same time.
 
 - Bad: `Run the migration and then restart the worker and check the log.`
 - Good: three sentences, or a numbered list.
 
-### 7. Length ceilings
+**Cue:** count the imperative verbs in the sentence. More than one, so split it.
 
-20 words for a procedural sentence. 25 for a descriptive one. Count when a sentence looks long; split it at the ceiling rather than trimming adjectives.
+### 7. Stop at the length ceiling
 
-### 8. One topic per paragraph, at most six sentences
+20 words for a procedural sentence. 25 for a descriptive one. Split the sentence at the ceiling rather than trim its adjectives.
 
-If a paragraph turns to a second topic, start a new one.
+**Cue:** count the words in the longest sentence.
 
-### 9. The same word for the same thing, every time
+### 8. Give a paragraph one topic and at most six sentences
 
-Never vary a term for style. If it is a `token` in one line, it is not a `credential` in the next. Pick the term once, then repeat it. This is the rule that a thesaurus habit breaks most often.
+If a paragraph turns to a second topic, start a new paragraph.
+
+**Cue:** read the first and last sentence of each paragraph. If they sit on different topics, split it.
+
+### 9. Use the same word for the same thing, every time
+
+Pick the term once, then repeat it. If it is a `token` in one line, it stays a `token` in the next, never a `credential`. A thesaurus habit breaks this rule more often than any other.
+
+**Cue:** list the nouns that name one thing. If the list holds two, pick one and replace the other.
 
 ### 10. Put the condition first
 
@@ -100,25 +119,37 @@ Never vary a term for style. If it is a `token` in one line, it is not a `creden
 
 The reader needs to know whether the instruction applies before they read what it is.
 
-### 11. No idioms, no figurative language, no jokes
+**Cue:** find a sentence whose `if` arrives after its instruction.
 
-`Fall back to`, `under the hood`, `out of the box`, `bite the bullet`, `hand-wavy`, `foot-gun`. Say the literal thing. `Fall back to` becomes `use X instead`.
+### 11. Say the literal thing
 
-### 12. No em-dash
+`Fall back to`, `under the hood`, `out of the box`, `bite the bullet`, `hand-wavy`, `foot-gun`: each one asks the reader to translate. `Fall back to` becomes `use X instead`. A joke and a figure of speech cost the same translation.
 
-The construction to kill is the clipped two-part phrase joined by a dash: `batch here — it avoids the N+1`. Use a real connective: `because`, `so that`, `which means`, `to avoid`. A hyphen, a comma, a colon, or two sentences all work. Do not substitute an en-dash.
+**Cue:** find a phrase whose words do not mean what the sentence means.
 
-### 13. Say `must`, not `should` or `may`
+### 12. Join two clauses with a connective
 
-For a requirement, write `must`. Reserve `can` for ability and `may` for genuine permission. `Should` leaves the reader guessing whether they have a choice.
+The construction to replace is the clipped two-part phrase held together by a dash: `batch here — it avoids the N+1`. Write `because`, `so that`, `which means`, or `to avoid`. A hyphen, a comma, a colon, or two sentences all work. An en-dash is the same construction and fails the same way.
 
-### 14. Write commands as imperatives
+**Cue:** search for `—` and `–`.
+
+### 13. Say `must` for a requirement
+
+Reserve `can` for ability and `may` for genuine permission. `Should` does not tell the reader whether they have a choice.
+
+**Cue:** search for `should`.
+
+### 14. Write a command as an imperative
 
 `Open the valve.` Not `The valve should be opened.` Not `You will want to open the valve.`
 
+**Cue:** search for `you will`, `you want`, and `should be`.
+
 ### 15. Define an abbreviation on first use
 
-Unless it is a technical name the reader certainly knows in this repo.
+Skip this only for a technical name the reader certainly knows in this repo.
+
+**Cue:** find the first use of each short capitalized form.
 
 ## What does not transfer
 
@@ -127,28 +158,18 @@ Be honest about the edges, so nobody applies the standard where it does not belo
 - **The safety-instruction rules.** The standard has a whole section for warnings and cautions in maintenance manuals. Software prose rarely has a hazard to place before a step.
 - **The dictionary.** Licensed, and not reproduced. Technical names and technical verbs are allowed outside it in any case, which covers most identifiers we write about.
 - **Identifiers and code.** Rule 3 does not rename `mapping` to `map`. Rule 4 does not put an article in a function name.
-- **Quoted text.** An error string you quote, a log line, a user's words, an upstream doc: reproduce it exactly. Do not rewrite a quotation into STE.
+- **Quoted text.** An error string you quote, a log line, a user's words, an upstream doc: reproduce it exactly. Reproduce a quotation as it stands.
 
 ## The check
 
-Run this over a draft before you send it. It is faster than re-reading for feel.
+Run the 15 cues over the draft before you send it. This is faster than a re-read for feel, and it finds what a re-read misses.
 
-1. Does any sentence hide its actor? Rewrite it in active voice.
-2. Does any sentence use `has`, `have`, `had`, `is being`, or `was being` as a helper? Move it to a simple tense.
-3. Search the draft for `ing`. For each hit, decide: real noun, or participle to rewrite?
-4. Does any sentence start with a bare noun where an article belongs?
-5. Is there a run of four or more nouns? Break it with a preposition.
-6. Does any sentence carry two instructions? Split it.
-7. Count the words in the longest sentence. Over 25 descriptive, or 20 procedural, split it.
-8. Does any paragraph change topic halfway? Split it.
-9. Did the same thing get two names? Pick one and repeat it.
-10. Does a sentence put its instruction before its condition? Swap them.
-11. Search for `—`. Replace each with a connective.
-12. Is there an idiom, a joke, or a figure of speech? Say the literal thing.
-13. Does a requirement say `should`? Change it to `must`, or admit it is optional.
+Start with the five cues that are a plain text search, because they cost one pass each and need no judgment: `ing`, `—`, `should`, `has`, `you will`.
+
+The draft is done when every one of the 15 cues comes back clean. A draft that reads well is not done.
 
 ## Why it holds
 
-The scanning research behind the length and front-loading rules is in `/writing-pr-descriptions`. The standard itself is [ASD-STE100](https://www.asd-ste100.org/), Issue 9, January 2025. The 25-word ceiling is the standard's limit for descriptive text and 20 is its limit for procedural text.
+The standard is [ASD-STE100](https://www.asd-ste100.org/), Issue 9, January 2025. The 25-word ceiling is its limit for descriptive text and 20 is its limit for procedural text.
 
-Rule 9 is the one with the largest payoff per unit of effort, and the one a language model breaks most readily, because varying a word for style is a habit that reads as good writing everywhere else.
+Rule 9 returns the most for the effort it costs, and a language model breaks it more readily than any other. A model varies a word for style, and that habit reads as good writing everywhere else.
