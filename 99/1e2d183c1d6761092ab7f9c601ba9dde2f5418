@@ -1,0 +1,142 @@
+sbx-kit/files/home/.local/lib/agent-memory/attribution.sh
+  s_01687aa692730f::t_74cc0f433ea1c9 1-20
+skills/writing-user-facing-copy/SKILL.md
+  s_12cfac6ac119a0::t_625e0d3c1e66d7 8
+templates/project/CLAUDE.md
+  s_12cfac6ac119a0::t_59bcca731d9ca3 61
+skills/writing-simplified-technical-english/SKILL.md
+  s_12cfac6ac119a0::t_b27945e472e6bd 4
+  s_12cfac6ac119a0::t_d15d58ddf8f9b7 5,7,16,34,36,43-45,47,52-54,56,68-69,72,77-79,81,86-88,95-101,103,105,107,109,111-113,122-130,132,134,136,140,142,146-147,150-152,161,165-169,173
+  s_12cfac6ac119a0::t_1dc000fa57dcbe 12,14
+  s_12cfac6ac119a0::t_f987035e19c5f7 138
+  s_12cfac6ac119a0::t_3a47019b0be929 175
+  s_12cfac6ac119a0::t_abca7bfac487bd 15
+AGENTS.md
+  s_12cfac6ac119a0::t_a55ef7deca3302 5
+sbx-kit/files/home/.local/lib/agent-memory/worktrunk-plugin.sh
+  s_01687aa692730f::t_74cc0f433ea1c9 1-9,14,17-18
+  s_01687aa692730f::t_39cc7831d16328 10-13,15-16
+README.md
+  s_6b09f4b3d2a05c::t_78294eae1568d9 93-97
+  s_12cfac6ac119a0::t_5b85e59f1b70b9 79
+  s_6b09f4b3d2a05c::t_e0e1af5e8170ee 265
+  s_01687aa692730f::t_b1aa74f4b240fd 29-30,155,176,206,220,231,233,241,243,245-251,253,255-259
+  s_6b09f4b3d2a05c::t_14e22bdb3298ab 270-272,275
+  s_83a8a4dd4c959f::t_afee12b747756d 172
+  s_6b09f4b3d2a05c::t_9dff410d75b66d 122
+  s_6b09f4b3d2a05c::t_31cfb8fcb04050 124,133
+  s_83a8a4dd4c959f::t_cd06bf06ef1621 216-219,221-230,232,234-238
+  s_6b09f4b3d2a05c::t_e65829f96aafb6 32-34,41-49,59-61,69,71,73,75,77
+  s_6b09f4b3d2a05c::t_ec12cefc434d5d 88,90-92
+  s_12cfac6ac119a0::t_53070fe824062e 70
+  s_12cfac6ac119a0::t_9343a46046792d 72
+  s_6b09f4b3d2a05c::t_cae625e7079559 123
+  s_6b09f4b3d2a05c::t_e52d02ce56be0a 276
+  s_6b09f4b3d2a05c::t_f196db263778d6 78
+.gitignore
+  s_6b09f4b3d2a05c::t_aacdfdd24e4a61 6-7
+  s_6b09f4b3d2a05c::t_2e0516f7c27fbb 8-9
+  s_01687aa692730f::t_06dbc0ec32addb 10-15
+install.sh
+  s_12cfac6ac119a0::t_fdf4d38b77e481 59-60
+  s_6b09f4b3d2a05c::t_374074b13a8037 177-178,181-183
+  s_6b09f4b3d2a05c::t_65c782602fb12f 233-235,239
+  s_12cfac6ac119a0::t_f368632c8d618f 296-297
+  s_6b09f4b3d2a05c::t_15564299604c11 35-39,41-44,48,54-58,61-64,68-95,97-105,114-117,121-126,128-133,149-150,158,165,168,173,176,179-180,186-188,230-232,236-238,240-244
+  s_12cfac6ac119a0::t_2486b038f10047 45-47,53,65-67,96,106-113,118-119
+  s_12cfac6ac119a0::t_375bdcddad03a2 127,134-148,151-157,159-162,245
+  s_12cfac6ac119a0::t_fc5d7159935dec 246
+  s_6b09f4b3d2a05c::t_46d88d65f45912 120
+skills-lock.json
+  s_12cfac6ac119a0::t_1b4dcf03e11932 10-16,35-36,38-40,47-53
+skills/nub/SKILL.md
+  s_6b09f4b3d2a05c::t_c19b877af507d5 1-47
+build-kit.sh
+  s_01687aa692730f::t_39cc7831d16328 20-22
+  s_01687aa692730f::t_0aef64e5969bc6 2,7-8,10-19,26-27,31-34,51-52,68,70-74,79-81
+skills/README.md
+  s_6b09f4b3d2a05c::t_4c27130311d98d 31-32
+  s_6b09f4b3d2a05c::t_bb67d5a3545fee 1,3-4,6-10,12-15,26,35-57
+  s_12cfac6ac119a0::t_29e364326bdd19 2,5,11,16-25,27-30,33-34
+.claude/skills/syncing-skills/SKILL.md
+  s_6b09f4b3d2a05c::t_035ea6b5f43bd3 4,11,13,15-16,20-21,25-26,38-40,43,58,60,69,73-74,76
+  s_6b09f4b3d2a05c::t_f2a10b27f0148b 30,41,44-56
+  s_6b09f4b3d2a05c::t_db64cea6cce6ae 62
+  s_6b09f4b3d2a05c::t_25a798f4115228 75
+  s_6b09f4b3d2a05c::t_e7fd6bb69d17ee 24
+  s_6b09f4b3d2a05c::t_e5e5a0e8c815cb 5
+  s_12cfac6ac119a0::t_468e7723aaf5d3 1-3,6-10,12,14,17-19,22-23,27-29,31-37,42,57,59,61,63-68,70-72
+sbx-kit/files/home/.local/lib/agent-memory/worktrunk.sh
+  s_01687aa692730f::t_74cc0f433ea1c9 1-41
+skills/writing-code-comments/SKILL.md
+  s_12cfac6ac119a0::t_ba3acd1d9ec605 8
+sbx-kit/spec.yaml
+  s_01687aa692730f::t_2cf969ed0ae2e2 1-39
+rules/javascript-tooling.md
+  s_6b09f4b3d2a05c::t_0b90989e22bd24 13,15
+.claude/skills/README.md
+  s_6b09f4b3d2a05c::t_050ab6f1ce187b 1-17
+.claude-plugin/plugin.json
+  s_12cfac6ac119a0::t_e798c34e2c1593 5
+.claude-plugin/marketplace.json
+  h_633e979248a6ea 12
+skills/gh-stack/SKILL.md
+  h_633e979248a6ea 1-181
+skills/gh-stack/references/commands.md
+  h_633e979248a6ea 1-177
+skills/gh-stack/references/stack-design.md
+  h_633e979248a6ea 1-97
+skills/gh-stack/references/troubleshooting.md
+  h_633e979248a6ea 1-159
+skills/receiving-code-review/SKILL.md
+  h_633e979248a6ea 1-213
+skills/writing-for-agents/SKILL-MECHANICS.md
+  h_633e979248a6ea 1-22
+skills/writing-for-agents/SKILL.md
+  h_633e979248a6ea 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "991e2d183c1d6761092ab7f9c601ba9dde2f5418",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  },
+  "sessions": {
+    "s_01687aa692730f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3d7c1a98-465a-4922-b45d-9de4d8d7a3ad",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_12cfac6ac119a0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "297721df-01e8-4d3c-918b-69ad456422cf",
+        "model": "claude-opus-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_6b09f4b3d2a05c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45198731-4158-4682-8a45-dd89e3ce0905",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_83a8a4dd4c959f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c21b04dc-a3e9-4c87-a42f-496a86252dd3",
+        "model": "claude-opus-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
