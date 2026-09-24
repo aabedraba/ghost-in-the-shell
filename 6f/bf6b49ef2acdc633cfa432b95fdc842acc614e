@@ -1,0 +1,21 @@
+sbx-kit/spec.yaml
+  s_5b5706474c793c::t_8dbe9882ce1efc 4,14-16,25-27
+sbx-kit/files/home/.local/lib/agent-memory/nub.sh
+  s_5b5706474c793c::t_43d37bd24d1eb3 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6fbf6b49ef2acdc633cfa432b95fdc842acc614e",
+  "prompts": {},
+  "sessions": {
+    "s_5b5706474c793c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "28e0e832-9eeb-4623-a53e-e98c4cef4185",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
