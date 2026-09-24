@@ -1,0 +1,35 @@
+README.md
+  s_c50b935fe19694::t_286e7305a736fd 168
+  s_5b5706474c793c::t_210c74ec613510 245-252
+  s_c50b935fe19694::t_4ef66518741ba3 18,88,98,159-161,255-259,282
+  s_c50b935fe19694::t_30e4b0f190ca53 169
+.claude/skills/syncing-skills/SKILL.md
+  s_c50b935fe19694::t_ef59640431b030 41
+install.sh
+  s_c50b935fe19694::t_946c4e49bc669d 382
+  s_c50b935fe19694::t_07fe5e43a6fb0d 373-381,383-408
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10b3c27ed14dd5adc61f9d170d33c4c3376220d9",
+  "prompts": {},
+  "sessions": {
+    "s_5b5706474c793c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "28e0e832-9eeb-4623-a53e-e98c4cef4185",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_c50b935fe19694": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "059485af-0cb9-4b4a-a803-0c4af29834f0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
