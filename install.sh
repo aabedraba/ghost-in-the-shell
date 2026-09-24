@@ -369,12 +369,43 @@ if command -v sbx >/dev/null 2>&1; then
     # Rebuild it here so it cannot drift from AGENTS.md or rules/.
     "$REPO/build-kit.sh" 2>&1 | sed 's/^/  /' || info "kit build failed"
     sbx skills import --force 2>&1 | sed 's/^/  /' || info "sbx import failed; run 'sbx skills import' by hand"
-    info ""
-    info "For a sandbox that also gets CLAUDE.md and the rules:"
-    info "  sbx run --kit $REPO/sbx-kit claude ."
-    info "Or add the kit to an existing sandbox (it recreates the container):"
-    info "  sbx kit add <sandbox> $REPO/sbx-kit"
   fi
+
+  # `sbx env create` and `sbx env run` with no PATH merge ~/.sbxenv.yaml under
+  # every project, so the kit reaches each sandbox with no --kit flag. sbx
+  # resolves a relative kit path against this file, so the path is absolute.
+  # The marker line says install.sh owns the file. A file without it is yours,
+  # and install.sh leaves it alone.
+  sbxenv="$HOME/.sbxenv.yaml"
+  marker="# Written by agent-memory/install.sh. Remove this line to keep your own edits."
+  want="$(printf '%s\n' "$marker" \
+    'schemaVersion: "1"' \
+    'agent: claude' \
+    'workspace: ${{ env.projectDir }}' \
+    'kits:' \
+    "  - $REPO/sbx-kit")"
+  if [[ -f "$sbxenv" ]] && ! grep -qxF "$marker" "$sbxenv"; then
+    info "keep ~/.sbxenv.yaml: it is not ours. Add this entry under kits: to get the kit:"
+    info "  - $REPO/sbx-kit"
+  elif [[ -f "$sbxenv" && "$(cat "$sbxenv")" == "$want" ]]; then
+    info "ok   ~/.sbxenv.yaml"
+  else
+    info "write ~/.sbxenv.yaml, so that 'sbx env run' adds the kit in every project"
+    if [[ $DRY -eq 1 ]]; then
+      printf '%s\n' "$want" | sed 's/^/    /'
+    else
+      [[ -f "$sbxenv" ]] && cp "$sbxenv" "$sbxenv.bak-$STAMP"
+      printf '%s\n' "$want" > "$sbxenv"
+    fi
+  fi
+
+  info ""
+  info "For a sandbox that also gets CLAUDE.md and the rules, run this in a project:"
+  info "  sbx env run"
+  info "Or name the kit on one sandbox:"
+  info "  sbx run --kit $REPO/sbx-kit claude ."
+  info "Or add the kit to an existing sandbox (it recreates the container):"
+  info "  sbx kit add <sandbox> $REPO/sbx-kit"
 else
   info "sbx not installed, skipping"
 fi

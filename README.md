@@ -15,7 +15,7 @@ Four transports carry this content, and they carry different things:
 
 **A skill is the only unit that reaches everywhere on its own.** So the content lives in skills, and a rule is a thin pointer that says "invoke skill X". A rule that carries its own content is a rule that thins out the moment it travels.
 
-A kit covers what the skills store cannot: `CLAUDE.md`, the rules, and the `attribution` key in `~/.claude/settings.json`. It needs a flag at sandbox creation, so it is a deliberate step rather than something that follows you around. That is the reason the pointer-shaped rule still matters: a skill arrives everywhere by default, and a rule only where you asked for it.
+A kit covers what the skills store cannot: `CLAUDE.md`, the rules, and the `attribution` key in `~/.claude/settings.json`. It reaches a sandbox only through `sbx env`, which reads `~/.sbxenv.yaml`, or through a `--kit` flag. A plain `sbx run claude .` does not get it. That is the reason the pointer-shaped rule still matters: a skill arrives everywhere by default, and a rule only where you asked for it.
 
 That is why `rules/writing-tests.md` is 12 lines and `skills/writing-tests/SKILL.md` is 150.
 
@@ -85,7 +85,7 @@ Vendoring is one-way. Once a skill in `skills/` is edited it has no upstream, so
 ./install.sh             # apply
 ```
 
-It does eight things:
+It does nine things:
 
 1. Lands what a project-scoped `skills add` wrote. A directory in `.claude/skills/` that `skills-lock.json` names moves into `skills/` and replaces the copy there.
 2. Adopts any skill that exists only on this machine. A global `skills add` writes a new skill as a real directory in `~/.agents/skills` or `~/.claude/skills`, and nothing carried it back here. This step moves such a directory into `skills/`, so a clone on a second machine gets it. It then refreshes `skills-lock.json` from `~/.agents/.skill-lock.json` for every skill the repository lock names, and for every adopted skill the machine lock knows, so the pin travels with the skill. An entry the machine lock has never seen survives untouched.
@@ -95,6 +95,7 @@ It does eight things:
 6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
 8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
+9. Writes `~/.sbxenv.yaml`, which names the kit, so that `sbx env run` in any project adds it. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
@@ -155,11 +156,16 @@ Committing `CLAUDE.md` to a work repository needs approval. A **kit** closes the
 The kit is a directory. `spec.yaml` and the scripts under `sbx-kit/files/home/.local/lib/agent-memory/` are written by hand. `build-kit.sh` writes the rest: a copy of `AGENTS.md` as `files/home/.claude/CLAUDE.md`, copies of `rules/`, and two git config files. `install.sh` runs it on every run so the copies cannot drift, and `.gitignore` keeps them out of the repository.
 
 ```sh
+sbx env run        # in a project: ~/.sbxenv.yaml adds the kit
+
+# or name the kit on one sandbox
 sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
 
 # or on a sandbox that already exists (this recreates the container)
 sbx kit add claude-js-sdk ~/github/aabedraba/agent-memory/sbx-kit
 ```
+
+`sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, a `workspace:` at `${{ env.projectDir }}`, and the kit as an absolute path. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
 
 Verified inside a fresh `claude` sandbox: `~/.claude/CLAUDE.md`, all three rules with their `paths:` frontmatter intact, and all 13 skills. That makes the table above read:
 
@@ -236,9 +242,21 @@ Verified in a fresh sandbox: `wt v0.77.0`, and `claude plugin list` shows `workt
 
 The statusline is the one piece the kit leaves out. `"statusLine": {"type": "command", "command": "wt list statusline --format=claude-code"}` in `~/.claude/settings.json` shows the worktree state, the model, and the context use. Add it to the same `jq` merge if you want it.
 
+### nub in a sandbox
+
+`AGENTS.md` tells the agent to use `nub` and never `node` or `npm`. The sandbox image has Node but no `nub`, so the kit installs it. `nub.sh` gets the release `.tar.gz`, checks the sha256, and extracts it into `~/.nub`. This is the same layout that the upstream installer writes, so `nub upgrade` still works. Then the script links `nub`, `nubx`, and `nubr` into `~/.local/bin`, which is on the sandbox PATH. The script does not use the upstream installer, because that installer edits a shell profile.
+
+The kit argument `nub_version` sets the release, and its default is `latest`. To use one version, add `--kit-arg nub_version=v0.9.3` when you create the sandbox.
+
+Verified in a new sandbox: `nub v0.9.3`, `nubx` runs, a `.ts` file runs on the image's Node, and all of it is still there after a container restart.
+
 ### The kit spec
 
-`sbx kit` is experimental, and Docker documents it. The normative text is [SPEC-v2.md](https://github.com/docker/sbx-kits-contrib/blob/main/spec/SPEC-v2.md) in `docker/sbx-kits-contrib`, and that repository holds the kits to copy from. A kit is a directory with a `spec.yaml` and an optional `files/` directory:
+`sbx kit` is experimental, and Docker documents it. The normative text is [SPEC-v2.md](https://github.com/docker/sbx-kits-contrib/blob/main/spec/SPEC-v2.md) in `docker/sbx-kits-contrib`, and that repository holds the kits to copy from.
+
+This kit stays on `schemaVersion: "2"`. sbx 0.45 adds v3 kits, but a v3 mixin cannot combine with a v1 or a v2 kit, and the built-in `claude` kit is still v2. Do not migrate until the `claude` kit in `docker/sbx-kits-contrib` is v3. The v3-only features wait until then too: network rules by HTTP method and path, and install-phase requirements.
+
+A kit is a directory with a `spec.yaml` and an optional `files/` directory:
 
 | Piece | What it does |
 | --- | --- |
@@ -261,6 +279,7 @@ Three facts shape this kit:
 ### Other sandbox facts
 
 - `sbx skills import` **skips a symlink inside a skill folder**, so a skill directory must hold real files. A top-level symlink to a directory *is* followed, which is what makes the `install.sh` link farm work.
+- A sandbox mounts the skills store read-only at `~/.claude/skills` by default. `--skills=off|readonly|readwrite` at create, or the `skills.defaultMode` setting, changes this. The kit writes nothing into `~/.claude/skills`, so the default is correct here.
 - `sbx reset` clears the skills store, so re-run `./install.sh` after one.
 - `sbx skills import` adds and replaces, and never removes. After you delete a skill, `sbx skills rm --force <name>` takes it out of the store. The `syncing-skills` skill carries the checks.
 - The sandbox home is `/home/agent` and the user is `agent`. `build-kit.sh` hardcodes this. Re-check with `sbx exec <name> -- sh -lc 'echo $HOME'` if a future sbx release changes it.

@@ -38,7 +38,7 @@ find ~/.agents/skills ~/.claude/skills -maxdepth 1 -mindepth 1 -type d
 for d in .claude/skills/*/; do
   jq -e --arg n "$(basename "$d")" '.skills | has($n)' skills-lock.json >/dev/null && echo "landing not moved: $d"
 done
-diff <(ls -d skills/*/ | xargs -n1 basename) <(sbx skills ls | tail -n +2)
+diff <(ls -d skills/*/ | xargs -n1 basename | sort) <(sbx skills ls --quiet | sort)
 ```
 
 Silence from all four is the pass. The first prints a skill the source does not own. The second prints a stray. The third prints a landing. The fourth prints a name the sbx store and `skills/` disagree on.
