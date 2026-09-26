@@ -374,6 +374,13 @@ if command -v sbx >/dev/null 2>&1; then
   # `sbx env create` and `sbx env run` with no PATH merge ~/.sbxenv.yaml under
   # every project, so the kit reaches each sandbox with no --kit flag. sbx
   # resolves a relative kit path against this file, so the path is absolute.
+  #
+  # The file declares no `workspace:`. sbx rejects that key in a user-level
+  # file, because the file merges under every project and a workspace names one
+  # directory. So a sandbox from this layer alone mounts nothing, and the
+  # project declares its own workspace: copy templates/project/sbxenv.yaml into
+  # the project root.
+  #
   # The marker line says install.sh owns the file. A file without it is yours,
   # and install.sh leaves it alone.
   sbxenv="$HOME/.sbxenv.yaml"
@@ -381,7 +388,6 @@ if command -v sbx >/dev/null 2>&1; then
   want="$(printf '%s\n' "$marker" \
     'schemaVersion: "1"' \
     'agent: claude' \
-    'workspace: ${{ env.projectDir }}' \
     'kits:' \
     "  - $REPO/sbx-kit")"
   if [[ -f "$sbxenv" ]] && ! grep -qxF "$marker" "$sbxenv"; then
@@ -400,8 +406,9 @@ if command -v sbx >/dev/null 2>&1; then
   fi
 
   info ""
-  info "For a sandbox that also gets CLAUDE.md and the rules, run this in a project:"
-  info "  sbx env run"
+  info "For a sandbox that also gets CLAUDE.md and the rules, give the project a"
+  info "workspace file, then run 'sbx env run' in it with no PATH:"
+  info "  cp $REPO/templates/project/sbxenv.yaml <project>/sbxenv.yaml"
   info "Or name the kit on one sandbox:"
   info "  sbx run --kit $REPO/sbx-kit claude ."
   info "Or add the kit to an existing sandbox (it recreates the container):"

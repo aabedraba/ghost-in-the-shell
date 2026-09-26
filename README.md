@@ -61,7 +61,8 @@ agent-memory/
 │   └── syncing-skills/
 │
 ├── templates/project/
-│   └── CLAUDE.md          starter to commit into a project, so it reaches a sandbox
+│   ├── CLAUDE.md          starter to commit into a project, so it reaches a sandbox
+│   └── sbxenv.yaml        starter that mounts the project, so `sbx env run` works there
 │
 └── memory/                hand-curated notes. NOT Claude's auto-memory, see below
 ```
@@ -95,7 +96,7 @@ It does nine things:
 6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
 8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
-9. Writes `~/.sbxenv.yaml`, which names the kit, so that `sbx env run` in any project adds it. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
+9. Writes `~/.sbxenv.yaml`, which names the kit, so that `sbx env run` in any project adds it. The file declares no workspace, because sbx rejects that key in a user-level file, so each project declares its own with a copy of `templates/project/sbxenv.yaml`. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
@@ -156,7 +157,8 @@ Committing `CLAUDE.md` to a work repository needs approval. A **kit** closes the
 The kit is a directory. `spec.yaml` and the scripts under `sbx-kit/files/home/.local/lib/agent-memory/` are written by hand. `build-kit.sh` writes the rest: a copy of `AGENTS.md` as `files/home/.claude/CLAUDE.md`, copies of `rules/`, and two git config files. `install.sh` runs it on every run so the copies cannot drift, and `.gitignore` keeps them out of the repository.
 
 ```sh
-sbx env run        # in a project: ~/.sbxenv.yaml adds the kit
+# in a project that holds its own sbxenv.yaml: ~/.sbxenv.yaml adds the kit
+sbx env run
 
 # or name the kit on one sandbox
 sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
@@ -165,7 +167,17 @@ sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
 sbx kit add claude-js-sdk ~/github/aabedraba/agent-memory/sbx-kit
 ```
 
-`sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, a `workspace:` at `${{ env.projectDir }}`, and the kit as an absolute path. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
+`sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, and the kit as an absolute path. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
+
+The base layer declares no `workspace:`, and sbx rejects the key in a user-level file:
+
+```
+ERROR: invalid /Users/you/.sbxenv.yaml: "workspace" is not allowed in a user-level
+environment file; .sbxenv.yaml is merged beneath every project, and "workspace"
+identifies a single one
+```
+
+The file merges under every project, and a workspace names one directory, so the project declares it. Copy `templates/project/sbxenv.yaml` into the repository root, which sets `workspace: .`. Without that file the sandbox mounts nothing, and the agent works in the container's own filesystem.
 
 Verified inside a fresh `claude` sandbox: `~/.claude/CLAUDE.md`, all three rules with their `paths:` frontmatter intact, and all 13 skills. That makes the table above read:
 
