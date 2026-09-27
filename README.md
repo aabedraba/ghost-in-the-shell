@@ -96,7 +96,7 @@ It does nine things:
 6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
 8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
-9. Writes `~/.sbxenv.yaml`, which names the kit, so that `sbx env run` in any project adds it. The file declares no workspace, because sbx rejects that key in a user-level file, so each project declares its own with a copy of `templates/project/sbxenv.yaml`. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
+9. Writes `~/.sbxenv.yaml`, which names this kit and `docker.io/sbx/t3code-kit:latest`, so that `sbx env run` in any project adds them. The t3code kit installs the build tools and the `t3` package that T3 Code needs to connect to a sandbox over SSH. The file declares no workspace, because sbx rejects that key in a user-level file, so each project declares its own with a copy of `templates/project/sbxenv.yaml`. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
@@ -167,7 +167,7 @@ sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
 sbx kit add claude-js-sdk ~/github/aabedraba/agent-memory/sbx-kit
 ```
 
-`sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, and the kit as an absolute path. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
+`sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, this kit as an absolute path, and the t3code kit as a registry reference. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
 
 The base layer declares no `workspace:`, and sbx rejects the key in a user-level file:
 
