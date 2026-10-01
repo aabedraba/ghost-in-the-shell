@@ -13,6 +13,7 @@
 #   files/home/.gitconfig-agent-memory    the includeIf that selects the work repositories
 #   files/home/.config/agent-memory/common.zsh   a copy of shell/common.zsh
 #   files/home/.local/share/agent-memory/terminfo/  the host terminfo entries
+#   files/home/.local/share/agent-memory/bin/       copies of bin/
 #
 # Everything under files/home/ lands in /home/agent at sandbox create. The
 # files are copies and not symlinks, because sbx rejects a symlink that
@@ -95,6 +96,11 @@ for term in xterm-ghostty "${TERM:-}"; do
     printf 'skip terminfo: this host has no entry for %s\n' "$term" >&2
   fi
 done
+
+bin_dir="$KIT_HOME/.local/share/agent-memory/bin"
+rm -rf "${bin_dir:?}"
+mkdir -p "$bin_dir"
+cp "$REPO"/bin/* "$bin_dir/"
 
 sbx kit validate "$KIT"
 printf 'wrote %s\n' "${KIT_HOME#$REPO/}"

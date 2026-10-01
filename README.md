@@ -70,6 +70,9 @@ agent-memory/
 ├── shell/
 │   └── common.zsh         the portable part of ~/.zshrc. The host and every sandbox source it
 │
+├── bin/
+│   └── pr-watch           Claude handles the review comments on a PR. every sandbox gets it in ~/.local/bin
+│
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
 │   ├── sbx-history/       daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/

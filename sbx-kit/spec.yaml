@@ -31,6 +31,9 @@ setup:
     - command: "sh /home/agent/.local/lib/agent-memory/settings.sh"
       user: agent
       description: Turn off attribution and keep transcripts for 100 years
+    - command: "mkdir -p /home/agent/.local/bin && install -m 0755 /home/agent/.local/share/agent-memory/bin/* /home/agent/.local/bin/"
+      user: agent
+      description: Install pr-watch and the other scripts from bin/
     - command: "sh /home/agent/.local/lib/agent-memory/shell.sh"
       user: root
       description: Install zsh, fzf, tmux, and the host terminfo, and make zsh the login shell

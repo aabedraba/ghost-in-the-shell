@@ -8,7 +8,7 @@ skills-backup-*/
 # must arrive as a diff I read before it changes behavior, and a fresh clone
 # must need no network.
 
-# build-kit.sh generates these from AGENTS.md, rules/, shell/, and the host's
+# build-kit.sh generates these from AGENTS.md, rules/, shell/, bin/, and the host's
 # git config and terminfo. The hand-written half of the kit, spec.yaml and the scripts under
 # files/home/.local/lib, is committed.
 sbx-kit/files/home/.claude/
