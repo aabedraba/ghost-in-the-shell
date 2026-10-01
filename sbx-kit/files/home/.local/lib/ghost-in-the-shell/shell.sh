@@ -19,7 +19,7 @@ if ! apt-get install -y -qq $packages >/dev/null 2>&1; then
   apt-get install -y -qq $packages >/dev/null 2>&1 || { echo "shell: apt-get install failed" >&2; exit 0; }
 fi
 
-for f in /home/agent/.local/share/agent-memory/terminfo/*.terminfo; do
+for f in /home/agent/.local/share/ghost-in-the-shell/terminfo/*.terminfo; do
   [ -f "$f" ] || continue
   # tic warns about the alias list in Ghostty's own entry, which is harmless.
   tic -x -o /usr/share/terminfo "$f" 2>/dev/null || echo "shell: tic failed for $f" >&2

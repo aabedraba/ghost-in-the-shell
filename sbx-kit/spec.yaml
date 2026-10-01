@@ -1,6 +1,6 @@
 schemaVersion: "2"
 kind: mixin
-name: agent-memory
+name: ghost-in-the-shell
 version: "0.3.0"
 description: Always-on instructions, path-scoped rules, and settings that the skills store cannot carry.
 
@@ -19,36 +19,36 @@ args:
 # script runs as `sh <path>`, and build-kit.sh writes the generated files there.
 setup:
   install:
-    - command: "sh /home/agent/.local/lib/agent-memory/worktrunk.sh ${{ kit.args.worktrunk_version }}"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/worktrunk.sh ${{ kit.args.worktrunk_version }}"
       user: agent
       description: Install the worktrunk wt binary
-    - command: "sh /home/agent/.local/lib/agent-memory/nub.sh ${{ kit.args.nub_version }}"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/nub.sh ${{ kit.args.nub_version }}"
       user: agent
       description: Install the nub binary
-    - command: "sh /home/agent/.local/lib/agent-memory/worktrunk-plugin.sh"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/worktrunk-plugin.sh"
       user: agent
       description: Install the worktrunk Claude Code plugin
-    - command: "sh /home/agent/.local/lib/agent-memory/settings.sh"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/settings.sh"
       user: agent
       description: Turn off attribution and keep transcripts for 100 years
-    - command: "mkdir -p /home/agent/.local/bin && install -m 0755 /home/agent/.local/share/agent-memory/bin/* /home/agent/.local/bin/"
+    - command: "mkdir -p /home/agent/.local/bin && install -m 0755 /home/agent/.local/share/ghost-in-the-shell/bin/* /home/agent/.local/bin/"
       user: agent
       description: Install pr-watch and the other scripts from bin/
-    - command: "sh /home/agent/.local/lib/agent-memory/shell.sh"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/shell.sh"
       user: root
       description: Install zsh, fzf, tmux, and the host terminfo, and make zsh the login shell
-    - command: "sh /home/agent/.local/lib/agent-memory/zsh.sh"
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/zsh.sh"
       user: agent
       description: Install oh-my-zsh, and hand an interactive bash over to zsh
     # git ignores an include whose file is absent, so this command is safe on a
     # host where build-kit.sh found no signing rule to carry.
-    - command: "git config --global include.path /home/agent/.gitconfig-agent-memory"
+    - command: "git config --global include.path /home/agent/.gitconfig-ghost-in-the-shell"
       user: agent
       description: Sign commits and tags in a work repository
   startup:
-    - command: [sh, /home/agent/.local/lib/agent-memory/settings.sh]
+    - command: [sh, /home/agent/.local/lib/ghost-in-the-shell/settings.sh]
       user: agent
       description: Turn off attribution and keep transcripts for 100 years
-    - command: [sh, /home/agent/.local/lib/agent-memory/worktrunk-plugin.sh]
+    - command: [sh, /home/agent/.local/lib/ghost-in-the-shell/worktrunk-plugin.sh]
       user: agent
       description: Install the worktrunk Claude Code plugin

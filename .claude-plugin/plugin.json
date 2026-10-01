@@ -1,12 +1,12 @@
 {
-  "name": "agent-memory",
-  "displayName": "Abdallah's agent memory",
+  "name": "ghost-in-the-shell",
+  "displayName": "Ghost in the shell",
   "version": "0.1.0",
   "description": "Writing and testing skills held to ASD-STE100 Simplified Technical English, plus a test-writer subagent.",
   "author": {
     "name": "Abdallah Abedraba"
   },
-  "repository": "https://github.com/aabedraba/agent-memory",
+  "repository": "https://github.com/aabedraba/ghost-in-the-shell",
   "license": "MIT",
   "keywords": [
     "simplified-technical-english",

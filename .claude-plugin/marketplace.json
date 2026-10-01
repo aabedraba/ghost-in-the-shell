@@ -7,7 +7,7 @@
   "description": "Abdallah's personal agent memory, as an installable Claude Code plugin.",
   "plugins": [
     {
-      "name": "agent-memory",
+      "name": "ghost-in-the-shell",
       "source": "./",
       "description": "Personal skills",
       "category": "productivity",

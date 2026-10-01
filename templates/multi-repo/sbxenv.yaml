@@ -1,6 +1,6 @@
 # Starter sbxenv.yaml for a folder that holds many repositories, such as
 # ~/github/unikraft-cloud. Copy it into that folder, then run `sbx env run -d`
-# there with no PATH, so that ~/.sbxenv.yaml adds the agent-memory kit.
+# there with no PATH, so that ~/.sbxenv.yaml adds the ghost-in-the-shell kit.
 #
 # `workspace: .` mounts the whole folder read/write, so one sandbox and one
 # agent can change more than one repository. The sandbox name comes from the

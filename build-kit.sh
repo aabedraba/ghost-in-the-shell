@@ -2,7 +2,7 @@
 # Fill the generated half of the sbx kit in sbx-kit/.
 #
 #   ./build-kit.sh
-#   sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
+#   sbx run --kit ~/github/aabedraba/ghost-in-the-shell/sbx-kit claude .
 #
 # sbx-kit/spec.yaml, the dotfiles in sbx-kit/files/home, and the scripts under
 # sbx-kit/files/home/.local/lib are written by hand. This script writes only what must track another source:
@@ -10,10 +10,10 @@
 #   files/home/.claude/CLAUDE.md          a copy of AGENTS.md
 #   files/home/.claude/rules/*.md         copies of rules/
 #   files/home/.gitconfig-unikraft        the signing config, with the host's public key
-#   files/home/.gitconfig-agent-memory    the includeIf that selects the work repositories
-#   files/home/.config/agent-memory/common.zsh   a copy of shell/common.zsh
-#   files/home/.local/share/agent-memory/terminfo/  the host terminfo entries
-#   files/home/.local/share/agent-memory/bin/       copies of bin/
+#   files/home/.gitconfig-ghost-in-the-shell    the includeIf that selects the work repositories
+#   files/home/.config/ghost-in-the-shell/common.zsh   a copy of shell/common.zsh
+#   files/home/.local/share/ghost-in-the-shell/terminfo/  the host terminfo entries
+#   files/home/.local/share/ghost-in-the-shell/bin/       copies of bin/
 #
 # Everything under files/home/ lands in /home/agent at sandbox create. The
 # files are copies and not symlinks, because sbx rejects a symlink that
@@ -68,13 +68,13 @@ if [[ -f "$HOME/.gitconfig" ]]; then
   done < <(git config --file "$HOME/.gitconfig" --name-only --get-regexp '^includeif\..*\.path$' || true)
 fi
 
-rm -f "$KIT_HOME/.gitconfig-unikraft" "$KIT_HOME/.gitconfig-agent-memory"
+rm -f "$KIT_HOME/.gitconfig-unikraft" "$KIT_HOME/.gitconfig-ghost-in-the-shell"
 if [[ -n "$work_pattern" && -f "$SIGNING_PUBKEY" ]]; then
   key="$(awk '{print $1" "$2}' "$SIGNING_PUBKEY")"
   printf '[commit]\n\tgpgsign = true\n[tag]\n\tgpgsign = true\n[gpg]\n\tformat = ssh\n[user]\n\tsigningkey = key::%s\n' \
     "$key" > "$KIT_HOME/.gitconfig-unikraft"
   printf '[includeIf "%s"]\n\tpath = %s\n' \
-    "$work_pattern" "$SANDBOX_WORK_CONFIG" > "$KIT_HOME/.gitconfig-agent-memory"
+    "$work_pattern" "$SANDBOX_WORK_CONFIG" > "$KIT_HOME/.gitconfig-ghost-in-the-shell"
 else
   printf 'skip signing: no work includeIf in ~/.gitconfig, or no %s\n' "$SIGNING_PUBKEY" >&2
 fi
@@ -83,9 +83,9 @@ fi
 # login and `sbx exec -it` pass the host TERM into the sandbox, and Ubuntu has
 # no entry for xterm-ghostty. The TERM of this run is carried too, so another
 # terminal gets the same fix when build-kit.sh runs inside it.
-mkdir -p "$KIT_HOME/.config/agent-memory"
-cp "$REPO/shell/common.zsh" "$KIT_HOME/.config/agent-memory/common.zsh"
-terminfo_dir="$KIT_HOME/.local/share/agent-memory/terminfo"
+mkdir -p "$KIT_HOME/.config/ghost-in-the-shell"
+cp "$REPO/shell/common.zsh" "$KIT_HOME/.config/ghost-in-the-shell/common.zsh"
+terminfo_dir="$KIT_HOME/.local/share/ghost-in-the-shell/terminfo"
 rm -rf "${terminfo_dir:?}"
 mkdir -p "$terminfo_dir"
 for term in xterm-ghostty "${TERM:-}"; do
@@ -97,7 +97,7 @@ for term in xterm-ghostty "${TERM:-}"; do
   fi
 done
 
-bin_dir="$KIT_HOME/.local/share/agent-memory/bin"
+bin_dir="$KIT_HOME/.local/share/ghost-in-the-shell/bin"
 rm -rf "${bin_dir:?}"
 mkdir -p "$bin_dir"
 cp "$REPO"/bin/* "$bin_dir/"

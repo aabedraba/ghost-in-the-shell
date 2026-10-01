@@ -1,6 +1,6 @@
 #!/bin/sh
 # Clone oh-my-zsh into ~/.oh-my-zsh, and make ~/.bashrc source
-# ~/.local/lib/agent-memory/bash-to-zsh.sh, which that file explains.
+# ~/.local/lib/ghost-in-the-shell/bash-to-zsh.sh, which that file explains.
 #
 # The upstream oh-my-zsh installer is not used, because it replaces ~/.zshrc,
 # which the kit owns. The kit edits ~/.bashrc with one line and does not ship
@@ -14,7 +14,7 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
     || echo "oh-my-zsh: the clone failed" >&2
 fi
 
-hook='[ -r ~/.local/lib/agent-memory/bash-to-zsh.sh ] && . ~/.local/lib/agent-memory/bash-to-zsh.sh'
+hook='[ -r ~/.local/lib/ghost-in-the-shell/bash-to-zsh.sh ] && . ~/.local/lib/ghost-in-the-shell/bash-to-zsh.sh'
 grep -qxF "$hook" "$HOME/.bashrc" 2>/dev/null || printf '\n%s\n' "$hook" >> "$HOME/.bashrc"
 
 # `ssh <name>.sbx` starts a login bash, which reads ~/.bash_profile or

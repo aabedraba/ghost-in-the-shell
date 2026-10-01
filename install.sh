@@ -253,15 +253,15 @@ done
 # ---------------------------------------------------------------------------
 step "Rules"
 run mkdir -p "$HOME/.claude/rules"
-rules_link="$HOME/.claude/rules/agent-memory"
+rules_link="$HOME/.claude/rules/ghost-in-the-shell"
 if [[ -L "$rules_link" && "$(readlink "$rules_link")" == "$REPO/rules" ]]; then
-  info "ok   ~/.claude/rules/agent-memory"
-elif [[ -e "$rules_link" ]]; then
-  info "replace ~/.claude/rules/agent-memory"
+  info "ok   ~/.claude/rules/ghost-in-the-shell"
+elif [[ -L "$rules_link" || -e "$rules_link" ]]; then
+  info "replace ~/.claude/rules/ghost-in-the-shell"
   run rm -rf "$rules_link"
   run ln -s "$REPO/rules" "$rules_link"
 else
-  info "link ~/.claude/rules/agent-memory -> rules/"
+  info "link ~/.claude/rules/ghost-in-the-shell -> rules/"
   run ln -s "$REPO/rules" "$rules_link"
 fi
 
@@ -279,6 +279,10 @@ for src in "$REPO"/agents/*.md; do
   link="$HOME/.claude/agents/$name"
   if [[ -L "$link" && "$(readlink "$link")" == "$src" ]]; then
     info "ok   $name"
+  elif [[ -L "$link" ]]; then
+    info "move $name (was a link to $(readlink "$link"))"
+    run rm -f "$link"
+    run ln -s "$src" "$link"
   elif [[ -e "$link" ]]; then
     info "back up ~/.claude/agents/$name"
     run mkdir -p "$BACKUP"
@@ -388,7 +392,7 @@ if command -v sbx >/dev/null 2>&1; then
   # The marker line says install.sh owns the file. A file without it is yours,
   # and install.sh leaves it alone.
   sbxenv="$HOME/.sbxenv.yaml"
-  marker="# Written by agent-memory/install.sh. Remove this line to keep your own edits."
+  marker="# Written by ghost-in-the-shell/install.sh. Remove this line to keep your own edits."
   want="$(printf '%s\n' "$marker" \
     'schemaVersion: "1"' \
     'agent: claude' \

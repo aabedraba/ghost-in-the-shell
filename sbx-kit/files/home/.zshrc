@@ -1,5 +1,5 @@
-# The agent-memory kit writes this file. The aliases and functions come from
-# ~/.config/agent-memory/common.zsh, which build-kit.sh copies from
+# The ghost-in-the-shell kit writes this file. The aliases and functions come from
+# ~/.config/ghost-in-the-shell/common.zsh, which build-kit.sh copies from
 # shell/common.zsh in the repository.
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="robbyrussell"
@@ -15,7 +15,7 @@ else
   setopt share_history
 fi
 
-[[ -r ~/.config/agent-memory/common.zsh ]] && source ~/.config/agent-memory/common.zsh
+[[ -r ~/.config/ghost-in-the-shell/common.zsh ]] && source ~/.config/ghost-in-the-shell/common.zsh
 
 # An SSH login starts in /home/agent/workspace, which is empty. The mounted
 # workspace keeps its host path, and sbx puts that path in WORKSPACE_DIR.

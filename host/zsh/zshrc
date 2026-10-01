@@ -1,12 +1,12 @@
 # The ~/.zshrc of the Mac. Link it into place:
 #
-#   ln -sf ~/github/aabedraba/agent-memory/host/zsh/zshrc ~/.zshrc
+#   ln -sf ~/github/aabedraba/ghost-in-the-shell/host/zsh/zshrc ~/.zshrc
 #
 # The aliases and functions live in shell/common.zsh, because a sandbox
 # sources that file too. Put only macOS paths and host-only tools here.
 
 # :A resolves the ~/.zshrc symlink, so the path is the repository, not $HOME.
-AGENT_MEMORY_REPO=${${(%):-%x}:A:h:h:h}
+GHOST_IN_THE_SHELL_REPO=${${(%):-%x}:A:h:h:h}
 
 ## oh my zsh
 if type brew &>/dev/null; then
@@ -24,8 +24,8 @@ source $ZSH/oh-my-zsh.sh
 ## Misc
 bindkey "\M-B\M- " magic-space # https://relativkreativ.at/articles/why-chaining-commands-with-pipes-in-mac-os-x-does-not-always-work
 
-source "$AGENT_MEMORY_REPO/host/zsh/uc.zsh"
-source "$AGENT_MEMORY_REPO/host/zsh/ucwatch.zsh"
+source "$GHOST_IN_THE_SHELL_REPO/host/zsh/uc.zsh"
+source "$GHOST_IN_THE_SHELL_REPO/host/zsh/ucwatch.zsh"
 
 ## Aplication specific config
 
@@ -77,4 +77,4 @@ export PATH="$HOME/.git-ai/bin:$PATH"
 . "$HOME/.local/bin/env"
 
 # Last, so that `wt` and `fzf` are on PATH when common.zsh looks for them.
-source "$AGENT_MEMORY_REPO/shell/common.zsh"
+source "$GHOST_IN_THE_SHELL_REPO/shell/common.zsh"

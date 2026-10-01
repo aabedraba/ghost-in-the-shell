@@ -1,6 +1,6 @@
-# agent-memory
+# ghost-in-the-shell
 
-My agent configuration, in one checkout. Skills I wrote or vendored, third-party skills pinned to a version, path-scoped rules, and a subagent. One script links it into every place an agent tool looks for it.
+My agent configuration and my dotfiles, in one checkout. Skills I wrote or vendored, third-party skills pinned to a version, path-scoped rules, and a subagent. One script links it into every place an agent tool looks for it.
 ## The constraint that decides the layout
 
 Four transports carry this content, and they carry different things:
@@ -22,7 +22,7 @@ That is why `rules/writing-tests.md` is 12 lines and `skills/writing-tests/SKILL
 ## Layout
 
 ```
-agent-memory/
+ghost-in-the-shell/
 ├── AGENTS.md              always-on core: Simplified Technical English, commits, nub
 ├── CLAUDE.md              symlink to AGENTS.md, so Claude Code reads it too
 ├── install.sh             links this repo into ~/.claude, ~/.agents, and the sbx store
@@ -51,7 +51,7 @@ agent-memory/
 ├── agents/
 │   └── test-writer.md     subagent that runs the writing-tests gate before it writes
 │
-├── rules/                 path-scoped pointers, linked to ~/.claude/rules/agent-memory
+├── rules/                 path-scoped pointers, linked to ~/.claude/rules/ghost-in-the-shell
 │   ├── javascript-tooling.md      triggers on a JS or TS file, or a package.json
 │   ├── writing-code-comments.md   triggers on a source file
 │   └── writing-tests.md           triggers on a test file
@@ -106,7 +106,7 @@ It does nine things:
 1. Lands what a project-scoped `skills add` wrote. A directory in `.claude/skills/` that `skills-lock.json` names moves into `skills/` and replaces the copy there.
 2. Adopts any skill that exists only on this machine. A global `skills add` writes a new skill as a real directory in `~/.agents/skills` or `~/.claude/skills`, and nothing carried it back here. This step moves such a directory into `skills/`, so a clone on a second machine gets it. It then refreshes `skills-lock.json` from `~/.agents/.skill-lock.json` for every skill the repository lock names, and for every adopted skill the machine lock knows, so the pin travels with the skill. An entry the machine lock has never seen survives untouched.
 3. Links every skill in `skills/` into `~/.agents/skills/<name>`, then mirrors `~/.claude/skills/<name>` to it. `~/.agents/skills` is the first directory `sbx skills import` scans, and it follows a top-level symlink to a directory. A skill in `.claude/skills/` is held back from both stores. A dead link into this repository, left by a deleted skill, is swept.
-4. Links `rules/` to `~/.claude/rules/agent-memory`. A symlink is the only way to share rules, because a plugin cannot carry them.
+4. Links `rules/` to `~/.claude/rules/ghost-in-the-shell`. A symlink is the only way to share rules, because a plugin cannot carry them.
 5. Links each file in `agents/` into `~/.claude/agents/`, which makes the subagent available in every project.
 6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer. It also sets `cleanupPeriodDays` to `36500`, which stops Claude Code deleting transcripts after 30 days.
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
@@ -120,7 +120,7 @@ It is idempotent, and it moves a conflicting real directory into `~/.agents/skil
 `~/.claude/CLAUDE.md` already imports this repo's `AGENTS.md`:
 
 ```markdown
-@~/github/aabedraba/agent-memory/AGENTS.md
+@~/github/aabedraba/ghost-in-the-shell/AGENTS.md
 ```
 
 ## The two distribution routes
@@ -130,8 +130,8 @@ It is idempotent, and it moves a conflicting real directory into `~/.agents/skil
 **Plugin, through `.claude-plugin/`.** For sharing with somebody else.
 
 ```sh
-claude plugin marketplace add ~/github/aabedraba/agent-memory
-claude plugin install agent-memory@aabedraba
+claude plugin marketplace add ~/github/aabedraba/ghost-in-the-shell
+claude plugin install ghost-in-the-shell@aabedraba
 ```
 
 Pick one per machine. Both at once loads the skills in `skills/` twice.
@@ -171,17 +171,17 @@ So `test-writer` does not exist inside a sandbox. The `writing-tests` skill it w
 
 Committing `CLAUDE.md` to a work repository needs approval. A **kit** closes the gap from outside the repository instead, so nothing is committed anywhere.
 
-The kit is a directory. `spec.yaml` and the scripts under `sbx-kit/files/home/.local/lib/agent-memory/` are written by hand. `build-kit.sh` writes the rest: a copy of `AGENTS.md` as `files/home/.claude/CLAUDE.md`, copies of `rules/`, and two git config files. `install.sh` runs it on every run so the copies cannot drift, and `.gitignore` keeps them out of the repository.
+The kit is a directory. `spec.yaml` and the scripts under `sbx-kit/files/home/.local/lib/ghost-in-the-shell/` are written by hand. `build-kit.sh` writes the rest: a copy of `AGENTS.md` as `files/home/.claude/CLAUDE.md`, copies of `rules/`, and two git config files. `install.sh` runs it on every run so the copies cannot drift, and `.gitignore` keeps them out of the repository.
 
 ```sh
 # in a project that holds its own sbxenv.yaml: ~/.sbxenv.yaml adds the kit
 sbx env run
 
 # or name the kit on one sandbox
-sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
+sbx run --kit ~/github/aabedraba/ghost-in-the-shell/sbx-kit claude .
 
 # or on a sandbox that already exists (this recreates the container)
-sbx kit add claude-js-sdk ~/github/aabedraba/agent-memory/sbx-kit
+sbx kit add claude-js-sdk ~/github/aabedraba/ghost-in-the-shell/sbx-kit
 ```
 
 `sbx env create` and `sbx env run` with no PATH merge `~/.sbxenv.yaml` under the project, as a base layer. That file sets `schemaVersion: "1"` (not the kit schema), `agent: claude`, this kit as an absolute path, and the t3code kit as a registry reference. sbx resolves a relative kit path against the file that declares it, which is `~` here. A project with its own `sbxenv.yaml` gets the base layer too. If you name a PATH, sbx skips the base layer.
@@ -240,7 +240,7 @@ sbx writes the container's `~/.gitconfig` with the resolved identity for the wor
 - The ssh agent is forwarded, and it holds the key. Check with `sbx exec <name> -- ssh-add -l`.
 - A bind-mounted workspace keeps its host path inside the container, so the same `includeIf` pattern still selects the work repositories.
 
-So `build-kit.sh` reads the pattern out of `~/.gitconfig`, expands the `~` to the absolute host home, and writes two files under `files/home/`. `.gitconfig-unikraft` holds the signing config and the public key. `.gitconfig-agent-memory` holds the `includeIf` for that pattern. One static install command registers the second file as `include.path` in the container's `~/.gitconfig`. git ignores an include whose file is absent, so the command is safe on a host with no work rule.
+So `build-kit.sh` reads the pattern out of `~/.gitconfig`, expands the `~` to the absolute host home, and writes two files under `files/home/`. `.gitconfig-unikraft` holds the signing config and the public key. `.gitconfig-ghost-in-the-shell` holds the `includeIf` for that pattern. One static install command registers the second file as `include.path` in the container's `~/.gitconfig`. git ignores an include whose file is absent, so the command is safe on a host with no work rule.
 
 `user.signingkey` is a literal `key::ssh-ed25519 AAAA...`, not a path, because the container has no `~/.ssh`. git then asks the forwarded agent to sign. Verified in a sandbox: a repository under the work path resolves `commit.gpgsign=true` and the commit carries a `gpgsig` header, and a repository outside that path leaves `commit.gpgsign` unset.
 
@@ -326,7 +326,7 @@ A sandbox keeps the host path of its workspace. So a sandbox on a folder of repo
 3. Make `host/zsh/zshrc` your `~/.zshrc`, which sources `uc.zsh`. See [The host shell](#the-host-shell). To keep your own `~/.zshrc`, add this line after `compinit`:
 
    ```sh
-   source ~/github/aabedraba/agent-memory/host/zsh/uc.zsh
+   source ~/github/aabedraba/ghost-in-the-shell/host/zsh/uc.zsh
    ```
 
 4. Start Claude:
@@ -361,7 +361,7 @@ The kit gives a sandbox the same shell as the host, as far as it can carry over:
 | --- | --- |
 | zsh, fzf, and tmux | `shell.sh`, which runs `apt-get` as root at create |
 | oh-my-zsh with the `robbyrussell` theme | `zsh.sh`, which clones it. `~/.zshrc` turns its self-update off |
-| The aliases and functions | `shell/common.zsh`, which `build-kit.sh` copies to `~/.config/agent-memory/` |
+| The aliases and functions | `shell/common.zsh`, which `build-kit.sh` copies to `~/.config/ghost-in-the-shell/` |
 | The terminfo entry of the host terminal | `build-kit.sh` copies it with `infocmp`, and `shell.sh` compiles it with `tic` |
 | tmux settings: mouse, a long history, and the clipboard | `files/home/.tmux.conf` |
 
@@ -377,16 +377,16 @@ In tmux, `Ctrl-b d` detaches and leaves the session running. `Ctrl-b c` opens a 
 
 **The terminfo entry is the fix for most SSH problems.** An SSH login and `sbx exec -it` both pass the `TERM` of the host terminal into the sandbox. Ghostty sends `xterm-ghostty`, and Ubuntu has that entry only under the name `ghostty`. Without the entry, the line editor and every full-screen program must guess how the terminal works, and Backspace, colors, and `clear` break. For an SSH host outside sbx, Ghostty can copy the entry itself. Add `shell-integration-features = ssh-env,ssh-terminfo` to the Ghostty config.
 
-**The sbx SSH server always starts bash.** It ignores the login shell in `/etc/passwd`, so `shell.sh` sets zsh there for the other tools, and `bash-to-zsh.sh` makes an interactive bash replace itself with zsh. The hand-over needs a terminal on stdin and stdout, no `bash -c` command, and no `CLAUDECODE` variable. So the Bash tool of Claude Code and the commands of a remote editor keep bash. To stay in bash for one session, set `AGENT_MEMORY_BASH=1`. A login bash reads `~/.bash_profile` and not `~/.bashrc`, and the image has neither `~/.bash_profile` nor `~/.profile`. So `zsh.sh` writes a `~/.bash_profile` that reads `~/.bashrc`, as the Ubuntu default `~/.profile` does.
+**The sbx SSH server always starts bash.** It ignores the login shell in `/etc/passwd`, so `shell.sh` sets zsh there for the other tools, and `bash-to-zsh.sh` makes an interactive bash replace itself with zsh. The hand-over needs a terminal on stdin and stdout, no `bash -c` command, and no `CLAUDECODE` variable. So the Bash tool of Claude Code and the commands of a remote editor keep bash. To stay in bash for one session, set `GHOST_IN_THE_SHELL_BASH=1`. A login bash reads `~/.bash_profile` and not `~/.bashrc`, and the image has neither `~/.bash_profile` nor `~/.profile`. So `zsh.sh` writes a `~/.bash_profile` that reads `~/.bashrc`, as the Ubuntu default `~/.profile` does.
 
 **A kit change reaches only a new sandbox.** To give a sandbox that exists already the same shell, run this after `./build-kit.sh`:
 
 ```sh
 cd sbx-kit/files/home
-COPYFILE_DISABLE=1 tar -cf - .zshenv .zshrc .tmux.conf .config/agent-memory .local/share/agent-memory .local/lib/agent-memory \
+COPYFILE_DISABLE=1 tar -cf - .zshenv .zshrc .tmux.conf .config/ghost-in-the-shell .local/share/ghost-in-the-shell .local/lib/ghost-in-the-shell \
   | sbx exec -i claude-unikraft-cloud tar -xf - -C /home/agent
-sbx exec -u root claude-unikraft-cloud sh /home/agent/.local/lib/agent-memory/shell.sh
-sbx exec claude-unikraft-cloud sh /home/agent/.local/lib/agent-memory/zsh.sh
+sbx exec -u root claude-unikraft-cloud sh /home/agent/.local/lib/ghost-in-the-shell/shell.sh
+sbx exec claude-unikraft-cloud sh /home/agent/.local/lib/ghost-in-the-shell/zsh.sh
 ```
 
 tar prints a `LIBARCHIVE.xattr` warning for each file, because macOS adds file attributes that GNU tar does not know. The warnings do no harm.
@@ -396,7 +396,7 @@ tar prints a `LIBARCHIVE.xattr` warning for each file, because macOS adds file a
 `host/zsh/zshrc` is the `~/.zshrc` of the Mac. It holds the macOS paths and the host-only tools, and it sources `shell/common.zsh` for the aliases and functions. So a change to `shell/common.zsh` reaches the host and every sandbox. Link the file into place:
 
 ```sh
-ln -sf ~/github/aabedraba/agent-memory/host/zsh/zshrc ~/.zshrc
+ln -sf ~/github/aabedraba/ghost-in-the-shell/host/zsh/zshrc ~/.zshrc
 ```
 
 The file finds the repository from the target of the symlink, so the checkout can be in a different folder. It sources `shell/common.zsh` last, because `fzf` and `wt` must be on PATH before `shell/common.zsh` looks for them.
@@ -482,7 +482,7 @@ It is per-repository and machine-local. Claude writes it from your corrections, 
 3. **Point auto-memory at it** with `autoMemoryDirectory` in `~/.claude/settings.json`. Understand the cost first: set at user scope it makes *every* project share one memory directory, so notes from unrelated repositories mix. Set it in a project's `.claude/settings.json` instead if you want it per-project.
 
 ```json
-{ "autoMemoryDirectory": "~/github/aabedraba/agent-memory/memory" }
+{ "autoMemoryDirectory": "~/github/aabedraba/ghost-in-the-shell/memory" }
 ```
 
 The distinction that matters: auto-memory is what Claude learned on one machine. This repository is what I decided, everywhere.
