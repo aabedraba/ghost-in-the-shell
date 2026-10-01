@@ -1,0 +1,35 @@
+bin/pr-watch
+  h_633e979248a6ea 1-213
+sbx-kit/spec.yaml
+  s_4cd405c10c3e4d::t_aa0ab26f7d5b70 34-36
+README.md
+  s_4cd405c10c3e4d::t_f256ff84121f3d 74
+  s_4cd405c10c3e4d::t_e28826613b4815 73,75
+build-kit.sh
+  s_4cd405c10c3e4d::t_c3e8030933d79c 100-103
+  s_4cd405c10c3e4d::t_5ebc0a96cfe814 16
+  s_4cd405c10c3e4d::t_8dde5639044299 104
+.gitignore
+  s_4cd405c10c3e4d::t_b56aa6f9792bba 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9013d73b31c28e9dd3897fc41e62a4e8c67b5dc7",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  },
+  "sessions": {
+    "s_4cd405c10c3e4d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e51fadf2-d8ba-463e-88ba-3b01eed74d19",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
