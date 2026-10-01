@@ -25,6 +25,7 @@ source $ZSH/oh-my-zsh.sh
 bindkey "\M-B\M- " magic-space # https://relativkreativ.at/articles/why-chaining-commands-with-pipes-in-mac-os-x-does-not-always-work
 
 source "$AGENT_MEMORY_REPO/host/zsh/uc.zsh"
+source "$AGENT_MEMORY_REPO/host/zsh/ucwatch.zsh"
 
 ## Aplication specific config
 
