@@ -1,0 +1,16 @@
+host/zsh/ucwatch.zsh
+  h_633e979248a6ea 1-42
+host/zsh/zshrc
+  h_633e979248a6ea 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "02fa9a1204cb29783321473c71516fd92dc88f69",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
