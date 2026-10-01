@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template. README.md, "Transcript backup", fills in __REPO__ and __DATA__ and registers it. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.sbx-claude-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/host/sbx-history/backup.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>SBX_HISTORY_DIR</key>
+    <string>__DATA__</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>18</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__DATA__/backup.log</string>
+  <key>StandardErrorPath</key>
+  <string>__DATA__/backup.log</string>
+</dict>
+</plist>

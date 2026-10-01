@@ -4,13 +4,15 @@
 #   ./build-kit.sh
 #   sbx run --kit ~/github/aabedraba/agent-memory/sbx-kit claude .
 #
-# sbx-kit/spec.yaml and the scripts under sbx-kit/files/home/.local/lib are
-# written by hand. This script writes only what must track another source:
+# sbx-kit/spec.yaml, the dotfiles in sbx-kit/files/home, and the scripts under
+# sbx-kit/files/home/.local/lib are written by hand. This script writes only what must track another source:
 #
 #   files/home/.claude/CLAUDE.md          a copy of AGENTS.md
 #   files/home/.claude/rules/*.md         copies of rules/
 #   files/home/.gitconfig-unikraft        the signing config, with the host's public key
 #   files/home/.gitconfig-agent-memory    the includeIf that selects the work repositories
+#   files/home/.config/agent-memory/common.zsh   a copy of shell/common.zsh
+#   files/home/.local/share/agent-memory/terminfo/  the host terminfo entries
 #
 # Everything under files/home/ lands in /home/agent at sandbox create. The
 # files are copies and not symlinks, because sbx rejects a symlink that
@@ -75,6 +77,24 @@ if [[ -n "$work_pattern" && -f "$SIGNING_PUBKEY" ]]; then
 else
   printf 'skip signing: no work includeIf in ~/.gitconfig, or no %s\n' "$SIGNING_PUBKEY" >&2
 fi
+
+# The shell. shell.sh compiles each terminfo entry at create, because an SSH
+# login and `sbx exec -it` pass the host TERM into the sandbox, and Ubuntu has
+# no entry for xterm-ghostty. The TERM of this run is carried too, so another
+# terminal gets the same fix when build-kit.sh runs inside it.
+mkdir -p "$KIT_HOME/.config/agent-memory"
+cp "$REPO/shell/common.zsh" "$KIT_HOME/.config/agent-memory/common.zsh"
+terminfo_dir="$KIT_HOME/.local/share/agent-memory/terminfo"
+rm -rf "${terminfo_dir:?}"
+mkdir -p "$terminfo_dir"
+for term in xterm-ghostty "${TERM:-}"; do
+  case "$term" in ""|dumb|xterm|xterm-256color|screen*|tmux*) continue ;; esac
+  [[ -f "$terminfo_dir/$term.terminfo" ]] && continue
+  if ! infocmp -x "$term" > "$terminfo_dir/$term.terminfo" 2>/dev/null; then
+    rm -f "$terminfo_dir/$term.terminfo"
+    printf 'skip terminfo: this host has no entry for %s\n' "$term" >&2
+  fi
+done
 
 sbx kit validate "$KIT"
 printf 'wrote %s\n' "${KIT_HOME#$REPO/}"

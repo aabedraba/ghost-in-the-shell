@@ -60,9 +60,21 @@ agent-memory/
 │   ├── README.md
 │   └── syncing-skills/
 │
-├── templates/project/
-│   ├── CLAUDE.md          starter to commit into a project, so it reaches a sandbox
-│   └── sbxenv.yaml        starter that mounts the project, so `sbx env run` works there
+├── templates/
+│   ├── project/
+│   │   ├── CLAUDE.md      starter to commit into a project, so it reaches a sandbox
+│   │   └── sbxenv.yaml    starter that mounts the project, so `sbx env run` works there
+│   └── multi-repo/
+│       └── sbxenv.yaml    starter that mounts a folder of repositories as one sandbox
+│
+├── shell/
+│   └── common.zsh         the portable part of ~/.zshrc. The host and every sandbox source it
+│
+├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
+│   ├── sbx-history/       daily transcript backup, the SQLite index, and the launchd template
+│   └── zsh/
+│       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and uc.zsh
+│       └── uc.zsh         `uc <repo>` starts Claude, and `ucs <repo>` a shell, in the multi-repo sandbox
 │
 └── memory/                hand-curated notes. NOT Claude's auto-memory, see below
 ```
@@ -93,12 +105,14 @@ It does nine things:
 3. Links every skill in `skills/` into `~/.agents/skills/<name>`, then mirrors `~/.claude/skills/<name>` to it. `~/.agents/skills` is the first directory `sbx skills import` scans, and it follows a top-level symlink to a directory. A skill in `.claude/skills/` is held back from both stores. A dead link into this repository, left by a deleted skill, is swept.
 4. Links `rules/` to `~/.claude/rules/agent-memory`. A symlink is the only way to share rules, because a plugin cannot carry them.
 5. Links each file in `agents/` into `~/.claude/agents/`, which makes the subagent available in every project.
-6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer.
+6. Sets `attribution.commit` and `attribution.pr` to the empty string, and `attribution.sessionUrl` to `false`, in `~/.claude/settings.json`. That stops Claude Code adding its own commit trailer and PR footer. It also sets `cleanupPeriodDays` to `36500`, which stops Claude Code deleting transcripts after 30 days.
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
 8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
 9. Writes `~/.sbxenv.yaml`, which names this kit and `docker.io/sbx/t3code-kit:latest`, so that `sbx env run` in any project adds them. The t3code kit installs the build tools and the `t3` package that T3 Code needs to connect to a sandbox over SSH. The file declares no workspace, because sbx rejects that key in a user-level file, so each project declares its own with a copy of `templates/project/sbxenv.yaml`. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
+
+`install.sh` does not register the transcript backup job or the `uc` shell function, because each one changes what starts on this machine. [One sandbox for many repositories](#one-sandbox-for-many-repositories) and [Transcript backup](#transcript-backup) give the steps.
 
 `~/.claude/CLAUDE.md` already imports this repo's `AGENTS.md`:
 
@@ -185,17 +199,19 @@ Verified inside a fresh `claude` sandbox: `~/.claude/CLAUDE.md`, all three rules
 | --- | --- | --- |
 | `AGENTS.md`, as `~/.claude/CLAUDE.md` | yes | the kit |
 | `rules/` | yes | the kit |
-| The `attribution` key in `~/.claude/settings.json` | yes | the kit, with a `jq` merge |
+| The `attribution` and `cleanupPeriodDays` keys in `~/.claude/settings.json` | yes | the kit, with a `jq` merge |
 | The commit signing rule for work repositories | yes | the kit, with a git `includeIf` |
 | Worktrunk, as the `wt` binary and the Claude Code plugin | yes | the kit, with an install command |
 
-### The attribution setting
+### The attribution and retention settings
 
-sbx owns `~/.claude/settings.json`. The `claude` agent spec writes the whole file at create time, with the theme, the model, and the `bypassPermissions` flags. A `setup.files` entry at that path either loses to that write or replaces those flags, so `attribution.sh` merges one key instead:
+sbx owns `~/.claude/settings.json`. The `claude` agent spec writes the whole file at create time, with the theme, the model, and the `bypassPermissions` flags. A `setup.files` entry at that path either loses to that write or replaces those flags, so `settings.sh` merges two keys instead:
 
 ```json
-{ "attribution": { "commit": "", "pr": "", "sessionUrl": false } }
+{ "attribution": { "commit": "", "pr": "", "sessionUrl": false }, "cleanupPeriodDays": 36500 }
 ```
+
+**`cleanupPeriodDays` keeps the transcripts.** The default is 30 days, and Claude Code deletes an older transcript without a message. A sandbox transcript lives only in a volume inside that sandbox, so nothing else has a copy. The minimum is `1`, and `0` fails validation, so a large number is the only way to keep them.
 
 The merge runs twice, and it is idempotent both times. `setup.install` runs after the agent spec's write and finishes before the agent starts, which covers the first session in a new sandbox. `setup.startup` runs on every container start, in case a start re-seeds the file.
 
@@ -246,7 +262,7 @@ claude plugin install worktrunk@worktrunk --scope user --yes
 
 It carries two skills, `worktrunk` and `wt-switch-create`. They route worktree creation through `wt switch --create` and not through `git worktree`. It also carries the hooks that mark an active session in `wt list`. So `AGENTS.md` needs no rule for `wt`.
 
-`claude plugin install` declares `extraKnownMarketplaces` and `enabledPlugins` in `~/.claude/settings.json`, which sbx owns and can re-seed. So `worktrunk-plugin.sh` runs at startup as well as at install, the same as the attribution merge. Both halves are idempotent, and each one exits 0 when the work is already done or when the network is not available.
+`claude plugin install` declares `extraKnownMarketplaces` and `enabledPlugins` in `~/.claude/settings.json`, which sbx owns and can re-seed. So `worktrunk-plugin.sh` runs at startup as well as at install, the same as the settings merge. Both halves are idempotent, and each one exits 0 when the work is already done or when the network is not available.
 
 `worktrunk.sh` takes the release as its one argument. The kit argument `worktrunk_version` supplies it, and it defaults to `latest`. Pin one version with `--kit-arg worktrunk_version=v0.77.0` at create. The upstream `.sha256` file checks the asset in both cases.
 
@@ -287,6 +303,145 @@ Three facts shape this kit:
 - The two command blocks take different `command` shapes. `setup.install` wants a string and rejects an array. `setup.startup` wants an array and rejects a string. A command can run as root with `user: "0"`, and a `files/home/` entry cannot leave `/home/agent`, so a file outside it needs a command.
 
 `agentInstructions.content` is the field that looks right for `AGENTS.md`, and this repo deliberately does not use it. It left nothing visible under `/home/agent` in a probe, so it presumably reaches the agent at launch where `sbx exec` cannot observe it. A file under `files/home/.claude/` is verifiable, so `AGENTS.md` goes in that way. Both together would risk a second copy of the text.
+
+### One sandbox for many repositories
+
+A sandbox keeps the host path of its workspace. So a sandbox on a folder of repositories, such as `~/github/unikraft-cloud`, lets one agent change more than one repository, and it runs one VM instead of one for each repository.
+
+1. Copy the template into the folder. The folder must not be a git repository, so the file does not get into a commit:
+
+   ```sh
+   cp templates/multi-repo/sbxenv.yaml ~/github/unikraft-cloud/
+   ```
+
+2. Create the sandbox. Run this in the folder with no PATH, so that `~/.sbxenv.yaml` adds the kit. The sandbox name is `claude-unikraft-cloud`:
+
+   ```sh
+   cd ~/github/unikraft-cloud && sbx env run -d
+   ```
+
+3. Make `host/zsh/zshrc` your `~/.zshrc`, which sources `uc.zsh`. See [The host shell](#the-host-shell). To keep your own `~/.zshrc`, add this line after `compinit`:
+
+   ```sh
+   source ~/github/aabedraba/agent-memory/host/zsh/uc.zsh
+   ```
+
+4. Start Claude:
+
+   | Command | Claude starts in |
+   | --- | --- |
+   | `uc js-sdk` | `~/github/unikraft-cloud/js-sdk`, from any directory. Tab completes the name |
+   | `uc` | the current directory if it is under `~/github/unikraft-cloud`, subdirectories included. Else the folder root |
+   | `uc --resume` | the same directory as `uc`, and `claude` gets `--resume` |
+   | `uc js-sdk --resume` | `~/github/unikraft-cloud/js-sdk`, and `claude` gets `--resume` |
+   | `ucs` or `ucs js-sdk` | the same directory as `uc`, but zsh in a tmux session and not Claude. See [A shell in a sandbox](#a-shell-in-a-sandbox) |
+
+   If the first word does not start with `-`, `uc` reads it as a repository name. A name that does not exist stops `uc` with an error.
+
+For a different folder, set `UC_ROOT` and `UC_SANDBOX` before the `source` line.
+
+**An old per-repository sandbox can hand its transcripts over.** Claude Code keys a transcript by the directory it starts in, as in `~/.claude/projects/-Users-me-github-unikraft-cloud-js-sdk/`. `uc js-sdk` starts in the same path that the `claude-js-sdk` sandbox used, so `/resume` lists a transcript that you copy in. Stream the files in as the `agent` user. `--skip-old-files` keeps a file that is already there, so the same command is safe to run twice:
+
+```sh
+sbx exec claude-js-sdk -- tar -C /home/agent -cf - .claude/projects .claude/file-history \
+  | sbx exec -i claude-unikraft-cloud tar --skip-old-files -xf - -C /home/agent
+sbx stop claude-js-sdk
+```
+
+If a sandbox has no `.claude/file-history`, tar prints `Cannot stat: No such file or directory` and copies the rest. `sbx exec` starts a stopped sandbox, so stop it again after the copy. If the workspace folder of a sandbox is gone, the sandbox does not start. Make an empty folder at that path for the copy, then remove it.
+
+### A shell in a sandbox
+
+The kit gives a sandbox the same shell as the host, as far as it can carry over:
+
+| Piece | Where it comes from |
+| --- | --- |
+| zsh, fzf, and tmux | `shell.sh`, which runs `apt-get` as root at create |
+| oh-my-zsh with the `robbyrussell` theme | `zsh.sh`, which clones it. `~/.zshrc` turns its self-update off |
+| The aliases and functions | `shell/common.zsh`, which `build-kit.sh` copies to `~/.config/agent-memory/` |
+| The terminfo entry of the host terminal | `build-kit.sh` copies it with `infocmp`, and `shell.sh` compiles it with `tic` |
+| tmux settings: mouse, a long history, and the clipboard | `files/home/.tmux.conf` |
+
+There are three ways in:
+
+| Command | What you get |
+| --- | --- |
+| `ucs js-sdk` | zsh in a tmux session called `js-sdk`, in that repository. If the connection drops, the session stays. `ucs js-sdk` again attaches to it |
+| `ssh claude-unikraft-cloud.sbx` | a plain zsh in the workspace folder. `sbx setup ssh` writes the config for `*.sbx` |
+| `sbx exec -it claude-unikraft-cloud zsh` | a plain zsh in the workspace folder |
+
+In tmux, `Ctrl-b d` detaches and leaves the session running. `Ctrl-b c` opens a new window, and `Ctrl-b n` goes to the next one. A mouse selection copies to the clipboard of the Mac through OSC 52.
+
+**The terminfo entry is the fix for most SSH problems.** An SSH login and `sbx exec -it` both pass the `TERM` of the host terminal into the sandbox. Ghostty sends `xterm-ghostty`, and Ubuntu has that entry only under the name `ghostty`. Without the entry, the line editor and every full-screen program must guess how the terminal works, and Backspace, colors, and `clear` break. For an SSH host outside sbx, Ghostty can copy the entry itself. Add `shell-integration-features = ssh-env,ssh-terminfo` to the Ghostty config.
+
+**The sbx SSH server always starts bash.** It ignores the login shell in `/etc/passwd`, so `shell.sh` sets zsh there for the other tools, and `bash-to-zsh.sh` makes an interactive bash replace itself with zsh. The hand-over needs a terminal on stdin and stdout, no `bash -c` command, and no `CLAUDECODE` variable. So the Bash tool of Claude Code and the commands of a remote editor keep bash. To stay in bash for one session, set `AGENT_MEMORY_BASH=1`. A login bash reads `~/.bash_profile` and not `~/.bashrc`, and the image has neither `~/.bash_profile` nor `~/.profile`. So `zsh.sh` writes a `~/.bash_profile` that reads `~/.bashrc`, as the Ubuntu default `~/.profile` does.
+
+**A kit change reaches only a new sandbox.** To give a sandbox that exists already the same shell, run this after `./build-kit.sh`:
+
+```sh
+cd sbx-kit/files/home
+COPYFILE_DISABLE=1 tar -cf - .zshenv .zshrc .tmux.conf .config/agent-memory .local/share/agent-memory .local/lib/agent-memory \
+  | sbx exec -i claude-unikraft-cloud tar -xf - -C /home/agent
+sbx exec -u root claude-unikraft-cloud sh /home/agent/.local/lib/agent-memory/shell.sh
+sbx exec claude-unikraft-cloud sh /home/agent/.local/lib/agent-memory/zsh.sh
+```
+
+tar prints a `LIBARCHIVE.xattr` warning for each file, because macOS adds file attributes that GNU tar does not know. The warnings do no harm.
+
+### The host shell
+
+`host/zsh/zshrc` is the `~/.zshrc` of the Mac. It holds the macOS paths and the host-only tools, and it sources `shell/common.zsh` for the aliases and functions. So a change to `shell/common.zsh` reaches the host and every sandbox. Link the file into place:
+
+```sh
+ln -sf ~/github/aabedraba/agent-memory/host/zsh/zshrc ~/.zshrc
+```
+
+The file finds the repository from the target of the symlink, so the checkout can be in a different folder. It sources `shell/common.zsh` last, because `fzf` and `wt` must be on PATH before `shell/common.zsh` looks for them.
+
+### Transcript backup
+
+A sandbox keeps `~/.claude/projects` in a volume inside that sandbox. The host has no copy, and `sbx rm` or `sbx reset` deletes it. `cleanupPeriodDays` stops Claude Code deleting a transcript, but only a copy on the host protects it from sbx. `host/sbx-history/` makes that copy every day:
+
+| File | What it does |
+| --- | --- |
+| `backup.sh` | Copies the `~/.claude` state out of each running sandbox and out of `$SBX_HISTORY_SANDBOX` (default `claude-unikraft-cloud`), and copies the host `~/.claude/projects`. The copy goes to `$SBX_HISTORY_DIR/live/` (default `~/backups/sbx-claude`). Then it runs `build-index.py`. `backup.sh --all` also starts each stopped sandbox and copies it |
+| `build-index.py` | Builds `claude-history.db`, a SQLite FTS5 index. It holds one row for each session and one row for each message block, tool calls and tool results included |
+| `local.sbx-claude-backup.plist` | The launchd template. The job runs `backup.sh` every day at 18:00. If the Mac is asleep at that time, launchd runs the job when the Mac wakes |
+
+The backup adds and replaces files, and never deletes one. The JSONL files are the source of truth, and the index script rebuilds `claude-history.db` from them on each run. If two folders hold the same session, the largest copy wins, because a transcript only grows at the end.
+
+To register the job, run this from the repository root:
+
+```sh
+data=~/backups/sbx-claude
+mkdir -p "$data"
+sed -e "s#__REPO__#$PWD#g" -e "s#__DATA__#$data#g" host/sbx-history/local.sbx-claude-backup.plist \
+  > ~/Library/LaunchAgents/local.sbx-claude-backup.plist
+launchctl bootout gui/$(id -u)/local.sbx-claude-backup 2>/dev/null
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.sbx-claude-backup.plist
+```
+
+The `bootout` line unloads an earlier copy of the job, so the same commands also update it. To run the job once now, use `launchctl kickstart gui/$(id -u)/local.sbx-claude-backup`, then read `~/backups/sbx-claude/backup.log`.
+
+To search every conversation:
+
+```sh
+sqlite3 ~/backups/sbx-claude/claude-history.db "
+SELECT m.source, m.ts, snippet(messages_fts, 0, '[', ']', '…', 12)
+FROM messages_fts JOIN messages m ON m.id = messages_fts.rowid
+WHERE messages_fts MATCH 'computesdk' ORDER BY rank LIMIT 10"
+```
+
+To list the files that the sessions of one sandbox edited:
+
+```sh
+sqlite3 ~/backups/sbx-claude/claude-history.db "
+SELECT json_extract(text, '$.file_path') AS file, count(*) AS edits
+FROM messages WHERE source = 'claude-js-sdk' AND tool IN ('Edit', 'Write')
+GROUP BY file ORDER BY edits DESC"
+```
+
+A transcript is plain text, and it can hold a token that a tool printed. Keep the backup folder on this machine, or encrypt it before you copy it to another place.
 
 ### Other sandbox facts
 

@@ -1,0 +1,24 @@
+# The agent-memory kit writes this file. The aliases and functions come from
+# ~/.config/agent-memory/common.zsh, which build-kit.sh copies from
+# shell/common.zsh in the repository.
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+plugins=(git docker)
+# A new oh-my-zsh arrives with a new sandbox, not in the middle of a session.
+zstyle ':omz:update' mode disabled
+
+if [[ -r $ZSH/oh-my-zsh.sh ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  autoload -Uz compinit && compinit
+  HISTFILE=~/.zsh_history HISTSIZE=50000 SAVEHIST=50000
+  setopt share_history
+fi
+
+[[ -r ~/.config/agent-memory/common.zsh ]] && source ~/.config/agent-memory/common.zsh
+
+# An SSH login starts in /home/agent/workspace, which is empty. The mounted
+# workspace keeps its host path, and sbx puts that path in WORKSPACE_DIR.
+if [[ $PWD == $HOME/workspace && -d ${WORKSPACE_DIR:-} ]]; then
+  cd "$WORKSPACE_DIR"
+fi

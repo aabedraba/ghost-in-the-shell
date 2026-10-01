@@ -28,18 +28,24 @@ setup:
     - command: "sh /home/agent/.local/lib/agent-memory/worktrunk-plugin.sh"
       user: agent
       description: Install the worktrunk Claude Code plugin
-    - command: "sh /home/agent/.local/lib/agent-memory/attribution.sh"
+    - command: "sh /home/agent/.local/lib/agent-memory/settings.sh"
       user: agent
-      description: Turn off commit, PR, and session URL attribution
+      description: Turn off attribution and keep transcripts for 100 years
+    - command: "sh /home/agent/.local/lib/agent-memory/shell.sh"
+      user: root
+      description: Install zsh, fzf, tmux, and the host terminfo, and make zsh the login shell
+    - command: "sh /home/agent/.local/lib/agent-memory/zsh.sh"
+      user: agent
+      description: Install oh-my-zsh, and hand an interactive bash over to zsh
     # git ignores an include whose file is absent, so this command is safe on a
     # host where build-kit.sh found no signing rule to carry.
     - command: "git config --global include.path /home/agent/.gitconfig-agent-memory"
       user: agent
       description: Sign commits and tags in a work repository
   startup:
-    - command: [sh, /home/agent/.local/lib/agent-memory/attribution.sh]
+    - command: [sh, /home/agent/.local/lib/agent-memory/settings.sh]
       user: agent
-      description: Turn off commit, PR, and session URL attribution
+      description: Turn off attribution and keep transcripts for 100 years
     - command: [sh, /home/agent/.local/lib/agent-memory/worktrunk-plugin.sh]
       user: agent
       description: Install the worktrunk Claude Code plugin

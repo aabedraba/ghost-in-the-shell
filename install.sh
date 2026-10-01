@@ -291,7 +291,7 @@ for src in "$REPO"/agents/*.md; do
 done
 
 # ---------------------------------------------------------------------------
-# 4. Commit attribution
+# 4. Commit attribution and transcript retention
 #
 # The settings switch stops Claude Code adding its own trailer. AGENTS.md
 # covers the agents that do not read this setting.
@@ -302,14 +302,18 @@ done
 # as falsy, but /etc/claude-code/managed-settings.json rejects the whole block
 # ("Failed schema validation"), and the internal check for "the user turned
 # this off" tests `commit === ""`. `sessionUrl` is a real boolean.
+#
+# Claude Code deletes transcripts after 30 days by default, with no message.
+# The minimum value of cleanupPeriodDays is 1 and `0` fails validation, so
+# 36500 days is the way to keep them.
 # ---------------------------------------------------------------------------
-step "Commit attribution"
+step "Commit attribution and transcript retention"
 settings="$HOME/.claude/settings.json"
-want='{"commit":"","pr":"","sessionUrl":false}'
-if [[ -f "$settings" ]] && [[ "$(jq -cS '.attribution // empty' "$settings")" == "$(jq -cS . <<<"$want")" ]]; then
-  info "ok   attribution already off"
+want='{"attribution":{"commit":"","pr":"","sessionUrl":false},"cleanupPeriodDays":36500}'
+if [[ -f "$settings" ]] && [[ "$(jq -cS '{attribution, cleanupPeriodDays}' "$settings")" == "$(jq -cS . <<<"$want")" ]]; then
+  info "ok   attribution already off, transcripts kept for 36500 days"
 else
-  info "set  empty attribution.commit/pr and sessionUrl = false in ~/.claude/settings.json"
+  info "set  empty attribution.commit/pr, sessionUrl = false, cleanupPeriodDays = 36500 in ~/.claude/settings.json"
   if [[ $DRY -eq 0 ]]; then
     if [[ -f "$settings" ]]; then
       cp "$settings" "$settings.bak-$STAMP"
@@ -318,7 +322,7 @@ else
       echo '{}' > "$settings"
     fi
     tmp="$(mktemp)"
-    jq --argjson a "$want" '.attribution = $a' "$settings" > "$tmp"
+    jq --argjson w "$want" '. + $w' "$settings" > "$tmp"
     mv "$tmp" "$settings"
   fi
 fi
