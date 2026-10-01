@@ -1,0 +1,24 @@
+host/zsh/zshrc
+  s_8059e8e18de4e6::t_9aa6cf654df357 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29a44118c04eb66d74740acad19278b1c0f3d10c",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  },
+  "sessions": {
+    "s_8059e8e18de4e6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3cf910ae-8343-4f89-bf98-d03eee3c25a7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
