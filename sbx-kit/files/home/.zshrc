@@ -15,6 +15,10 @@ else
   setopt share_history
 fi
 
+# The tag makes a sandbox shell different from a Mac shell at a glance. %m is
+# the hostname, which sbx sets to the sandbox name.
+PROMPT="%F{magenta}[sbx:${SANDBOX_NAME:-%m}]%f $PROMPT"
+
 [[ -r ~/.config/ghost-in-the-shell/common.zsh ]] && source ~/.config/ghost-in-the-shell/common.zsh
 
 # An SSH login starts in /home/agent/workspace, which is empty. The mounted
