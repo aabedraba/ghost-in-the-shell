@@ -11,6 +11,9 @@
 #                                    session "prs"
 #   ucchat console.addresspr         open the Claude session of the watcher
 #                                    in that worktree
+#
+# Source this file after sb.zsh. Each command here runs in one sandbox.
+: "${UC_SANDBOX:=claude-$SB_DEFAULT}"
 
 # Words before `--` go to `wt switch`, and words after it go to claude.
 ucw() {
@@ -18,7 +21,7 @@ ucw() {
     print -u2 "usage: ucw <repo> <branch|pr:N> [wt switch flags] [-- claude words]"
     return 1
   fi
-  _uc_dir "$1" || return 1
+  _sb_dir "$1" || return 1
   shift
   local -a switch_args
   while (( $# )) && [[ $1 != -- ]]; do
@@ -29,12 +32,12 @@ ucw() {
 }
 
 ucchat() {
-  _uc_dir "${1:-}" || return 1
+  _sb_dir "${1:-}" || return 1
   sbx exec -it -w "$REPLY" "$UC_SANDBOX" pr-watch --chat
 }
 
 ucwatch() {
-  _uc_dir "${1:-}" || return 1
+  _sb_dir "${1:-}" || return 1
   # The watchers run in a detached tmux session in the sandbox, so they
   # continue after you close this terminal.
   sbx exec -w "$REPLY" "$UC_SANDBOX" pr-watch --all >/dev/null || return 1

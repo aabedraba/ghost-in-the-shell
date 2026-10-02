@@ -24,7 +24,7 @@ source $ZSH/oh-my-zsh.sh
 ## Misc
 bindkey "\M-B\M- " magic-space # https://relativkreativ.at/articles/why-chaining-commands-with-pipes-in-mac-os-x-does-not-always-work
 
-source "$GHOST_IN_THE_SHELL_REPO/host/zsh/uc.zsh"
+source "$GHOST_IN_THE_SHELL_REPO/host/zsh/sb.zsh"
 source "$GHOST_IN_THE_SHELL_REPO/host/zsh/ucwatch.zsh"
 
 ## Aplication specific config
@@ -74,7 +74,7 @@ export PATH="$HOME/.nub/node-shim:$PATH"
 # Added by git-ai installer on Tue Sep 15 10:48:12 2026
 export PATH="$HOME/.git-ai/bin:$PATH"
 
-. "$HOME/.local/bin/env"
+[[ -s "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
 # Last, so that `wt` and `fzf` are on PATH when common.zsh looks for them.
 source "$GHOST_IN_THE_SHELL_REPO/shell/common.zsh"

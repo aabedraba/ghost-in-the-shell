@@ -76,8 +76,8 @@ ghost-in-the-shell/
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
 │   ├── sbx-history/       daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/
-│       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and uc.zsh
-│       └── uc.zsh         `uc <repo>` starts Claude, and `ucs <repo>` a shell, in the multi-repo sandbox
+│       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
+│       └── sb.zsh         `sb <repo>` starts Claude, and `sbs <repo>` a shell, in the sandbox of that folder of repositories
 │
 └── memory/                hand-curated notes. NOT Claude's auto-memory, see below
 ```
@@ -115,7 +115,7 @@ It does nine things:
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
-`install.sh` does not register the transcript backup job or the `uc` shell function, because each one changes what starts on this machine. [One sandbox for many repositories](#one-sandbox-for-many-repositories) and [Transcript backup](#transcript-backup) give the steps.
+`install.sh` does not register the transcript backup job or the `sb` shell function, because each one changes what starts on this machine. [One sandbox for many repositories](#one-sandbox-for-many-repositories) and [Transcript backup](#transcript-backup) give the steps.
 
 `~/.claude/CLAUDE.md` already imports this repo's `AGENTS.md`:
 
@@ -311,39 +311,32 @@ Three facts shape this kit:
 
 A sandbox keeps the host path of its workspace. So a sandbox on a folder of repositories, such as `~/github/unikraft-cloud`, lets one agent change more than one repository, and it runs one VM instead of one for each repository.
 
-1. Copy the template into the folder. The folder must not be a git repository, so the file does not get into a commit:
+`sb` gives each directory in `~/github` one sandbox, and the sandbox name is `claude-<folder name>`. So `~/github/unikraft-cloud/js-sdk` is in `claude-unikraft-cloud`, and `~/github/tatreez-io/app` is in `claude-tatreez-io`.
+
+1. Make `host/zsh/zshrc` your `~/.zshrc`, which sources `sb.zsh`. See [The host shell](#the-host-shell). To keep your own `~/.zshrc`, add this line after `compinit`:
 
    ```sh
-   cp templates/multi-repo/sbxenv.yaml ~/github/unikraft-cloud/
+   source ~/github/aabedraba/ghost-in-the-shell/host/zsh/sb.zsh
    ```
 
-2. Create the sandbox. Run this in the folder with no PATH, so that `~/.sbxenv.yaml` adds the kit. The sandbox name is `claude-unikraft-cloud`:
-
-   ```sh
-   cd ~/github/unikraft-cloud && sbx env run -d
-   ```
-
-3. Make `host/zsh/zshrc` your `~/.zshrc`, which sources `uc.zsh`. See [The host shell](#the-host-shell). To keep your own `~/.zshrc`, add this line after `compinit`:
-
-   ```sh
-   source ~/github/aabedraba/ghost-in-the-shell/host/zsh/uc.zsh
-   ```
-
-4. Start Claude:
+2. Start Claude:
 
    | Command | Claude starts in |
    | --- | --- |
-   | `uc js-sdk` | `~/github/unikraft-cloud/js-sdk`, from any directory. Tab completes the name |
-   | `uc` | the current directory if it is under `~/github/unikraft-cloud`, subdirectories included. Else the folder root |
-   | `uc --resume` | the same directory as `uc`, and `claude` gets `--resume` |
-   | `uc js-sdk --resume` | `~/github/unikraft-cloud/js-sdk`, and `claude` gets `--resume` |
-   | `ucs` or `ucs js-sdk` | the same directory as `uc`, but zsh in a tmux session and not Claude. See [A shell in a sandbox](#a-shell-in-a-sandbox) |
+   | `sb` | the current directory if it is in a folder, subdirectories included. Else `~/github/unikraft-cloud` |
+   | `sb js-sdk` | the repository `js-sdk`. `sb` looks in the folder of the current directory, then in `~/github/unikraft-cloud`. Tab completes the name |
+   | `sb tatreez-io/app` | `~/github/tatreez-io/app`, from any directory |
+   | `sb --resume` | the same directory as `sb`, and `claude` gets `--resume` |
+   | `sb js-sdk --resume` | the same directory as `sb js-sdk`, and `claude` gets `--resume` |
+   | `sbs` or `sbs js-sdk` | the same directory as `sb`, but zsh in a tmux session and not Claude. See [A shell in a sandbox](#a-shell-in-a-sandbox) |
 
-   If the first word does not start with `-`, `uc` reads it as a repository name. A name that does not exist stops `uc` with an error.
+   If the first word does not start with `-`, `sb` reads it as a repository name. A name that does not exist stops `sb` with an error.
 
-For a different folder, set `UC_ROOT` and `UC_SANDBOX` before the `source` line.
+**`sb` creates a sandbox that does not exist.** It copies `templates/multi-repo/sbxenv.yaml` into the folder, unless the folder has that file. Then it runs `sbx env run -d` in the folder with no PATH, so that `~/.sbxenv.yaml` adds the kit. sbx shows its plan and asks before it creates the sandbox. The folder must not be a git repository, so that the file does not get into a commit.
 
-**An old per-repository sandbox can hand its transcripts over.** Claude Code keys a transcript by the directory it starts in, as in `~/.claude/projects/-Users-me-github-unikraft-cloud-js-sdk/`. `uc js-sdk` starts in the same path that the `claude-js-sdk` sandbox used, so `/resume` lists a transcript that you copy in. Stream the files in as the `agent` user. `--skip-old-files` keeps a file that is already there, so the same command is safe to run twice:
+For a parent directory other than `~/github`, set `SB_GITHUB` before the `source` line. `SB_DEFAULT` names the folder that `sb` uses when the current directory is in no folder. Its default is `unikraft-cloud`.
+
+**An old per-repository sandbox can hand its transcripts over.** Claude Code keys a transcript by the directory it starts in, as in `~/.claude/projects/-Users-me-github-unikraft-cloud-js-sdk/`. `sb js-sdk` starts in the same path that the `claude-js-sdk` sandbox used, so `/resume` lists a transcript that you copy in. Stream the files in as the `agent` user. `--skip-old-files` keeps a file that is already there, so the same command is safe to run twice:
 
 ```sh
 sbx exec claude-js-sdk -- tar -C /home/agent -cf - .claude/projects .claude/file-history \
@@ -369,7 +362,7 @@ There are three ways in:
 
 | Command | What you get |
 | --- | --- |
-| `ucs js-sdk` | zsh in a tmux session called `js-sdk`, in that repository. If the connection drops, the session stays. `ucs js-sdk` again attaches to it |
+| `sbs js-sdk` | zsh in a tmux session called `js-sdk`, in that repository. If the connection drops, the session stays. `sbs js-sdk` again attaches to it |
 | `ssh claude-unikraft-cloud.sbx` | a plain zsh in the workspace folder. `sbx setup ssh` writes the config for `*.sbx` |
 | `sbx exec -it claude-unikraft-cloud zsh` | a plain zsh in the workspace folder |
 
