@@ -352,7 +352,12 @@ else
       info "warn $key is not true in ${work_config/#$HOME/~}"
     fi
   done
+  # ~/.gitconfig includes the work file, so a key in ~/.gitconfig applies to
+  # the work repositories too.
   signers="$(git config --file "$work_config" --get gpg.ssh.allowedSignersFile 2>/dev/null || true)"
+  if [[ -z "$signers" ]]; then
+    signers="$(git config --file "$HOME/.gitconfig" --get gpg.ssh.allowedSignersFile 2>/dev/null || true)"
+  fi
   if [[ -n "$signers" && -f "${signers/#\~/$HOME}" ]]; then
     info "ok   allowed signers file exists"
   else
@@ -368,15 +373,30 @@ fi
 # committed CLAUDE.md. See templates/project/CLAUDE.md.
 # ---------------------------------------------------------------------------
 step "Docker Sandboxes"
+
+# `sbx skills import` has no quiet flag, and two of its messages are true on
+# every run. `--force` replaces each skill that the store holds, and
+# ~/.claude/skills mirrors ~/.agents/skills, so sbx finds each name a second
+# time. A message about a dead link stays, because it names a link to remove.
+# sed does the filter because grep exits 1 when it prints no line, and that
+# would read as an import failure.
+sbx_import_output() {
+  sed -E \
+    -e '/^ *Warning: skill "[^"]*" already exists in the store and will be overwritten\.$/d' \
+    -e '/^ *Replacing skill "[^"]*"$/d' \
+    -e '/^ *Warning: skipping skill "[^"]*" from .*: already imported from an earlier source$/d' \
+    -e 's/^/  /'
+}
+
 if command -v sbx >/dev/null 2>&1; then
   if [[ $DRY -eq 1 ]]; then
     info "would rebuild sbx-kit/ from AGENTS.md and rules/"
-    sbx skills import --dry-run 2>&1 | sed 's/^/  /' || true
+    sbx skills import --dry-run 2>&1 | sbx_import_output || true
   else
     # The kit carries what the skills store cannot: CLAUDE.md and the rules.
     # Rebuild it here so it cannot drift from AGENTS.md or rules/.
     "$REPO/build-kit.sh" 2>&1 | sed 's/^/  /' || info "kit build failed"
-    sbx skills import --force 2>&1 | sed 's/^/  /' || info "sbx import failed; run 'sbx skills import' by hand"
+    sbx skills import --force 2>&1 | sbx_import_output || info "sbx import failed; run 'sbx skills import' by hand"
   fi
 
   # `sbx env create` and `sbx env run` with no PATH merge ~/.sbxenv.yaml under
