@@ -78,3 +78,5 @@ export PATH="$HOME/.git-ai/bin:$PATH"
 
 # Last, so that `wt` and `fzf` are on PATH when common.zsh looks for them.
 source "$GHOST_IN_THE_SHELL_REPO/shell/common.zsh"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi

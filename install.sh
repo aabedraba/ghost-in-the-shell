@@ -393,13 +393,16 @@ if command -v sbx >/dev/null 2>&1; then
   # and install.sh leaves it alone.
   sbxenv="$HOME/.sbxenv.yaml"
   marker="# Written by ghost-in-the-shell/install.sh. Remove this line to keep your own edits."
+  # The repository had the name agent-memory before. A file with that marker
+  # holds a kit path that does not exist now, so install.sh must rewrite it.
+  old_marker="# Written by agent-memory/install.sh. Remove this line to keep your own edits."
   want="$(printf '%s\n' "$marker" \
     'schemaVersion: "1"' \
     'agent: claude' \
     'kits:' \
     "  - $REPO/sbx-kit" \
     '  - docker.io/sbx/t3code-kit:latest')"
-  if [[ -f "$sbxenv" ]] && ! grep -qxF "$marker" "$sbxenv"; then
+  if [[ -f "$sbxenv" ]] && ! grep -qxF -e "$marker" -e "$old_marker" "$sbxenv"; then
     info "keep ~/.sbxenv.yaml: it is not ours. Add these entries under kits: to get the kits:"
     info "  - $REPO/sbx-kit"
     info "  - docker.io/sbx/t3code-kit:latest"
