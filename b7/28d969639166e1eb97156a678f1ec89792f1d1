@@ -1,0 +1,25 @@
+host/zsh/ucwatch.zsh
+  s_a22a1f40009e23::t_ce5a4f49c2841c 12-16,38-45
+  s_a22a1f40009e23::t_cda1ce823fa808 46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b728d969639166e1eb97156a678f1ec89792f1d1",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  },
+  "sessions": {
+    "s_a22a1f40009e23": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a21e12c-2661-440a-81e6-bcf91fc3fae2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
