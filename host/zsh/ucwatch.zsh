@@ -9,8 +9,11 @@
 #   ucwatch console                  start pr-watch for each of your open PRs
 #                                    in console, then attach to the tmux
 #                                    session "prs"
-#   ucchat console.addresspr         open the Claude session of the watcher
-#                                    in that worktree
+#   ucchat console 1249              open the Claude session of the watcher
+#                                    of PR #1249 in the worktree of the PR.
+#                                    worktrunk creates the worktree if it does
+#                                    not exist. When the session stops, this
+#                                    terminal is in the worktree
 #
 # Source this file after sb.zsh. Each command here runs in one sandbox.
 : "${UC_SANDBOX:=claude-$SB_DEFAULT}"
@@ -32,8 +35,17 @@ ucw() {
 }
 
 ucchat() {
-  _sb_dir "${1:-}" || return 1
-  sbx exec -it -w "$REPLY" "$UC_SANDBOX" pr-watch --chat
+  if (( $# != 2 )); then
+    print -u2 "usage: ucchat <repo> <N|pr:N>"
+    return 1
+  fi
+  _sb_dir "$1" || return 1
+  local pr="${2#pr:}"
+  # The sandbox mounts the folder at its host path, so a worktree that the
+  # host creates is also in the sandbox at the same path. Only the wt shell
+  # function, not `command wt`, can change the directory of this terminal.
+  wt -C "$REPLY" switch "pr:$pr" \
+    -x sbx -- exec -it -w '{{ worktree_path }}' "$UC_SANDBOX" pr-watch --chat "$pr"
 }
 
 ucwatch() {
