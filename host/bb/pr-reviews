@@ -135,58 +135,15 @@ worktree() {
   echo "$path"
 }
 
-# Claude Code reads .claude/settings.local.json in the worktree, and your
-# global git ignore keeps that file out of `git status`. Its env reaches every
-# git command that Claude starts. The pre-commit hook then stops a commit, and
-# a push goes to a URL scheme that git cannot use. This also covers the forms
-# that the deny rules do not match, such as `git -C . commit` or a git command
-# in a script. The block stays until the PR closes, so it also applies when
-# you chat in the thread. You can commit from the bb diff panel or a terminal.
-block_json() {
-  jq -n --arg hooks "$1" '{
-    env: {
-      GIT_CONFIG_COUNT: "4",
-      GIT_CONFIG_KEY_0: "core.hooksPath", GIT_CONFIG_VALUE_0: $hooks,
-      GIT_CONFIG_KEY_1: "url.nopush://pr-reviews/.pushInsteadOf", GIT_CONFIG_VALUE_1: "git@github.com:",
-      GIT_CONFIG_KEY_2: "url.nopush://pr-reviews/.pushInsteadOf", GIT_CONFIG_VALUE_2: "https://github.com/",
-      GIT_CONFIG_KEY_3: "url.nopush://pr-reviews/.pushInsteadOf", GIT_CONFIG_VALUE_3: "ssh://git@github.com/"
-    },
-    permissions: {deny: ["Bash(git commit:*)", "Bash(git push:*)", "Bash(gh:*)"]}
-  }'
-}
-
-block() {
-  local dir=$1 hooks settings
-  hooks=$(git -C "$dir" rev-parse --absolute-git-dir)/pr-reviews/hooks
-  mkdir -p "$hooks" "$dir/.claude"
-  printf '#!/bin/sh\necho "pr-reviews: Claude cannot commit. You commit after your review." >&2\nexit 1\n' >"$hooks/pre-commit"
-  chmod +x "$hooks/pre-commit"
-  settings=$dir/.claude/settings.local.json
-  [[ -s $settings ]] || echo '{}' >"$settings"
-  jq --argjson b "$(block_json "$hooks")" \
-    '.env = ((.env // {}) + $b.env) | .permissions.deny = (((.permissions.deny // []) + $b.permissions.deny) | unique)' \
-    "$settings" >"$tmp/settings" && mv "$tmp/settings" "$settings"
-}
-
-unblock() {
-  local dir=$1 settings=$1/.claude/settings.local.json
-  [[ -s $settings ]] || return 0
-  jq --argjson b "$(block_json x)" '
-    .env |= (if . then with_entries(select(.key | IN($b.env | keys[]) | not)) else . end)
-    | .permissions.deny |= (if . then . - $b.permissions.deny else . end)
-    | if .env == {} then del(.env) end
-    | if .permissions.deny == [] then del(.permissions.deny) end
-    | if .permissions == {} then del(.permissions) end' "$settings" >"$tmp/settings"
-  if [[ $(<"$tmp/settings") == '{}' ]]; then rm "$settings"; else mv "$tmp/settings" "$settings"; fi
-}
-
-# Prints the thread ID if bb can still send to that thread. It unarchives an
-# archived thread, so that you keep its history.
+# Prints the thread ID if bb can still send to that thread, and the thread
+# works in the worktree. A thread in another folder is from an older worktree
+# of the branch. It unarchives an archived thread, so that you keep its history.
 live_thread() {
-  local id=$1 info
+  local id=$1 dir=$2 info
   info=$(bb thread show "$id" --json 2>/dev/null) || return 1
-  [[ $(jq -r '.deletedAt // empty' <<<"$info") == "" ]] || return 1
-  if [[ -n $(jq -r '.archivedAt // empty' <<<"$info") ]]; then
+  [[ $(jq -r '.thread.deletedAt // empty' <<<"$info") == "" ]] || return 1
+  [[ $(jq -r '.environment.path // empty' <<<"$info") == "$dir" ]] || return 1
+  if [[ -n $(jq -r '.thread.archivedAt // empty' <<<"$info") ]]; then
     bb thread unarchive "$id" >/dev/null
   fi
   echo "$id"
@@ -233,13 +190,11 @@ handle_pr() {
   touch "$seen"
   project=$(project_id "$main")
   [[ -n $project ]] || { echo "pr-reviews: no bb project for $main" >&2; return 1; }
-  # The caller runs this function in an `||` list, so `set -e` does not stop
-  # it. Claude must never start without the block.
+  # The caller runs this function in an `||` list, so `set -e` does not stop it.
   dir=$(worktree "$main" "$number" "$head") || return 1
-  block "$dir" || return 1
 
   thread=
-  if [[ -s $thread_file ]]; then thread=$(live_thread "$(<"$thread_file")") || thread=; fi
+  if [[ -s $thread_file ]]; then thread=$(live_thread "$(<"$thread_file")" "$dir") || thread=; fi
   if [[ -n $thread ]]; then
     bb thread tell "$thread" --mode queue --message-file "$tmp/prompt" >/dev/null || return 1
   else
@@ -256,7 +211,6 @@ handle_pr() {
     echo "$thread" >"$thread_file"
   fi
   jq -r .id "$tmp/new" >>"$seen"
-  echo "$dir" >"$state/worktree"
   log "$repo#$number: sent $(wc -l <"$tmp/new" | tr -d ' ') comments to thread $thread."
 }
 
@@ -270,7 +224,6 @@ close_pr() {
     log "$repo#$number is $pr_state: would archive its thread."
     return 0
   fi
-  if [[ -s $state/worktree && -d $(<"$state/worktree") ]]; then unblock "$(<"$state/worktree")"; fi
   if [[ -s $state/thread ]]; then bb thread archive "$(<"$state/thread")" >/dev/null 2>&1 || true; fi
   rm -rf "$state"
   log "$repo#$number is $pr_state: archived its thread. The worktree stays."

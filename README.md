@@ -447,9 +447,10 @@ A transcript is plain text, and it can hold a token that a tool printed. Keep th
 
 1. Finds the worktree of the PR branch under `~/github/unikraft-cloud`, or makes it with `wt switch pr:N`. The sandbox mounts that folder at its host path, so the files are also on the Mac.
 2. Starts one bb thread for the PR in the "PR reviews" section, on the `claude-unikraft-cloud` machine. The thread uses the worktree through the Flexible Worktrees provider. A later comment goes into the queue of the same thread, so it waits while you chat there.
-3. Writes `.claude/settings.local.json` in the worktree. Its deny rules and `GIT_CONFIG_*` variables stop Claude from a commit or a push, as `pr-watch` does. Your global git ignore keeps the file out of `git status`. You commit from the bb diff panel or a terminal.
 
-When the PR is merged or closed, the script archives the thread and removes the block. The worktree stays. The first time the script sees a PR, it marks the comments that exist as seen. The state is in `~/.local/state/pr-reviews/`.
+Only the prompt tells Claude not to commit, push, or reply on GitHub. `pr-watch` added deny rules and a git hook, but this script adds nothing to the worktree. You commit from the bb diff panel, a terminal, or the thread.
+
+When the PR is merged or closed, the script archives the thread. The worktree stays. The first time the script sees a PR, it marks the comments that exist as seen. The state is in `~/.local/state/pr-reviews/`.
 
 To see what it would send, without a change:
 
