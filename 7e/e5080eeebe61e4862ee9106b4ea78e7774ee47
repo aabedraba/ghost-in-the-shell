@@ -1,0 +1,31 @@
+host/bb/pr-reviews
+  s_3b8e286c349838::t_c294cb94edfbba 1-70,73-114,120-121,123,126-127,135-218,223-235,240-243,245,249-251,253-254,256-291
+  s_3b8e286c349838::t_e55fa63409e8f4 71-72
+  s_3b8e286c349838::t_9626df5a9c1dc1 115-119,122,124-125,128-134
+  s_3b8e286c349838::t_a1d80d0fc0ba42 219-222
+  s_3b8e286c349838::t_83db7f6a3300d3 236-239,244,246-248,252,255
+README.md
+  s_3b8e286c349838::t_06a6f68bc6b420 77-78,444-467
+  s_3b8e286c349838::t_11f62fd0cbdac3 468
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ee5080eeebe61e4862ee9106b4ea78e7774ee47",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  },
+  "sessions": {
+    "s_3b8e286c349838": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d9815575-ba6d-4686-bb99-635ea2e88c43",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
