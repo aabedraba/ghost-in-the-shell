@@ -74,6 +74,8 @@ ghost-in-the-shell/
 │   └── pr-watch           Claude handles the review comments on a PR. every sandbox gets it in ~/.local/bin
 │
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
+│   ├── bb/
+│   │   └── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
 │   ├── sbx-history/       daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/
 │       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
@@ -438,6 +440,31 @@ GROUP BY file ORDER BY edits DESC"
 ```
 
 A transcript is plain text, and it can hold a token that a tool printed. Keep the backup folder on this machine, or encrypt it before you copy it to another place.
+
+### PR reviews in bb
+
+`host/bb/pr-reviews` is the bb version of `pr-watch --all`. A bb script automation runs it on the Mac each minute. One GraphQL query gets all your open PRs and their comments, and the filter and the prompt are the same as in `pr-watch`. When a PR gets a new comment, the script:
+
+1. Finds the worktree of the PR branch under `~/github/unikraft-cloud`, or makes it with `wt switch pr:N`. The sandbox mounts that folder at its host path, so the files are also on the Mac.
+2. Starts one bb thread for the PR in the "PR reviews" section, on the `claude-unikraft-cloud` machine. The thread uses the worktree through the Flexible Worktrees provider. A later comment goes into the queue of the same thread, so it waits while you chat there.
+3. Writes `.claude/settings.local.json` in the worktree. Its deny rules and `GIT_CONFIG_*` variables stop Claude from a commit or a push, as `pr-watch` does. Your global git ignore keeps the file out of `git status`. You commit from the bb diff panel or a terminal.
+
+When the PR is merged or closed, the script archives the thread and removes the block. The worktree stays. The first time the script sees a PR, it marks the comments that exist as seen. The state is in `~/.local/state/pr-reviews/`.
+
+To see what it would send, without a change:
+
+```sh
+PR_REVIEWS_DRY_RUN=1 PR_REVIEWS_BACKLOG=1 host/bb/pr-reviews
+```
+
+To register the automation, run this from the repository root on the Mac:
+
+```sh
+bb automation create --project proj_personal --name "PR reviews" --cron '* * * * *' \
+  --script-file host/bb/pr-reviews --interpreter bash --timeout 5m
+```
+
+bb runs a private copy of the script. After you change the file, run the refresh command that `bb automation create` prints. Stop the `pr-watch` watchers first (`sbx exec claude-unikraft-cloud tmux kill-session -t prs`), or both handle each comment.
 
 ### Other sandbox facts
 
