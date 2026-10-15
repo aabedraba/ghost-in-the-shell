@@ -88,6 +88,11 @@ cp "$REPO/shell/common.zsh" "$KIT_HOME/.config/ghost-in-the-shell/common.zsh"
 terminfo_dir="$KIT_HOME/.local/share/ghost-in-the-shell/terminfo"
 rm -rf "${terminfo_dir:?}"
 mkdir -p "$terminfo_dir"
+# Ghostty keeps its entry in the app bundle and finds it through TERMINFO,
+# which only a Ghostty terminal sets. A run from another shell must find it too.
+# An empty part of TERMINFO_DIRS means the system database, so it stays in.
+ghostty_terminfo=/Applications/Ghostty.app/Contents/Resources/terminfo
+[[ -d "$ghostty_terminfo" ]] && export TERMINFO_DIRS="${TERMINFO_DIRS:-}:$ghostty_terminfo"
 for term in xterm-ghostty "${TERM:-}"; do
   case "$term" in ""|dumb|xterm|xterm-256color|screen*|tmux*) continue ;; esac
   [[ -f "$terminfo_dir/$term.terminfo" ]] && continue
