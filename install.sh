@@ -420,16 +420,14 @@ if command -v sbx >/dev/null 2>&1; then
     'schemaVersion: "1"' \
     'agent: claude' \
     'kits:' \
-    "  - $REPO/sbx-kit" \
-    '  - docker.io/sbx/t3code-kit:latest')"
+    "  - $REPO/sbx-kit")"
   if [[ -f "$sbxenv" ]] && ! grep -qxF -e "$marker" -e "$old_marker" "$sbxenv"; then
-    info "keep ~/.sbxenv.yaml: it is not ours. Add these entries under kits: to get the kits:"
+    info "keep ~/.sbxenv.yaml: it is not ours. Add this entry under kits: to get the kit:"
     info "  - $REPO/sbx-kit"
-    info "  - docker.io/sbx/t3code-kit:latest"
   elif [[ -f "$sbxenv" && "$(cat "$sbxenv")" == "$want" ]]; then
     info "ok   ~/.sbxenv.yaml"
   else
-    info "write ~/.sbxenv.yaml, so that 'sbx env run' adds the kits in every project"
+    info "write ~/.sbxenv.yaml, so that 'sbx env run' adds the kit in every project"
     if [[ $DRY -eq 1 ]]; then
       printf '%s\n' "$want" | sed 's/^/    /'
     else
