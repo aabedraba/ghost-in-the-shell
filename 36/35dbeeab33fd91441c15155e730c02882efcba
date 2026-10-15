@@ -1,0 +1,14 @@
+host/bb/pr-reviews
+  h_633e979248a6ea 128-133,246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3635dbeeab33fd91441c15155e730c02882efcba",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
