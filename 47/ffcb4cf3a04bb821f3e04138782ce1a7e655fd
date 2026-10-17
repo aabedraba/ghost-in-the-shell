@@ -1,0 +1,77 @@
+ukc/README.md
+  s_3700efb0edb007::t_ad9730cda7117e 65
+  s_3700efb0edb007::t_d3fca74318df21 9,11,32,34-35,72,74,116-120,133-134,162-211,236
+  s_3700efb0edb007::t_741b7b6de47118 1-8,10,12-31,33,36-64,66-71,73,75-115,121-132,135-161,212-235,237-238
+ukc/entrypoint.sh
+  s_3700efb0edb007::t_8b301743eafe0c 26
+  s_3700efb0edb007::t_eebb3fb0a06426 24-25,27-29
+  s_3700efb0edb007::t_206a6c5d996a4a 21-23
+  s_3700efb0edb007::t_eb424ce135121c 30-32
+  s_3700efb0edb007::t_eadc065cfe9e5e 1-20,33-74
+ukc/ssh-config
+  s_3700efb0edb007::t_53ef8205d7c413 5-7
+  s_3700efb0edb007::t_2917f56190d06f 2-4
+  s_3700efb0edb007::t_1c003c41fb9918 8-10
+  s_3700efb0edb007::t_021e7f954892a5 1,11-14
+install.sh
+  s_3700efb0edb007::t_3c541b033f5a56 3
+  s_3700efb0edb007::t_dc895d97b77588 451-465
+  s_3700efb0edb007::t_360c6391cf8088 466-467
+ukc/common.sh
+  s_3700efb0edb007::t_8de4ff842ba9bb 25
+  s_3700efb0edb007::t_cee7e46aee09db 22-24
+  s_3700efb0edb007::t_58ea0789e0b5fe 26-27
+  s_3700efb0edb007::t_de67c3107c2d56 1-21
+ukc/Dockerfile
+  s_3700efb0edb007::t_2f675e747708f1 152-153
+  s_3700efb0edb007::t_f761d0e1549b75 68-118
+  s_3700efb0edb007::t_65fa872e1953db 157
+  s_3700efb0edb007::t_eea59ecf0c0097 1-67,119-151,154-156,158-163
+ukc/push-home.sh
+  s_3700efb0edb007::t_e7dd6a69d01210 40-44,50,52,57,59,68,72-74,76,85,93-99,103-105
+  s_3700efb0edb007::t_06b7032f74aae9 1-12,15-39,45-49,51,53-56,58,60-67,69-71,75,77-84,88-92,100-102
+  s_3700efb0edb007::t_f761d0e1549b75 13-14,86-87
+ukc/up.sh
+  s_3700efb0edb007::t_d30c910747a098 63-69
+  s_3700efb0edb007::t_584ade2dffc230 60-62
+  s_3700efb0edb007::t_76433f69f52e96 70-72
+  s_3700efb0edb007::t_09af5773f7c25d 1-59,73
+ukc/build.sh
+  s_5dfb1db865e5e5::t_e977ce764bf227 1-24
+ukc/daemon-loop.sh
+  s_5dfb1db865e5e5::t_5426b76b3a7b6c 1-35
+ukc/sync.sh
+  s_5dfb1db865e5e5::t_b77e660bdaff34 1-29
+ukc/.gitignore
+  s_5dfb1db865e5e5::t_141aa72df3b5a7 1-7
+ukc/Kraftfile
+  s_5dfb1db865e5e5::t_9b445ca6fb4dc8 1-12
+ukc/mutagen.yml
+  s_5dfb1db865e5e5::t_4608264cc5b239 1-29
+ukc/sshd_config
+  s_5dfb1db865e5e5::t_b580d6f538cea3 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47ffcb4cf3a04bb821f3e04138782ce1a7e655fd",
+  "prompts": {},
+  "sessions": {
+    "s_3700efb0edb007": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "55deff55-f654-45bb-a4d2-ce11877cbe1b",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_5dfb1db865e5e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3fca2b28-9b43-43fa-a368-7fb7e888cee2",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
