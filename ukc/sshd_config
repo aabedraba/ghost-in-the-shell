@@ -1,0 +1,15 @@
+# sshd on the Unikraft Cloud trial machine. The entrypoint passes the host
+# key with -h, so no HostKey line is here. Only `agent` logs in, with a key.
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+AllowUsers agent
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+PrintMotd no
+ClientAliveInterval 30
+AcceptEnv LANG LC_* TERM
+Subsystem sftp internal-sftp

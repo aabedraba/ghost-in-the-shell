@@ -1,0 +1,7 @@
+# build.sh copies sbx-kit/files/home here for the Docker build context.
+home/
+# up.sh writes the ssh config with the hostname of the instance.
+ssh-config.local
+# Never commit a bootstrap bundle or a secret.
+bootstrap.json
+env

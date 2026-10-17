@@ -1,0 +1,29 @@
+# The mutagen session between ~/github/unikraft-cloud on the Mac (alpha) and
+# the same path on the trial machine (beta). sync.sh passes this file.
+#
+# two-way-resolved: the Mac wins a conflict, so a bad edit on the machine
+# never destroys a Mac file.
+#
+# The `/*` rule with the `!/console*` exceptions limits the trial to the
+# console repository and its worktrees, which are sibling folders named
+# console.<branch>. Remove the `/*` line to sync every repository.
+#
+# `.git` stays in the sync on purpose. pr-reviews makes a worktree on the Mac
+# with `wt switch pr:N`, and the machine must see it.
+sync:
+  defaults:
+    mode: two-way-resolved
+    symlink:
+      mode: posix-raw
+    ignore:
+      vcs: false
+      paths:
+        - "/*"
+        - "!/console"
+        - "!/console.*"
+        - node_modules
+        - .next
+        - dist
+        - .turbo
+        - "*.log"
+        - .DS_Store

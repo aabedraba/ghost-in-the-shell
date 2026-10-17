@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Link this repository into the places agent tools look, then push the skills
-# into the Docker Sandboxes store.
+# into the Docker Sandboxes store and the config to the remote dev machine.
 #
 #   ./install.sh            apply
 #   ./install.sh --dry-run  print what would change, touch nothing
@@ -446,6 +446,23 @@ if command -v sbx >/dev/null 2>&1; then
   info "  sbx kit add <sandbox> $REPO/sbx-kit"
 else
   info "sbx not installed, skipping"
+fi
+
+# ---------------------------------------------------------------------------
+# 6. Remote dev
+#
+# The Unikraft Cloud machine gets its home from the image on the first boot
+# only, so each later change must be pushed. ukc/README.md tells how the
+# machine is made. A Mac without the ssh alias skips this step.
+# ---------------------------------------------------------------------------
+step "Remote dev"
+remote_alias="$(source "$REPO/ukc/common.sh" && printf '%s' "$UKC_SSH_ALIAS")"
+if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "$remote_alias" true >/dev/null 2>&1; then
+  info "skip: 'ssh $remote_alias' does not connect"
+elif [[ $DRY -eq 1 ]]; then
+  info "would push $("$REPO/ukc/push-home.sh" --dry-run | grep -c '^  ~/') files to $remote_alias"
+else
+  "$REPO/ukc/push-home.sh" 2>&1 | sed 's/^/  /' || info "push failed; run ukc/push-home.sh by hand"
 fi
 
 step "Done"
