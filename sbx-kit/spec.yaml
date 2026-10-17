@@ -28,6 +28,9 @@ setup:
     - command: "sh /home/agent/.local/lib/ghost-in-the-shell/worktrunk-plugin.sh"
       user: agent
       description: Install the worktrunk Claude Code plugin
+    - command: "sh /home/agent/.local/lib/ghost-in-the-shell/aws.sh"
+      user: agent
+      description: Install the AWS CLI for the SSO profiles in ~/.aws/config
     - command: "sh /home/agent/.local/lib/ghost-in-the-shell/settings.sh"
       user: agent
       description: Turn off attribution and keep transcripts for 100 years

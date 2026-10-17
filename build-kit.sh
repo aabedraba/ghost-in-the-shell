@@ -10,10 +10,13 @@
 #   files/home/.claude/CLAUDE.md          a copy of AGENTS.md
 #   files/home/.claude/rules/*.md         copies of rules/
 #   files/home/.gitconfig-unikraft        the signing config, with the host's public key
-#   files/home/.gitconfig-ghost-in-the-shell    the includeIf that selects the work repositories
+#   files/home/.gitconfig-ghost-in-the-shell    the includeIf that selects the work repositories,
+#                                               and the host's pull, push, and init habits
+#   files/home/.config/ghost-in-the-shell/allowed_signers   the host's signers file
 #   files/home/.config/ghost-in-the-shell/common.zsh   a copy of shell/common.zsh
 #   files/home/.local/share/ghost-in-the-shell/terminfo/  the host terminfo entries
 #   files/home/.local/share/ghost-in-the-shell/bin/       copies of bin/
+#   files/home/.aws/config                 a copy of the host's AWS profiles
 #
 # Everything under files/home/ lands in /home/agent at sandbox create. The
 # files are copies and not symlinks, because sbx rejects a symlink that
@@ -69,12 +72,35 @@ if [[ -f "$HOME/.gitconfig" ]]; then
 fi
 
 rm -f "$KIT_HOME/.gitconfig-unikraft" "$KIT_HOME/.gitconfig-ghost-in-the-shell"
+mkdir -p "$KIT_HOME/.config/ghost-in-the-shell"
+rm -f "$KIT_HOME/.config/ghost-in-the-shell/allowed_signers"
+
+# The habits that are not about identity follow the host. git reads them from
+# / so that no repository config takes part, and a system value such as the
+# init.defaultBranch of the Apple git comes along.
+for name in init.defaultBranch pull.rebase push.autoSetupRemote; do
+  value="$(cd / && git config --get "$name" || true)"
+  if [[ -n "$value" ]]; then
+    git config --file "$KIT_HOME/.gitconfig-ghost-in-the-shell" "$name" "$value"
+  fi
+done
+
 if [[ -n "$work_pattern" && -f "$SIGNING_PUBKEY" ]]; then
   key="$(awk '{print $1" "$2}' "$SIGNING_PUBKEY")"
   printf '[commit]\n\tgpgsign = true\n[tag]\n\tgpgsign = true\n[gpg]\n\tformat = ssh\n[user]\n\tsigningkey = key::%s\n' \
     "$key" > "$KIT_HOME/.gitconfig-unikraft"
-  printf '[includeIf "%s"]\n\tpath = %s\n' \
-    "$work_pattern" "$SANDBOX_WORK_CONFIG" > "$KIT_HOME/.gitconfig-ghost-in-the-shell"
+  # Without the signers file, `git log --show-signature` and %G? cannot
+  # verify a commit that the sandbox signed.
+  signers="$(git config --file "$WORK_INCLUDE_TARGET" --get gpg.ssh.allowedSignersFile ||
+    git config --file "$HOME/.gitconfig" --get gpg.ssh.allowedSignersFile || true)"
+  signers="${signers/#\~/$HOME}"
+  if [[ -f "$signers" ]]; then
+    cp "$signers" "$KIT_HOME/.config/ghost-in-the-shell/allowed_signers"
+    git config --file "$KIT_HOME/.gitconfig-unikraft" gpg.ssh.allowedSignersFile \
+      /home/agent/.config/ghost-in-the-shell/allowed_signers
+  fi
+  git config --file "$KIT_HOME/.gitconfig-ghost-in-the-shell" \
+    "includeIf.$work_pattern.path" "$SANDBOX_WORK_CONFIG"
 else
   printf 'skip signing: no work includeIf in ~/.gitconfig, or no %s\n' "$SIGNING_PUBKEY" >&2
 fi
@@ -106,6 +132,14 @@ bin_dir="$KIT_HOME/.local/share/ghost-in-the-shell/bin"
 rm -rf "${bin_dir:?}"
 mkdir -p "$bin_dir"
 cp "$REPO"/bin/* "$bin_dir/"
+
+# The profiles only. The SSO token stays on the host, and each machine logs
+# in on its own, so a token here never outlives its session there.
+rm -rf "$KIT_HOME/.aws"
+if [[ -f "$HOME/.aws/config" ]]; then
+  mkdir -p "$KIT_HOME/.aws"
+  cp "$HOME/.aws/config" "$KIT_HOME/.aws/config"
+fi
 
 sbx kit validate "$KIT"
 printf 'wrote %s\n' "${KIT_HOME#$REPO/}"

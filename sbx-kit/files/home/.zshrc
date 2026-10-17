@@ -16,8 +16,9 @@ else
 fi
 
 # The tag makes a sandbox shell different from a Mac shell at a glance. %m is
-# the hostname, which sbx sets to the sandbox name.
-PROMPT="%F{magenta}[sbx:${SANDBOX_NAME:-%m}]%f $PROMPT"
+# the hostname, which sbx sets to the sandbox name. The Unikraft Cloud image
+# sets MACHINE_KIND to ukc.
+PROMPT="%F{magenta}[${MACHINE_KIND:-sbx}:${SANDBOX_NAME:-%m}]%f $PROMPT"
 
 [[ -r ~/.config/ghost-in-the-shell/common.zsh ]] && source ~/.config/ghost-in-the-shell/common.zsh
 
