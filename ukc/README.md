@@ -7,8 +7,9 @@ The Unikraft Cloud bb plugin in `~/github/unikraft-labs/bb-plugin` is not part o
 | Piece | On sbx | On Unikraft Cloud |
 | --- | --- | --- |
 | The machine | the container `claude-unikraft-cloud` | the instance `ukc-unikraft-cloud`, named `remote-dev` in bb, in ssh, and as its hostname |
-| The folder | a bind mount at the Mac path | a volume at the Mac path, in sync with mutagen |
-| The home | `/home/agent` in the container | the volume `ukc-home-v2`, seeded from the image on the first boot, then updated by `ukc/push-home.sh` |
+| The folder | a bind mount at the Mac path | the volume `remote-dev-workspace` at the Mac path, in sync with mutagen |
+| The home | `/home/agent` in the container | the volume `remote-dev-home`, seeded from the image on the first boot, then updated by `ukc/push-home.sh` |
+| The system | the file system of the container | the image, with the [system layer](#the-system-layer) and the Docker data on the volume `remote-dev-system` |
 | The way in | `ssh claude-unikraft-cloud.sbx` | `ssh remote-dev`, over a TLS port that `openssl s_client` unwraps |
 | bb | the host daemon dials `abdallah-unikraft.getbb.app` | the same daemon, the same address |
 | The threads | one worktree each, on one machine | the same |
@@ -31,9 +32,17 @@ ukc/build.sh           # unikraft build, then push to index.unikraft.io
 
 `build.sh` runs `build-kit.sh` first and copies `sbx-kit/files/home` to `ukc/home`, so the image replays the sbx kit: worktrunk, nub, Claude Code, the worktrunk plugin, the settings, zsh with oh-my-zsh, the dotfiles, the rules, and the terminfo. The order is the one in `sbx-kit/spec.yaml`, and it includes the AWS CLI.
 
-The image also gives `agent` sudo with no password, the `en_US.UTF-8` locale that the Mac sends over ssh, and the hostname `remote-dev`. The rootfs does not persist, so a package that `sudo apt-get install` adds is gone at the next boot. A tool that every thread needs goes in the Dockerfile.
+The image also gives `agent` sudo with no password, the `en_US.UTF-8` locale that the Mac sends over ssh, and the hostname `remote-dev`. A package that `sudo apt-get install` adds stays after a restart, in the [system layer](#the-system-layer), until the next image. A tool that every thread needs goes in the Dockerfile.
 
-The bb host package is pinned to the version of the bb desktop app, because a host package speaks only to a server of its own protocol version. After a bb upgrade, build again and make a new instance. The volumes survive.
+The image holds Docker Engine with the compose and buildx plugins, and `agent` is in the `docker` group. The entrypoint starts `dockerd` at each boot, because the machine has no systemd. Docker keeps its data in `/mnt/system/docker` on the system volume, so the images and the volumes of a compose stack stay after a restart, and Docker cannot fill the home. The log is `~/.ukc/dockerd.log`. To change a daemon setting, edit `ukc/docker-daemon.json` and build again.
+
+The kernel of the machine needs three changes for Docker: the legacy `iptables`, no `ip6tables`, and no rules in the `raw` table. The Dockerfile and the entrypoint make them.
+
+The image holds zig as the C and C++ compiler, and `make`. The commands `cc`, `c++`, `ar`, and `ranlib` run zig, and the shell sets `CC=cc` and `CXX=c++`. Each build takes the latest zig release.
+
+The image holds Go in `/usr/local/go` and Deno in `/usr/local/bin`. Each build takes the latest stable release of each. `GOPATH` is `~/go` on the home volume, so the module cache and the tools in `~/go/bin` stay after a restart, and `~/go/bin` is on the `PATH`.
+
+The image pins the bb host package to the version of the bb desktop app, because a host package speaks only to a server of its own protocol version. That copy is for the enrolment only. After it, the daemon loop runs the copy under `~/.bb-machines`, which updates itself, so a bb upgrade needs no new image.
 
 To run the entrypoint on the Mac after `--local`:
 
@@ -48,7 +57,7 @@ ssh -p 2222 -o StrictHostKeyChecking=no agent@localhost id
 ukc/up.sh
 ```
 
-It creates the volumes `ukc-home-v2` (40 GiB) and `ukc-workspace-v2` (10 GiB), the service group `ukc-unikraft-cloud` with the port `2222:22/tls`, and the instance. Then it writes `ukc/ssh-config.local` with the hostname. Add this line to `~/.ssh/config` once:
+It creates the volumes `remote-dev-home` (40 GiB), `remote-dev-workspace` (10 GiB), and `remote-dev-system` (50 GiB, the largest size that the platform allows), the service group `ukc-unikraft-cloud` with the port `2222:22/tls`, and the instance. Then it writes `ukc/ssh-config.local` with the hostname. Add this line to `~/.ssh/config` once:
 
 ```
 Include ~/github/aabedraba/ghost-in-the-shell/ukc/ssh-config.local
@@ -67,7 +76,7 @@ Four facts about the platform shape `up.sh`:
 - The metro keeps a cache of each image under `index.fra.unikraft.cloud`, and a tag in that cache can point at an older build. So `up.sh` reads the digest of the registry copy and creates the instance from `<image>@<digest>`.
 - A new ext4 volume holds `lost+found`. So the entrypoint seeds the home when the marker `~/.ukc/seed-version` is absent, and not when the directory is empty.
 - `--size` takes a unit, as in `40GiB`. The organisation has a volume quota in each metro, and `unikraft quotas` shows it. Volume templates also use this quota, and `unikraft volumes list` does not show them. Each checkpoint of an instance makes one template, so the daily checkpoints of `instant-pg` (5 GiB each) can fill the quota. Use `unikraft volumes templates list` to see them, and delete old ones with `unikraft instances checkpoints delete`.
-- A volume cannot be resized. `ukc-home-v2` and `ukc-workspace-v2` replace the first 2 GiB volumes, `ukc-home` and `ukc-workspace`.
+- A volume cannot be resized or renamed. To rename one, delete the instance, then run `unikraft volumes clone fra/<old> --name <new>`. `remote-dev-home` and `remote-dev-workspace` are clones of `ukc-home-v2` and `ukc-workspace-v2`.
 
 To put a new image on the machine, see [Recreate the machine](#recreate-the-machine).
 
@@ -183,11 +192,32 @@ aws sso login --sso-session unikraft --use-device-code
 
 Open the URL on the Mac and approve the code. The token stays in `~/.aws/sso/cache` on the home volume until it expires. Then log in again.
 
+## The system layer
+
+The platform puts the image under an overlay whose writable layer is in memory. Without help, a package that `sudo apt-get install` adds uses memory and is gone at the next boot.
+
+At each boot, the entrypoint puts a second overlay on `/etc`, `/opt`, `/root`, `/usr`, and `/var`. The writable layer of each one is in `/mnt/system/layer` on the volume `remote-dev-system`. So a package, an apt repository, a file in `/usr/local`, or a change in `/etc` stays after a restart. `/tmp` stays in memory, and the home and the workspace are their own volumes. The platform writes `/etc/resolv.conf` and `/etc/hosts` at each boot, so the entrypoint deletes the copies that the layer holds.
+
+A new image starts a new layer, because the package database in the old layer hides the packages of the new image. The entrypoint moves the old layer to `/mnt/system/layer.old` and writes `/mnt/system/layer.old/packages`: the packages that the old layer holds and the new image does not. Put the ones that every thread needs in the Dockerfile. The next new image deletes `layer.old`.
+
+If a mount fails, the machine boots with no layer, and `unikraft instances logs fra/ukc-unikraft-cloud` shows the line `ukc: system layer failed`. To look at the layer:
+
+```sh
+ssh remote-dev 'findmnt /usr; ls /mnt/system; cat /mnt/system/layer.old/packages'
+```
+
+To start a clean layer on the same image, delete the image id of the layer, then restart the instance:
+
+```sh
+ssh remote-dev 'sudo rm /mnt/system/layer/image-id'
+unikraft instances stop fra/ukc-unikraft-cloud && unikraft instances start fra/ukc-unikraft-cloud
+```
+
 ## Recreate the machine
 
 ### A new image, the same data
 
-Use this after a bb upgrade, or after a change to the Dockerfile or the entrypoint. The volumes stay, so the bb enrolment, the tokens in `~/.ukc/env`, the AWS login, and the ssh host key stay too.
+Use this after a change to the Dockerfile or the entrypoint. The volumes stay, so the bb enrolment, the tokens in `~/.ukc/env`, the AWS login, the ssh host key, and the Docker data stay too. The [system layer](#the-system-layer) starts again.
 
 ```sh
 ukc/build.sh
@@ -217,6 +247,8 @@ Use this when the volumes are gone. The new home has a new host key and no enrol
 3. `bb machine list` shows `remote-dev` as connected.
 4. The test thread writes a file that shows on the Mac.
 5. `unikraft instances stop ukc-unikraft-cloud && unikraft instances start ukc-unikraft-cloud`: ssh gives no host key warning, bb reconnects, and `mutagen sync resume ukc-unikraft-cloud` continues.
+6. `ssh remote-dev docker run --rm hello-world` prints `Hello from Docker!`.
+7. `ssh remote-dev findmnt -n -o FSTYPE /usr` prints `overlay`, and a package from `sudo apt-get install` before check 5 is still there after it.
 
 ## Roll back
 
@@ -224,7 +256,7 @@ Use this when the volumes are gone. The new home has a new host key and no enrol
 mutagen sync terminate ukc-unikraft-cloud
 unikraft instances delete ukc-unikraft-cloud
 unikraft services delete ukc-unikraft-cloud
-# keep the volumes, or: unikraft volumes delete ukc-home-v2 ukc-workspace-v2
+# keep the volumes, or: unikraft volumes delete remote-dev-home remote-dev-workspace remote-dev-system
 bb project source delete proj_vvmfzvvmv9 <the ukc source id>
 ```
 
@@ -232,7 +264,7 @@ Remove the `Include` line from `~/.ssh/config`, and unset `PR_REVIEWS_MACHINE`. 
 
 ## Known gaps
 
-- The image holds Node and git, and not the Go toolchain or the other build tools that the `t3code-kit` adds to the sbx container. A thread that must build `console` needs them in the Dockerfile.
+- The image holds Go, Node, Deno, zig, and Docker, but not all the build tools that the `t3code-kit` adds to the sbx container. Python is not in it. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
 - A work repository has `commit.gpgsign = true`, and the key is the one in the ssh agent of the Mac. A commit from an ssh session with agent forwarding is signed. A commit from a bb thread fails, because the daemon has no agent. `pr-reviews` commits on the Mac, so this does not matter for it.
 - The other nine projects stay on sbx. To move them, remove the `/*` rule from `ukc/mutagen.yml` and add their sources.
 - A shared-machine mode for the Unikraft Cloud bb plugin, with one persistent sandbox per project, would replace this folder. It needs a change in the bastion API.

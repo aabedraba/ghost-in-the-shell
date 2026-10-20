@@ -15,12 +15,16 @@ bb_app_package=/Applications/bb.app/Contents/Resources/app.asar.unpacked/node_mo
 : "${UKC_IMAGE:=$UKC_ORG/ukc-agent:$BB_VERSION}"
 : "${UKC_MEMORY:=8192}"
 : "${UKC_VCPUS:=4}"
-# Unikraft Cloud cannot resize a volume. To grow one, make a volume with a
-# new name, copy the data, and change the name here. The README tells how.
-: "${UKC_HOME_VOLUME:=ukc-home-v2}"
-: "${UKC_WORKSPACE_VOLUME:=ukc-workspace-v2}"
+# Unikraft Cloud cannot resize or rename a volume. To grow one, make a volume
+# with a new name, copy the data, and change the name here. To rename one,
+# `unikraft volumes clone` it. The README tells how. 50GiB is the largest
+# volume that the platform allows.
+: "${UKC_HOME_VOLUME:=remote-dev-home}"
+: "${UKC_WORKSPACE_VOLUME:=remote-dev-workspace}"
+: "${UKC_SYSTEM_VOLUME:=remote-dev-system}"
 : "${UKC_HOME_SIZE:=40GiB}"
 : "${UKC_WORKSPACE_SIZE:=10GiB}"
+: "${UKC_SYSTEM_SIZE:=50GiB}"
 : "${UKC_SSH_PORT:=2222}"
 : "${UKC_SSH_ALIAS:=remote-dev}"
 : "${UKC_PUBKEY_FILE:=$HOME/.ssh/id_ed25519.pub}"

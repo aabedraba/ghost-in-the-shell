@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create the Unikraft Cloud trial machine: two volumes, one service group,
+# Create the Unikraft Cloud trial machine: three volumes, one service group,
 # one instance. Then write ukc/ssh-config.local with its hostname.
 #
 # The service group holds the public hostname. An instance that is deleted
@@ -24,6 +24,7 @@ volume() {
 
 volume "$UKC_HOME_VOLUME" "$UKC_HOME_SIZE"
 volume "$UKC_WORKSPACE_VOLUME" "$UKC_WORKSPACE_SIZE"
+volume "$UKC_SYSTEM_VOLUME" "$UKC_SYSTEM_SIZE"
 
 if exists services "$UKC_NAME"; then
   echo "service group $UKC_NAME exists"
@@ -51,6 +52,7 @@ else
     --scale-to-zero policy=off \
     --volume "$UKC_HOME_VOLUME:/home/agent" \
     --volume "$UKC_WORKSPACE_VOLUME:$UKC_WORKSPACE" \
+    --volume "$UKC_SYSTEM_VOLUME:/mnt/system" \
     --env "PUBKEY=$(cat "$UKC_PUBKEY_FILE")" \
     --tag ukc-trial \
     --autostart
