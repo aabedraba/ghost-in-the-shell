@@ -1,0 +1,52 @@
+ukc/README.md
+  s_9ddc91390d9ba5::t_94d7a839d86ca1 10-12,35,37,45,60,79,195-215,220,251,259,267
+  s_9ddc91390d9ba5::t_44770392443292 250
+  s_9ddc91390d9ba5::t_5e69ede42107d0 43-44
+  s_9ddc91390d9ba5::t_b6e8ad24c45b4f 40-41
+  s_9ddc91390d9ba5::t_116aa294eb73de 38-39,42
+ukc/common.sh
+  s_9ddc91390d9ba5::t_697a31ab972a74 18-24,27
+ukc/Dockerfile
+  s_9ddc91390d9ba5::t_8aa454bfc97b90 232
+  s_9ddc91390d9ba5::t_9d95efd9bc2b2a 227
+  s_9ddc91390d9ba5::t_afb20362146586 135,140-153,210
+  s_9ddc91390d9ba5::t_037064914c17d8 212-213
+  s_9ddc91390d9ba5::t_907be052c6b71c 19-23
+  s_9ddc91390d9ba5::t_f8a4743e37cd9d 177-183,186-206
+  s_9ddc91390d9ba5::t_03686d50c05660 244
+  s_9ddc91390d9ba5::t_4afc8a3d06d90a 8,28,62,115
+  s_9ddc91390d9ba5::t_93911ea50acf4c 154-176
+  s_9ddc91390d9ba5::t_50b4d5a0612969 122
+  s_9ddc91390d9ba5::t_8c0dec7faa0e81 184-185
+  s_9ddc91390d9ba5::t_b0a9e627ef3a54 133-134
+  s_9ddc91390d9ba5::t_889c97fb49b24c 233-239,243
+  s_9ddc91390d9ba5::t_bea31259c38b27 136-139
+  s_9ddc91390d9ba5::t_bdbdf10baa3e2f 217
+ukc/docker-daemon.json
+  s_9ddc91390d9ba5::t_b68602f2508a82 2
+  s_9ddc91390d9ba5::t_90d2cafbc04d3a 1,3-4
+ukc/up.sh
+  s_9ddc91390d9ba5::t_1a5334d02cc8e1 27
+  s_9ddc91390d9ba5::t_6d0c9e29c6dec1 2
+  s_9ddc91390d9ba5::t_dc3134e3910fe4 55
+ukc/entrypoint.sh
+  s_9ddc91390d9ba5::t_b8c71a15713deb 130-133,136,139-140
+  s_9ddc91390d9ba5::t_6c86d4207c41e7 134-135,137-138
+  s_9ddc91390d9ba5::t_aacd44134261cd 5-11,21,27-84,91,106,117,125,129,141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "65b8e290aa09067ed32a2bcc73c3977f3b089969",
+  "prompts": {},
+  "sessions": {
+    "s_9ddc91390d9ba5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e5789f4-898a-4c37-be5c-6b360bb7486e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
