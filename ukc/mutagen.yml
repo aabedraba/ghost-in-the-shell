@@ -4,9 +4,10 @@
 # two-way-resolved: the Mac wins a conflict, so a bad edit on the machine
 # never destroys a Mac file.
 #
-# The `/*` rule with the `!/console*` exceptions limits the trial to the
-# console repository and its worktrees, which are sibling folders named
-# console.<branch>. Remove the `/*` line to sync every repository.
+# mutagen keeps the ignores that a session started with. After an edit, run
+# `mutagen sync terminate ukc-unikraft-cloud`, then `ukc/sync.sh`. The new
+# session has no common history, so it merges the two sides: a file on one
+# side only goes to the other side, and the Mac wins a conflict.
 #
 # `.git` stays in the sync on purpose. pr-reviews makes a worktree on the Mac
 # with `wt switch pr:N`, and the machine must see it.
@@ -18,9 +19,8 @@ sync:
     ignore:
       vcs: false
       paths:
-        - "/*"
-        - "!/console"
-        - "!/console.*"
+        # The machine side is an ext4 volume, and root owns its lost+found.
+        - /lost+found
         - node_modules
         - .next
         - dist

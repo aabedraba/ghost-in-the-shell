@@ -99,7 +99,7 @@ ukc/sync.sh
 mutagen sync monitor ukc-unikraft-cloud
 ```
 
-The session syncs `console` and its worktrees only. `ukc/mutagen.yml` explains the rule and how to widen it. The first scan reads every `.git` of `console` and its worktrees, so it takes a while. Then:
+The session syncs every repository in `~/github/unikraft-cloud`. `ukc/mutagen.yml` tells how to change an ignore rule. The first scan reads every `.git`, so it takes a while. Then:
 
 ```sh
 touch ~/github/unikraft-cloud/console/.ukc-ping
@@ -288,5 +288,5 @@ Remove the `Include` line from `~/.ssh/config`, and unset `PR_REVIEWS_MACHINE`. 
 
 - The image holds Go, Node, Deno, zig, and Docker, but not all the build tools that the `t3code-kit` adds to the sbx container. Python is not in it. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
 - A work repository has `commit.gpgsign = true`, and the key is the one in the ssh agent of the Mac. A commit from an ssh session with agent forwarding is signed. A commit from a bb thread fails, because the daemon has no agent. `pr-reviews` commits on the Mac, so this does not matter for it.
-- The other nine projects stay on sbx. To move them, remove the `/*` rule from `ukc/mutagen.yml` and add their sources.
+- The machine holds every repository, but only some projects have a bb source on it. The other projects stay on sbx. To move one, add its source as in step 5.
 - A shared-machine mode for the Unikraft Cloud bb plugin, with one persistent sandbox per project, would replace this folder. It needs a change in the bastion API.
