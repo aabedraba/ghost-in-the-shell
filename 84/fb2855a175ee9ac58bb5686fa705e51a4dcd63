@@ -1,0 +1,19 @@
+sbx-kit/files/home/.zshrc
+  s_12ad01b5b89ffb::t_c2d01850745676 30-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84fb2855a175ee9ac58bb5686fa705e51a4dcd63",
+  "prompts": {},
+  "sessions": {
+    "s_12ad01b5b89ffb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33961f7a-26fa-434f-98f8-6d3349d6f0fc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
