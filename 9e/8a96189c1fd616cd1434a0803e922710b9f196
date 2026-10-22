@@ -1,0 +1,36 @@
+README.md
+  s_9a6cec569af14b::t_ed510fa3a920f0 47
+  s_c2038b3c4cc867::t_2689cd12a359bc 484
+skills-lock.json
+  s_9a6cec569af14b::t_1a0e140e341c09 42-47
+AGENTS.md
+  s_9a6cec569af14b::t_0223c4481da366 3-5
+skills/voice/SKILL.md
+  s_9a6cec569af14b::t_67f810fb538efa 1-35
+skills/voice/references/voice.md
+  s_9a6cec569af14b::t_2766c6756b5261 1-1204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e8a96189c1fd616cd1434a0803e922710b9f196",
+  "prompts": {},
+  "sessions": {
+    "s_9a6cec569af14b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9a6f5f9e-8a3c-4e1f-90aa-a9b8d7b07d70",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_c2038b3c4cc867": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f9f50fd-990c-45c1-a518-ab9fc8a15f0a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
