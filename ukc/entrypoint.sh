@@ -8,7 +8,8 @@
 #   4. adds the public key from $PUBKEY to the authorized keys
 #   5. makes the workspace mount point
 #   6. starts dockerd
-#   7. runs the bb host daemon as agent, when the machine is enrolled
+#   7. starts tailscaled
+#   8. runs the bb host daemon as agent, when the machine is enrolled
 #
 # Enrolment is a manual step over SSH, so the bootstrap bundle never lands in
 # the image or in the instance environment. The daemon loop sees the
@@ -138,7 +139,14 @@ PATH="/usr/local/sbin:/usr/sbin:/sbin:$PATH" DOCKER_INSECURE_NO_IPTABLES_RAW=1 \
   dockerd >> "$state/dockerd.log" 2>&1 &
 log "dockerd started"
 
-# 7. The bb host daemon, as agent. --reset-env gives the agent's HOME, USER,
+# 7. tailscaled. The state is on the system volume and not in the system
+# layer, because a new image starts a new layer. Without the state, the
+# machine logs in again as a new node of the tailnet.
+PATH="/usr/local/sbin:/usr/sbin:/sbin:$PATH" \
+  tailscaled --statedir="$system/tailscale" >> "$state/tailscaled.log" 2>&1 &
+log "tailscaled started"
+
+# 8. The bb host daemon, as agent. --reset-env gives the agent's HOME, USER,
 # and SHELL from /etc/passwd. ukc-daemon-loop explains the rest.
 setpriv --reuid=agent --regid=agent --init-groups --reset-env \
   /usr/local/bin/ukc-daemon-loop "$server_url" &

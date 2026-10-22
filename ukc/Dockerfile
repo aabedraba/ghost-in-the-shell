@@ -151,6 +151,19 @@ RUN set -eux; \
     update-alternatives --set iptables /usr/sbin/iptables-legacy; \
     update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
 
+# Tailscale, from Tailscale's own apt repository. The entrypoint starts
+# tailscaled with its state on the system volume.
+RUN set -eux; \
+    . /etc/os-release; \
+    curl -fsSL "https://pkgs.tailscale.com/stable/debian/${VERSION_CODENAME}.noarmor.gpg" \
+      -o /usr/share/keyrings/tailscale-archive-keyring.gpg; \
+    curl -fsSL "https://pkgs.tailscale.com/stable/debian/${VERSION_CODENAME}.tailscale-keyring.list" \
+      -o /etc/apt/sources.list.d/tailscale.list; \
+    apt-get update; \
+    apt-get install --yes --no-install-recommends tailscale; \
+    rm -rf /var/lib/apt/lists/*; \
+    tailscale version
+
 # zig is the C and C++ compiler. The wrappers give zig's tools the names that
 # make, CMake, and autoconf call. `latest` is the newest release in the index
 # on ziglang.org, which also holds the checksum of each tarball.

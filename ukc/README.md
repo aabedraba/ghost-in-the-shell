@@ -38,6 +38,8 @@ The image holds Docker Engine with the compose and buildx plugins, and `agent` i
 
 The kernel of the machine needs three changes for Docker: the legacy `iptables`, no `ip6tables`, and no rules in the `raw` table. The Dockerfile and the entrypoint make them.
 
+The image holds Tailscale. The entrypoint starts `tailscaled` at each boot, and the state is in `/mnt/system/tailscale` on the system volume. The state is not in the system layer, so the machine stays the same node of the tailnet after a restart and after a new image. The log is `~/.ukc/tailscaled.log`. To join the tailnet, see [section 8](#8-join-the-tailnet).
+
 The image holds zig as the C and C++ compiler, and `make`. The commands `cc`, `c++`, `ar`, and `ranlib` run zig, and the shell sets `CC=cc` and `CXX=c++`. Each build takes the latest zig release.
 
 The image holds Go in `/usr/local/go` and Deno in `/usr/local/bin`. Each build takes the latest stable release of each. `GOPATH` is `~/go` on the home volume, so the module cache and the tools in `~/go/bin` stay after a restart, and `~/go/bin` is on the `PATH`.
@@ -192,6 +194,22 @@ aws sso login --sso-session unikraft --use-device-code
 
 Open the URL on the Mac and approve the code. The token stays in `~/.aws/sso/cache` on the home volume until it expires. Then log in again.
 
+## 8. Join the tailnet
+
+Log in once:
+
+```sh
+ssh -t remote-dev sudo tailscale up
+```
+
+Open the URL on the Mac and approve the machine. The node key stays in `/mnt/system/tailscale`, so the machine joins the tailnet again at each boot with no login. To see the state:
+
+```sh
+ssh remote-dev tailscale status
+```
+
+The kernel has a TUN device, so Tailscale uses kernel networking, and each program on the machine can get to the tailnet. The kernel has no `ip6tables` filter table, so Tailscale puts its firewall rules in IPv4 only.
+
 ## The system layer
 
 The platform puts the image under an overlay whose writable layer is in memory. Without help, a package that `sudo apt-get install` adds uses memory and is gone at the next boot.
@@ -217,7 +235,7 @@ unikraft instances stop fra/ukc-unikraft-cloud && unikraft instances start fra/u
 
 ### A new image, the same data
 
-Use this after a change to the Dockerfile or the entrypoint. The volumes stay, so the bb enrolment, the tokens in `~/.ukc/env`, the AWS login, the ssh host key, and the Docker data stay too. The [system layer](#the-system-layer) starts again.
+Use this after a change to the Dockerfile or the entrypoint. The volumes stay, so the bb enrolment, the tokens in `~/.ukc/env`, the AWS login, the ssh host key, the Docker data, and the tailnet node stay too. The [system layer](#the-system-layer) starts again.
 
 ```sh
 ukc/build.sh
@@ -239,6 +257,7 @@ Use this when the volumes are gone. The new home has a new host key and no enrol
 5. [Enrol the machine in bb](#4-enrol-the-machine-in-bb), with all four steps. The machine gets a new host id.
 6. Add the `console` source on the new host id, as in [section 5](#5-move-the-console-project), and delete the source of the old host id.
 7. [Log in to AWS](#7-log-in-to-aws).
+8. [Join the tailnet](#8-join-the-tailnet). Remove the old node in the Tailscale admin console.
 
 ## Checks
 
@@ -249,6 +268,7 @@ Use this when the volumes are gone. The new home has a new host key and no enrol
 5. `unikraft instances stop ukc-unikraft-cloud && unikraft instances start ukc-unikraft-cloud`: ssh gives no host key warning, bb reconnects, and `mutagen sync resume ukc-unikraft-cloud` continues.
 6. `ssh remote-dev docker run --rm hello-world` prints `Hello from Docker!`.
 7. `ssh remote-dev findmnt -n -o FSTYPE /usr` prints `overlay`, and a package from `sudo apt-get install` before check 5 is still there after it.
+8. `ssh remote-dev tailscale status` shows the machine as online after check 5.
 
 ## Roll back
 
