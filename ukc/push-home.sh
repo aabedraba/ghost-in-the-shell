@@ -16,6 +16,8 @@
 #   agents/  to ~/.claude/agents
 #   the git name and email of the Mac, which sbx writes in a sandbox and
 #   nothing writes here
+#   the github.com host keys from ~/.ssh/known_hosts, so that a push over
+#   ssh from a bb thread does not stop at the host key prompt
 #
 # The repository is the source. ~/.claude/rules, ~/.claude/skills,
 # ~/.claude/agents, and ~/.local/share/ghost-in-the-shell are replaced as a
@@ -63,6 +65,8 @@ if [[ -n "$work_pattern" && -f "$mac_work_config" ]]; then
   git config --file "$identity" "includeIf.${work_pattern%.path}.path" "$remote_home/.gitconfig-unikraft-identity"
 fi
 
+ssh-keygen -F github.com | grep -v '^#' > "$stage/github_known_hosts" || true
+
 if [[ $dry -eq 1 ]]; then
   printf 'would copy to %s:%s\n' "$UKC_SSH_ALIAS" "$remote_home"
   (cd "$home" && find . -type f | sort | sed 's|^\./|  ~/|')
@@ -86,6 +90,12 @@ sh ~/.local/lib/ghost-in-the-shell/settings.sh
 # The seed ran once, so a tool that the kit adds later is installed here.
 sh ~/.local/lib/ghost-in-the-shell/aws.sh
 
+install -d -m 0700 ~/.ssh
+touch ~/.ssh/known_hosts
+while IFS= read -r line; do
+  grep -qxF "$line" ~/.ssh/known_hosts || printf '%s\n' "$line" >> ~/.ssh/known_hosts
+done < "$(dirname "$0")/github_known_hosts"
+
 for path in ~/.gitconfig-ghost-in-the-shell ~/.gitconfig-identity; do
   git config --global --get-all include.path | grep -qxF "$path" ||
     git config --global --add include.path "$path"
@@ -98,7 +108,7 @@ COPYFILE_DISABLE=1 tar -C "$stage" --no-xattrs --no-mac-metadata -cf - . |
   ssh -o BatchMode=yes "$UKC_SSH_ALIAS" \
     'set -e; mkdir -p ~/.ukc; d=$(mktemp -d ~/.ukc/push-home.XXXXXX); trap "rm -rf $d" EXIT; tar -C "$d" -xf -; sh "$d/apply.sh" "$d/home"'
 
-printf 'pushed to %s: CLAUDE.md, %s rules, %s skills, %s agents, the kit files, the git identity\n' \
+printf 'pushed to %s: CLAUDE.md, %s rules, %s skills, %s agents, the kit files, the git identity, the github.com host keys\n' \
   "$UKC_SSH_ALIAS" \
   "$(find "$home/.claude/rules" -name '*.md' | wc -l | tr -d ' ')" \
   "$(find "$home/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" \
