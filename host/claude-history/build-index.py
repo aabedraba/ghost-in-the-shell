@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build claude-history.db, a SQLite full-text index of every backed-up Claude Code session.
 
-<root> is the first argument, then $SBX_HISTORY_DIR, then ~/backups/sbx-claude.
+<root> is the first argument, then $CLAUDE_HISTORY_DIR, then ~/backups/claude.
 Reads <root>/<dir>/extracted/<source>/.claude/projects/**/*.jsonl, where <dir> is
 a dated snapshot such as 2026-09-30, or live/ from the daily backup. The script
 rebuilds the index from scratch on each run, because the JSONL files are the
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else
-            os.environ.get("SBX_HISTORY_DIR", Path.home() / "backups" / "sbx-claude"))
+            os.environ.get("CLAUDE_HISTORY_DIR", Path.home() / "backups" / "claude"))
 DB = ROOT / "claude-history.db"
 TOOL_RESULT_LIMIT = 4000
 TOOL_INPUT_LIMIT = 20000

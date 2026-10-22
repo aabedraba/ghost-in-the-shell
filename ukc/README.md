@@ -250,6 +250,8 @@ Then do the [checks](#checks).
 
 Use this when the volumes are gone. The new home has a new host key and no enrolment.
 
+The transcripts of the old home are on the Mac in `~/backups/claude/live/extracted/remote-dev/`, from the last run of the [transcript backup](../README.md#transcript-backup).
+
 1. `ukc/build.sh`, then `ukc/up.sh`.
 2. `ssh-keygen -R ukc-unikraft-cloud`, so that ssh accepts the new host key. The `Include` line in `~/.ssh/config` stays.
 3. `./install.sh`. The seed does not hold the skills, the subagents, the git identity, or the AWS config.

@@ -4,14 +4,14 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>local.sbx-claude-backup</string>
+  <string>local.claude-backup</string>
   <key>ProgramArguments</key>
   <array>
-    <string>__REPO__/host/sbx-history/backup.sh</string>
+    <string>__REPO__/host/claude-history/backup.sh</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
-    <key>SBX_HISTORY_DIR</key>
+    <key>CLAUDE_HISTORY_DIR</key>
     <string>__DATA__</string>
   </dict>
   <key>StartCalendarInterval</key>

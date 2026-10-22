@@ -77,7 +77,7 @@ ghost-in-the-shell/
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
 │   ├── bb/
 │   │   └── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
-│   ├── sbx-history/       daily transcript backup, the SQLite index, and the launchd template
+│   ├── claude-history/    daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/
 │       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
 │       └── sb.zsh         `sb <repo>` starts Claude, and `sbs <repo>` a shell, in the sandbox of that folder of repositories
@@ -399,33 +399,33 @@ The file finds the repository from the target of the symlink, so the checkout ca
 
 ### Transcript backup
 
-A sandbox keeps `~/.claude/projects` in a volume inside that sandbox. The host has no copy, and `sbx rm` or `sbx reset` deletes it. `cleanupPeriodDays` stops Claude Code deleting a transcript, but only a copy on the host protects it from sbx. `host/sbx-history/` makes that copy every day:
+A sandbox keeps `~/.claude/projects` in a volume inside that sandbox. The host has no copy, and `sbx rm` or `sbx reset` deletes it. `cleanupPeriodDays` stops Claude Code deleting a transcript, but only a copy on the host protects it from sbx. The [remote-dev machine](ukc/README.md) has the same problem: it keeps `~/.claude` on the volume `remote-dev-home`, and if someone deletes the volume, the transcripts go with it. `host/claude-history/` makes a copy of both every day:
 
 | File | What it does |
 | --- | --- |
-| `backup.sh` | Copies the `~/.claude` state out of each running sandbox and out of `$SBX_HISTORY_SANDBOX` (default `claude-unikraft-cloud`), and copies the host `~/.claude/projects`. The copy goes to `$SBX_HISTORY_DIR/live/` (default `~/backups/sbx-claude`). Then it runs `build-index.py`. `backup.sh --all` also starts each stopped sandbox and copies it |
+| `backup.sh` | Copies the `~/.claude` state out of each running sandbox, out of `$CLAUDE_HISTORY_SANDBOX` (default `claude-unikraft-cloud`), and out of each ssh alias in `$CLAUDE_HISTORY_SSH` (default `remote-dev`). It also copies the host `~/.claude/projects`. If an ssh alias does not connect, the log shows a `FAIL` line and the backup continues. The copy goes to `$CLAUDE_HISTORY_DIR/live/` (default `~/backups/claude`). Then it runs `build-index.py`. `backup.sh --all` also starts each stopped sandbox and copies it |
 | `build-index.py` | Builds `claude-history.db`, a SQLite FTS5 index. It holds one row for each session and one row for each message block, tool calls and tool results included |
-| `local.sbx-claude-backup.plist` | The launchd template. The job runs `backup.sh` every day at 18:00. If the Mac is asleep at that time, launchd runs the job when the Mac wakes |
+| `local.claude-backup.plist` | The launchd template. The job runs `backup.sh` every day at 18:00. If the Mac is asleep at that time, launchd runs the job when the Mac wakes |
 
 The backup adds and replaces files, and never deletes one. The JSONL files are the source of truth, and the index script rebuilds `claude-history.db` from them on each run. If two folders hold the same session, the largest copy wins, because a transcript only grows at the end.
 
 To register the job, run this from the repository root:
 
 ```sh
-data=~/backups/sbx-claude
+data=~/backups/claude
 mkdir -p "$data"
-sed -e "s#__REPO__#$PWD#g" -e "s#__DATA__#$data#g" host/sbx-history/local.sbx-claude-backup.plist \
-  > ~/Library/LaunchAgents/local.sbx-claude-backup.plist
-launchctl bootout gui/$(id -u)/local.sbx-claude-backup 2>/dev/null
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.sbx-claude-backup.plist
+sed -e "s#__REPO__#$PWD#g" -e "s#__DATA__#$data#g" host/claude-history/local.claude-backup.plist \
+  > ~/Library/LaunchAgents/local.claude-backup.plist
+launchctl bootout gui/$(id -u)/local.claude-backup 2>/dev/null
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.claude-backup.plist
 ```
 
-The `bootout` line unloads an earlier copy of the job, so the same commands also update it. To run the job once now, use `launchctl kickstart gui/$(id -u)/local.sbx-claude-backup`, then read `~/backups/sbx-claude/backup.log`.
+The `bootout` line unloads an earlier copy of the job, so the same commands also update it. To run the job once now, use `launchctl kickstart gui/$(id -u)/local.claude-backup`, then read `~/backups/claude/backup.log`.
 
 To search every conversation:
 
 ```sh
-sqlite3 ~/backups/sbx-claude/claude-history.db "
+sqlite3 ~/backups/claude/claude-history.db "
 SELECT m.source, m.ts, snippet(messages_fts, 0, '[', ']', '…', 12)
 FROM messages_fts JOIN messages m ON m.id = messages_fts.rowid
 WHERE messages_fts MATCH 'computesdk' ORDER BY rank LIMIT 10"
@@ -434,7 +434,7 @@ WHERE messages_fts MATCH 'computesdk' ORDER BY rank LIMIT 10"
 To list the files that the sessions of one sandbox edited:
 
 ```sh
-sqlite3 ~/backups/sbx-claude/claude-history.db "
+sqlite3 ~/backups/claude/claude-history.db "
 SELECT json_extract(text, '$.file_path') AS file, count(*) AS edits
 FROM messages WHERE source = 'claude-js-sdk' AND tool IN ('Edit', 'Write')
 GROUP BY file ORDER BY edits DESC"
