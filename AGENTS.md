@@ -1,6 +1,8 @@
 # Always
 
-**Prose.** Every word a person reads is ASD-STE100 Simplified Technical English: chat, code comments, commit messages, PR bodies, docs, error strings. Not identifiers, not code. Invoke `writing-simplified-technical-english` and run its check.
+**Prose.** Every word a person reads is ASD-STE100 Simplified Technical English: chat, code comments, commit messages, docs, error strings. Not identifiers, not code. Invoke `writing-simplified-technical-english` and run its check.
+
+**Pull requests.** A PR title, a PR body, and a review comment take the `voice` skill in place of Simplified Technical English. Invoke `voice` before you write one.
 
 **Commits.** Never name yourself in one. No `Co-Authored-By` for a model or a bot, no "Generated with" line, no session URL, no `AI:` note. Never pass `--author`, never write `git config user.*`, never work around a signing failure. The repository's git config is the only authority on identity, and a conditional include makes it differ per directory. Ask first before `push`, before `amend` on a pushed commit, before `rebase` or `reset --hard`, and before any commit on the default branch.
 

@@ -44,6 +44,7 @@ ghost-in-the-shell/
 │   ├── grilling/
 │   ├── handoff/
 │   ├── receiving-code-review/
+│   ├── voice/             jedevc's VOICE.md, used for every PR
 │   ├── wait-what/
 │   └── writing-for-agents/
 ├── skills-lock.json       the pin list. A name in it is upstream's, a name not in it is mine
@@ -480,6 +481,7 @@ bb runs a private copy of the script. After you change the file, run the refresh
 - [`mattpocock/skills`](https://github.com/mattpocock/skills): `grill-with-docs`, `grilling`, `domain-modeling`, `wait-what`, `handoff`, `writing-for-agents`. `grill-with-docs` is a three-line stub that calls `grilling` and `domain-modeling`, so all three have to be installed together.
 - [`github/gh-stack`](https://github.com/github/gh-stack): the `gh-stack` skill.
 - [`cloudflare/workerd`](https://github.com/cloudflare/workerd): the `receiving-code-review` skill.
+- [`jedevc/voice.md`](https://github.com/jedevc/voice.md): the `voice` skill. Its `references/voice.md` is a copy of `VOICE.md`.
 - [PostHog](https://github.com/PostHog/posthog): the four writing skills and the `test-writer` agent, all vendored and edited.
 
 The `nub` skill is mine. The upstream one from `nubjs/nub` was long, and the short command map I kept as a note served better, so the note became the skill.

@@ -39,6 +39,12 @@
       "skillPath": ".opencode/skills/receiving-code-review/SKILL.md",
       "skillFolderHash": "9acb1eaabeb897511e16a2f3ff66313a24534df8"
     },
+    "voice": {
+      "source": "jedevc/voice.md",
+      "sourceType": "github",
+      "skillPath": "skills/voice/SKILL.md",
+      "computedHash": "3c372e28ccaae3d37e21f8304b7b9542e220503f3c98d0494ee030bcc399c60d"
+    },
     "wait-what": {
       "source": "mattpocock/skills",
       "sourceType": "github",
