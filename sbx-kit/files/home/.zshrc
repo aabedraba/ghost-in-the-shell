@@ -27,3 +27,10 @@ PROMPT="%F{magenta}[${MACHINE_KIND:-sbx}:${SANDBOX_NAME:-%m}]%f $PROMPT"
 if [[ $PWD == $HOME/workspace && -d ${WORKSPACE_DIR:-} ]]; then
   cd "$WORKSPACE_DIR"
 fi
+
+# An SSH login to the Unikraft Cloud machine starts in /home/agent. The
+# workspace volume is at its Mac path, so the login goes to the Mac home that
+# holds it.
+if [[ ${MACHINE_KIND:-} == ukc && $PWD == $HOME && -n ${SSH_CONNECTION:-} && -d /Users/abdallah_unikraft ]]; then
+  cd /Users/abdallah_unikraft
+fi
