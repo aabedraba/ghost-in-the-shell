@@ -1,0 +1,19 @@
+ukc/push-home.sh
+  s_99cd904017d7f2::t_6f954165d9f373 19-20,68-69,93-98,111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b2ff08ab2cb2f3404c93228e5a93d74f84eaa179",
+  "prompts": {},
+  "sessions": {
+    "s_99cd904017d7f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f9541ced-4101-467e-b90f-1d38fde1bba5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
