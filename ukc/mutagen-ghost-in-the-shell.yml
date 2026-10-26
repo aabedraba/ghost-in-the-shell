@@ -1,0 +1,18 @@
+# The mutagen session between this repository on the Mac (alpha) and the same
+# path on the trial machine (beta). sync.sh passes this file. mutagen.yml
+# tells how the mode and an ignore change work.
+#
+# `dist` stays in the sync, because bb loads a plugin in bb-plugins/ from its
+# build. `node_modules` holds native code for macOS, so run `nub install` in
+# the plugin on the machine instead.
+sync:
+  defaults:
+    mode: two-way-resolved
+    symlink:
+      mode: posix-raw
+    ignore:
+      vcs: false
+      paths:
+        - node_modules
+        - "*.log"
+        - .DS_Store

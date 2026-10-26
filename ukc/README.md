@@ -32,7 +32,7 @@ ukc/build.sh           # unikraft build, then push to index.unikraft.io
 
 `build.sh` runs `build-kit.sh` first and copies `sbx-kit/files/home` to `ukc/home`, so the image replays the sbx kit: worktrunk, nub, Claude Code, the worktrunk plugin, the settings, zsh with oh-my-zsh, the dotfiles, the rules, and the terminfo. The order is the one in `sbx-kit/spec.yaml`, and it includes the AWS CLI.
 
-The image also gives `agent` sudo with no password, the `en_US.UTF-8` locale that the Mac sends over ssh, and the hostname `remote-dev`. A package that `sudo apt-get install` adds stays after a restart, in the [system layer](#the-system-layer), until the next image. A tool that every thread needs goes in the Dockerfile.
+The image also gives `agent` sudo with no password, the `en_US.UTF-8` locale that the Mac sends over ssh, the hostname `remote-dev`, and the time zone `Europe/Madrid`. bb runs the schedules of its automations in the time zone of the machine that runs the bb server, so the Mac and this machine must agree. A package that `sudo apt-get install` adds stays after a restart, in the [system layer](#the-system-layer), until the next image. A tool that every thread needs goes in the Dockerfile.
 
 The image holds Docker Engine with the compose and buildx plugins, and `agent` is in the `docker` group. The entrypoint starts `dockerd` at each boot, because the machine has no systemd. Docker keeps its data in `/mnt/system/docker` on the system volume, so the images and the volumes of a compose stack stay after a restart, and Docker cannot fill the home. The log is `~/.ukc/dockerd.log`. To change a daemon setting, edit `ukc/docker-daemon.json` and build again.
 
@@ -101,7 +101,16 @@ ukc/sync.sh
 mutagen sync monitor ukc-unikraft-cloud
 ```
 
-The session syncs every repository in `~/github/unikraft-cloud`. `ukc/mutagen.yml` tells how to change an ignore rule. The first scan reads every `.git`, so it takes a while. Then:
+The script starts two sessions:
+
+| Session | Path | Configuration |
+| --- | --- | --- |
+| `ukc-unikraft-cloud` | every repository in `~/github/unikraft-cloud` | `ukc/mutagen.yml` |
+| `remote-dev-ghost-in-the-shell` | this repository | `ukc/mutagen-ghost-in-the-shell.yml` |
+
+`ukc/mutagen.yml` tells how to change an ignore rule. bb loads the plugins in `bb-plugins/` from the path of this repository, so the machine needs the same path. The second session syncs `dist` but not `node_modules`, because `node_modules` holds native code for macOS. After a new plugin, run `nub install` in its folder on the machine.
+
+The rootfs of the machine is in memory, so this repository lives in `~/.ukc/aabedraba` on the home volume. At each boot, the entrypoint bind-mounts that folder at `/Users/abdallah_unikraft/github/aabedraba`. The first scan reads every `.git`, so it takes a while. Then:
 
 ```sh
 touch ~/github/unikraft-cloud/console/.ukc-ping

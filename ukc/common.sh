@@ -29,3 +29,7 @@ bb_app_package=/Applications/bb.app/Contents/Resources/app.asar.unpacked/node_mo
 : "${UKC_SSH_ALIAS:=remote-dev}"
 : "${UKC_PUBKEY_FILE:=$HOME/.ssh/id_ed25519.pub}"
 : "${UKC_WORKSPACE:=$HOME/github/unikraft-cloud}"
+# The second mutagen session: this repository, at the same path. bb loads the
+# plugins in bb-plugins/ from that path.
+: "${UKC_KIT_SESSION:=remote-dev-ghost-in-the-shell}"
+: "${UKC_KIT_REPO:=$repo_dir}"

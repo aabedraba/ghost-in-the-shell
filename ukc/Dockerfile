@@ -130,6 +130,17 @@ RUN set -eux; \
 # so the cursor goes to the wrong place.
 ENV LANG=en_US.UTF-8
 
+# bb runs the schedules of its automations in the time zone of the machine
+# that runs the bb server. The Mac is in Spain, so this machine is too. The
+# daemon loop clears the environment, so TZ is not enough.
+RUN ln -sf /usr/share/zoneinfo/Europe/Madrid /etc/localtime && \
+    echo Europe/Madrid > /etc/timezone
+
+# Node is in /usr/local, which root owns, so `npm install -g` as agent fails.
+# bb installs itself with `npm install -g` when the server moves here. This
+# is the global npmrc, so the daemon reads it too, with no environment.
+RUN printf 'prefix=/home/agent/.local\n' > /usr/local/etc/npmrc
+
 # Docker Engine, from Docker's own apt repository. The kernel has no
 # nftables, so iptables uses the legacy back end.
 #

@@ -6,7 +6,7 @@
 #   2. seeds /home/agent from the image when the volume is empty
 #   3. starts sshd with a host key that lives on the volume
 #   4. adds the public key from $PUBKEY to the authorized keys
-#   5. makes the workspace mount point
+#   5. makes the workspace mount point, and mounts ~/github/aabedraba
 #   6. starts dockerd
 #   7. starts tailscaled
 #   8. runs the bb host daemon as agent, when the machine is enrolled
@@ -21,6 +21,7 @@ seed=/opt/ukc/home-seed
 state="$home/.ukc"
 system=/mnt/system
 workspace=${UKC_WORKSPACE:-/Users/abdallah_unikraft/github/unikraft-cloud}
+kit_dir=${UKC_KIT_DIR:-/Users/abdallah_unikraft/github/aabedraba}
 server_url=${BB_SERVER_URL:-https://abdallah-unikraft.getbb.app}
 
 log() { printf 'ukc: %s\n' "$*" >&2; }
@@ -126,6 +127,13 @@ fi
 # 5. The workspace. It is a volume mount at the Mac path, so the git
 # worktree files keep their absolute paths on both sides.
 install -d -o agent -g agent -m 0755 "$workspace"
+
+# The rootfs is in memory, so ~/github/aabedraba lives on the home volume and
+# a bind mount puts it at the Mac path. A bind mount, not a symlink, because
+# git and bb resolve a symlink to the real path.
+install -d -o agent -g agent -m 0755 "$state/aabedraba" "$kit_dir"
+mountpoint -q "$kit_dir" || mount --bind "$state/aabedraba" "$kit_dir" ||
+  log "bind mount of $kit_dir failed"
 
 # 6. dockerd, before the bb daemon, so that a thread finds Docker ready. The
 # platform init does not mount the cgroup file system, and dockerd needs it.
