@@ -1,6 +1,18 @@
 {
   "version": 1,
   "skills": {
+    "big-pics-little-words": {
+      "source": "plannotator/effective-html",
+      "sourceType": "github",
+      "skillPath": "skills/big-pics-little-words/SKILL.md",
+      "computedHash": "eb86f8f9743dac8699ff2b37caad7e41266c0ca8fda540fda625162384ea9bce"
+    },
+    "design-artifact": {
+      "source": "plannotator/effective-html",
+      "sourceType": "github",
+      "skillPath": "skills/design-artifact/SKILL.md",
+      "computedHash": "241a1c8c8ccf12a56252cecc8aaeba5c7798f6e5b94f51b1b43a492f8d489f9f"
+    },
     "domain-modeling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -31,6 +43,18 @@
       "sourceType": "github",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "computedHash": "20e5f4afdef502637510bc5c64d27645d3c85c88df9cb006824bbb0980166319"
+    },
+    "html-prototype": {
+      "source": "plannotator/effective-html",
+      "sourceType": "github",
+      "skillPath": "skills/html-prototype/SKILL.md",
+      "computedHash": "c71292a9cc5f77970bf2d8b50a87213f4a014038c4f61a9da8f9b8b9ac272391"
+    },
+    "html-wireframe": {
+      "source": "plannotator/effective-html",
+      "sourceType": "github",
+      "skillPath": "skills/html-wireframe/SKILL.md",
+      "computedHash": "4506e8c9033431fc171a4953ffed582d2dea1432881f7f481a94fd54e6a0b660"
     },
     "receiving-code-review": {
       "source": "cloudflare/workerd",
