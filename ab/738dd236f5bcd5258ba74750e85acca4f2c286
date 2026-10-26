@@ -1,0 +1,24 @@
+ukc/mutagen.yml
+  s_12ad01b5b89ffb::t_b803c966615f0a 22
+  s_12ad01b5b89ffb::t_5e3075916d1453 7-10
+  s_12ad01b5b89ffb::t_b8170317633f36 23
+ukc/README.md
+  s_12ad01b5b89ffb::t_aeece350a51309 102
+  s_12ad01b5b89ffb::t_1ff4762136c247 291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ab738dd236f5bcd5258ba74750e85acca4f2c286",
+  "prompts": {},
+  "sessions": {
+    "s_12ad01b5b89ffb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33961f7a-26fa-434f-98f8-6d3349d6f0fc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
