@@ -1,0 +1,21 @@
+bb-plugins/bb-plugin-html-in-browser/logic.test.ts
+  s_5603846ae84486::t_e2b78542e89c0c 1-25
+bb-plugins/bb-plugin-html-in-browser/logic.ts
+  s_5603846ae84486::t_2e2167a02ca297 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ef73ccc4ebcdd33ccbc1a6ad3f9ac269a9c99f4d",
+  "prompts": {},
+  "sessions": {
+    "s_5603846ae84486": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ba6b46-2304-4601-a0b3-a6a200621633",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
