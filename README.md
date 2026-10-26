@@ -76,7 +76,8 @@ ghost-in-the-shell/
 │
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
 │   ├── bb/
-│   │   └── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
+│   │   ├── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
+│   │   └── bb-plugin-pr-title/  the bb plugin that puts the PR number in front of a thread title
 │   ├── claude-history/    daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/
 │       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
@@ -467,6 +468,21 @@ bb automation create --project proj_personal --name "PR reviews" --cron '* * * *
 ```
 
 bb runs a private copy of the script. After you change the file, run the refresh command that `bb automation create` prints. Stop the `pr-watch` watchers first (`sbx exec claude-unikraft-cloud tmux kill-session -t prs`), or both handle each comment.
+
+### PR numbers in bb thread titles
+
+`host/bb/bb-plugin-pr-title` is a bb plugin. When a thread has a PR, the plugin changes the thread title to `#<number> - <title>`. For example, "Prepare user suspension tools" becomes "#1388 - Prepare user suspension tools". If the thread has no title, the plugin uses the PR title.
+
+The plugin gets the PR of the thread environment from the built-in `bb--github-pr-status` plugin. That plugin runs `gh` for the current branch, so a thread that opens a PR gets the number at the end of that turn. The plugin examines a thread each time a turn ends, and examines all threads that are not archived when it loads. If you remove the prefix, the plugin adds it again at the end of the next turn.
+
+To install it, run this from the repository root on the Mac:
+
+```sh
+(cd host/bb/bb-plugin-pr-title && nub install)
+bb plugin install host/bb/bb-plugin-pr-title --yes
+```
+
+bb loads `server.ts` from this folder. After you change it, run `bb plugin reload pr-title`.
 
 ### Other sandbox facts
 
