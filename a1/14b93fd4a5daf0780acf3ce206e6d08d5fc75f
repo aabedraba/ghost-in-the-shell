@@ -1,0 +1,27 @@
+skills-lock.json
+  s_1b71589c0c4099::t_37216865240e43 4-15,47-58
+skills/big-pics-little-words/SKILL.md
+  s_1b71589c0c4099::t_1db98d292ff002 1-12
+skills/design-artifact/SKILL.md
+  s_1b71589c0c4099::t_0ee7fdf16bdc3a 1-83
+skills/html-prototype/SKILL.md
+  s_1b71589c0c4099::t_a05ec79bd14d18 1-102
+skills/html-wireframe/SKILL.md
+  s_1b71589c0c4099::t_252c95821a72d0 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a114b93fd4a5daf0780acf3ce206e6d08d5fc75f",
+  "prompts": {},
+  "sessions": {
+    "s_1b71589c0c4099": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d53918b7-8082-40df-984e-e84eb5a10ad6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
