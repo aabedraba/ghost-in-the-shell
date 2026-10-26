@@ -1,0 +1,21 @@
+ukc/Dockerfile
+  s_e8928407a2f98f::t_78e0403d872808 220-236
+ukc/README.md
+  s_e8928407a2f98f::t_bbd7e2c2194105 47-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0afd609ff6d2f04f0ddc5cc3635c0dbe17ad67c5",
+  "prompts": {},
+  "sessions": {
+    "s_e8928407a2f98f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d59b4ef-1cbc-4e54-80c9-c44df278d56e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
