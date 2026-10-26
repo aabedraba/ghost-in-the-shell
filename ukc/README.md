@@ -44,6 +44,8 @@ The image holds zig as the C and C++ compiler, and `make`. The commands `cc`, `c
 
 The image holds Go in `/usr/local/go` and Deno in `/usr/local/bin`. Each build takes the latest stable release of each. `GOPATH` is `~/go` on the home volume, so the module cache and the tools in `~/go/bin` stay after a restart, and `~/go/bin` is on the `PATH`.
 
+The image holds [ttt](https://tttedit.dev), the terminal editor, in `/usr/local/bin`. Its version is pinned in the Dockerfile, with the checksums from its Homebrew formula. The **ttt** item of the Open on host bb plugin starts `ttt .` in the terminal of a thread.
+
 The image pins the bb host package to the version of the bb desktop app, because a host package speaks only to a server of its own protocol version. That copy is for the enrolment only. After it, the daemon loop runs the copy under `~/.bb-machines`, which updates itself, so a bb upgrade needs no new image.
 
 To run the entrypoint on the Mac after `--local`:

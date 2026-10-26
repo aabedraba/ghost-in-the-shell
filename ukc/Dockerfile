@@ -217,6 +217,23 @@ RUN set -eux; \
     rm "$zip"; \
     deno --version
 
+# ttt, the terminal editor, from its GitHub release. The release has no
+# checksum file, so the checksums come from the Homebrew formula in
+# eugenioenko/homebrew-ttt. Change the version and the checksums together.
+# The Open on host bb plugin starts `ttt .` in the terminal of a thread.
+ARG TTT_VERSION=1.9.0
+RUN set -eux; \
+    arch=$(dpkg --print-architecture); \
+    case "$arch" in \
+      amd64) sum=6dfa4252a6d6fd17c17fdcc32cee051801bc09cf6e955d215456019357936ccb ;; \
+      arm64) sum=6a97d68982d0b984f855e483d3649c0edbbc9080b8b1912c7dd9a1773ecc644e ;; \
+    esac; \
+    curl -fsSL "https://github.com/eugenioenko/ttt/releases/download/v${TTT_VERSION}/ttt-linux-$arch" -o /tmp/ttt; \
+    echo "$sum  /tmp/ttt" | sha256sum -c -; \
+    install -m 0755 /tmp/ttt /usr/local/bin/ttt; \
+    rm /tmp/ttt; \
+    ttt --version
+
 # No --create-home: the volume supplies the home, and the entrypoint seeds it.
 # The password `*` means no password and not a locked account. useradd writes
 # `!`, which is a lock, and sshd with UsePAM off refuses a locked account.
