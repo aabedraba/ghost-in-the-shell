@@ -1,0 +1,36 @@
+bb-plugins/bb-plugin-projects-with-threads/skills/projects-with-threads/SKILL.md
+  s_87fa7ffc4a2a45::t_a012f394469f58 1-28
+bb-plugins/bb-plugin-projects-with-threads/server.ts
+  s_87fa7ffc4a2a45::t_6df2df39886e8d 2-3,15-16,22,27,41-42,91,119,127-128,146,152-155,157,159-160,162-163,168-171,175,188-190,192
+  s_87fa7ffc4a2a45::t_ad9a9aff22dccf 1,4-14,17-21,23-26,28-40,43-90,92-118,120-126,129-145,147-151,156,158,161,164-167,172-174,176-187,191
+bb-plugins/bb-plugin-projects-with-threads/tsconfig.json
+  s_87fa7ffc4a2a45::t_ebfbe254fba92d 8,12
+  s_87fa7ffc4a2a45::t_6df2df39886e8d 1-6,9-11,13
+  s_87fa7ffc4a2a45::t_e82f831ce5f8a9 7
+bb-plugins/bb-plugin-projects-with-threads/package.json
+  s_87fa7ffc4a2a45::t_ebfbe254fba92d 11,13,15,27
+  s_87fa7ffc4a2a45::t_6df2df39886e8d 1-10,12,14,16-26,28-29
+bb-plugins/bb-plugin-projects-with-threads/.gitignore
+  s_87fa7ffc4a2a45::t_6df2df39886e8d 1-2
+bb-plugins/bb-plugin-projects-with-threads/PLUGIN_OVERVIEW.md
+  s_87fa7ffc4a2a45::t_a012f394469f58 1,5-7,11-13
+  s_87fa7ffc4a2a45::t_6df2df39886e8d 2-4,8-10
+bb-plugins/bb-plugin-projects-with-threads/nub.lock
+  s_87fa7ffc4a2a45::t_f6f9c9c690a5d5 1-482
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3dfc4af6f2cf48ef48eefb98563b44e45db4d0da",
+  "prompts": {},
+  "sessions": {
+    "s_87fa7ffc4a2a45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46f2a5b8-ed9e-4e09-ba12-7871d7a35e12",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
