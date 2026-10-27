@@ -87,10 +87,17 @@ export interface FileTabsApi {
   save(): void;
   overwrite(): void;
   reload(path?: string): void;
+  /**
+   * Re-reads each clean text tab in `paths` (every tab when omitted) whose
+   * file changed on disk. A tab with unsaved edits keeps them; its save still
+   * stops on the conflict.
+   */
+  refresh(paths?: readonly string[]): void;
   retry(): void;
   reset(): void;
 }
 
+// The server caps `fingerprints` at the same number.
 const MAX_TABS = 12;
 
 export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
@@ -137,14 +144,19 @@ export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
     [],
   );
 
+  /**
+   * A `background` load is a refresh the user did not ask for: it leaves a tab
+   * that got edits during the read alone, and a failure keeps the old text
+   * on screen instead of an error.
+   */
   const load = useCallback(
-    (path: string) => {
+    (path: string, { background = false }: { background?: boolean } = {}) => {
       const activeScope = scopeRef.current;
       if (activeScope === null) return;
 
       const generation = (readSequence.current += 1);
       inFlightRead.current.set(path, generation);
-      patch(path, (tab) => ({ ...tab, error: null }));
+      if (!background) patch(path, (tab) => ({ ...tab, error: null }));
 
       const isCurrent = () =>
         inFlightRead.current.get(path) === generation &&
@@ -154,7 +166,7 @@ export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
         .call("read", { scope: activeScope, path })
         .then((file) => {
           if (!isCurrent()) return;
-          patch(path, (tab) => ({
+          patch(path, (tab) => background && isDirty(tab) ? tab : ({
             ...tab,
             file,
             error: null,
@@ -172,7 +184,7 @@ export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
           }));
         })
         .catch((error: unknown) => {
-          if (!isCurrent()) return;
+          if (!isCurrent() || background) return;
           patch(path, (tab) => ({
             ...tab,
             error: messageOf(error, "Could not open this file"),
@@ -180,6 +192,54 @@ export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
         });
     },
     [patch, rpc],
+  );
+
+  // One hash check at a time. Requests that arrive during a check wait in
+  // `queued` and run as one more check, because a busy agent sends a new one
+  // every second and a check can take longer than that.
+  const refreshState = useRef({ running: false, queued: new Set<string>() });
+  const refresh = useCallback(
+    (paths?: readonly string[]) => {
+      const state = refreshState.current;
+      for (const path of paths ?? tabsRef.current.map((tab) => tab.path)) {
+        state.queued.add(path);
+      }
+      if (state.running) return;
+
+      const run = () => {
+        const activeScope = scopeRef.current;
+        const candidates = tabsRef.current.filter(
+          (tab) => state.queued.has(tab.path) && tab.file?.kind === "text" && !isDirty(tab),
+        );
+        state.queued.clear();
+        if (activeScope === null || candidates.length === 0) return;
+
+        state.running = true;
+        void rpc
+          .call("fingerprints", {
+            scope: activeScope,
+            paths: candidates.map((tab) => tab.path),
+          })
+          .then((results) => {
+            if (!sameScope(scopeRef.current, activeScope)) return;
+            for (const { path, sha256 } of results) {
+              const tab = tabsRef.current.find((candidate) => candidate.path === path);
+              if (sha256 === null || tab === undefined || tab.file?.kind !== "text") continue;
+              if (tab.file.sha256 === sha256 || isDirty(tab)) continue;
+              load(path, { background: true });
+            }
+          })
+          // A failed check changes nothing on screen, and the next activity
+          // checks again.
+          .catch(() => undefined)
+          .finally(() => {
+            state.running = false;
+            if (state.queued.size > 0) run();
+          });
+      };
+      run();
+    },
+    [load, rpc],
   );
 
   const open = useCallback(
@@ -377,6 +437,7 @@ export function useFileTabs(scope: ScopeRef | null): FileTabsApi {
       },
       [load, patch],
     ),
+    refresh,
     retry: useCallback(() => {
       const target = activePathRef.current;
       if (target !== null) load(target);

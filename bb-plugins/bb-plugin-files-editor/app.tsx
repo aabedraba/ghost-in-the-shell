@@ -4,8 +4,8 @@ import {
   useBbContext,
   useBbNavigate,
   useRpc,
+  type ExperimentalThreadActionTabProps,
   type PluginNavPanelProps,
-  type PluginThreadPanelProps,
 } from "@get-bb/plugin-sdk/app";
 import { toast } from "sonner";
 // Statically imported so the explorer's folder/file glyphs paint on the first
@@ -110,7 +110,7 @@ function FilesPage({ subPath }: PluginNavPanelProps) {
  * The same explorer beside a thread, pinned to that thread's workspace — the
  * files the agent in this conversation is actually editing.
  */
-function ThreadFilesPanel({ threadId }: PluginThreadPanelProps) {
+function ThreadFilesPanel({ threadId }: ExperimentalThreadActionTabProps) {
   const [filePath, setFilePath] = useState<string | null>(null);
   const scope = useMemo<ScopeRef>(
     () => ({ kind: "thread", id: threadId }),
@@ -219,7 +219,9 @@ export default definePluginApp((app) => {
     component: FilesPage,
   });
 
-  app.slots.threadPanelAction({
+  app.slots.experimental_tab({
+    context: { kind: "thread" },
+    availability: "action",
     id: "files",
     title: "Project files",
     icon: "Code",

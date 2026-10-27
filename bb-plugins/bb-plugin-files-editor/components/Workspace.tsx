@@ -11,6 +11,7 @@ import type { FlatEntry } from "@/lib/tree";
 import type { ScopeRef } from "@/lib/route";
 import { sameScope } from "@/lib/route";
 import { isMarkdownPath } from "@/lib/markdown";
+import { isActivityFor, parseActivity } from "@/lib/activity";
 import type { ResolvedScope, rpcContract } from "../server.js";
 import { Explorer } from "./Explorer";
 import { EditorTabs } from "./EditorTabs";
@@ -24,6 +25,7 @@ import {
   type FileTab,
   type FileViewMode,
 } from "./use-file-tabs";
+import { useGitMarks } from "./use-git-marks";
 
 interface TreeState {
   status: "idle" | "loading" | "ready" | "error";
@@ -74,6 +76,7 @@ export function Workspace({
   const tabs = useFileTabs(scope);
 
   const [tree, setTree] = useState<TreeState>(EMPTY_TREE);
+  const git = useGitMarks(tree.scope?.environmentId ?? null);
   const [includeHidden, setIncludeHidden] = useState(readStoredHidden);
   const [explorerWidth, setExplorerWidth] = useState(readStoredWidth);
   // Both surfaces open on the tree — that is what you came for. The narrow
@@ -115,8 +118,12 @@ export function Workspace({
     root.focus({ preventScroll: true });
   }, []);
 
+  /**
+   * A `quiet` load is a refresh the user did not ask for: a failure keeps the
+   * tree that is on screen instead of an error.
+   */
   const loadTree = useCallback(
-    (target: ScopeRef | null, hidden: boolean) => {
+    (target: ScopeRef | null, hidden: boolean, { quiet = false }: { quiet?: boolean } = {}) => {
       if (target === null) {
         setTree(EMPTY_TREE);
         return;
@@ -140,6 +147,10 @@ export function Workspace({
         })
         .catch((error: unknown) => {
           if (requestRef.current !== generation) return;
+          if (quiet) {
+            setTree((current) => ({ ...current, status: "ready" }));
+            return;
+          }
           setTree({
             ...EMPTY_TREE,
             status: "error",
@@ -185,11 +196,57 @@ export function Workspace({
     const change = payload as { scope?: ScopeRef; path?: string; sha256?: string };
     if (typeof change.path !== "string") return;
     if (!sameScope(change.scope ?? null, scope)) return;
+    git.refresh();
     const tab = tabs.tabs.find((candidate) => candidate.path === change.path);
     if (tab === undefined || isDirty(tab)) return;
     if (tab.sha256 === change.sha256) return;
     tabs.reload(change.path);
   });
+
+  // The handlers below run outside a render, so they read this render's
+  // values through a ref.
+  const live = { tabs, treeScope: tree.scope, scope, includeHidden, refreshGit: git.refresh };
+  const liveRef = useRef(live);
+  liveRef.current = live;
+  const refreshActive = useCallback(() => {
+    const { tabs: live } = liveRef.current;
+    if (live.activePath !== null) live.refresh([live.activePath]);
+  }, []);
+
+  // While the agent works, only the file in front is checked, because it is
+  // the one on screen. When the agent stops, every open file and the tree are.
+  // The git marks follow both, and their hook limits how often they load.
+  useRealtime("files-editor/activity", (payload) => {
+    const live = liveRef.current;
+    const activity = parseActivity(payload);
+    if (activity === null || !isActivityFor(live.treeScope, activity)) return;
+    live.refreshGit();
+    if (activity.idle) {
+      live.tabs.refresh();
+      loadTree(live.scope, live.includeHidden, { quiet: true });
+    } else {
+      refreshActive();
+    }
+  });
+
+  // Edits made while a tab was in the back, or while bb was in another
+  // window, show when the tab comes to the front again.
+  useEffect(refreshActive, [refreshActive, tabs.activePath]);
+  useEffect(() => {
+    const onReturn = () => {
+      refreshActive();
+      liveRef.current.refreshGit();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") onReturn();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onReturn);
+    };
+  }, [refreshActive]);
 
   const openFile = useCallback(
     (path: string) => {
@@ -434,6 +491,7 @@ export function Workspace({
           >
             <Explorer
               entries={tree.entries}
+              gitMarks={git.marks}
               activePath={tabs.activePath}
               isLoading={tree.status === "loading"}
               error={tree.error}
@@ -446,7 +504,10 @@ export function Workspace({
               }}
               onOpenFile={openFile}
               onOpenMatch={openMatch}
-              onRefresh={() => loadTree(scope, includeHidden)}
+              onRefresh={() => {
+                loadTree(scope, includeHidden);
+                git.refresh();
+              }}
               onQuickOpen={() => setIsQuickOpen(true)}
               scope={scope}
               searchFocusRequest={searchFocusRequest}
@@ -590,6 +651,8 @@ export function Workspace({
               setFindRequest(0);
               restoreFocus();
             }}
+            environmentId={tree.scope?.environmentId ?? null}
+            gitMark={git.marks.get(activeTab.path) ?? null}
           />
         )}
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { experimental_useCodeTheme } from "@get-bb/plugin-sdk/app";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import {
@@ -9,11 +10,14 @@ import {
   type TreeRow,
 } from "@/lib/tree";
 import type { ScopeRef } from "@/lib/route";
+import { GIT_TONE_COLORS, type GitMark } from "@/lib/git-status";
 import { FileGlyph } from "./FileGlyph";
 import { SearchResults } from "./SearchResults";
 
 export interface ExplorerProps {
   entries: readonly FlatEntry[];
+  /** Git marks by path; a path without one has no change. */
+  gitMarks: ReadonlyMap<string, GitMark>;
   activePath: string | null;
   isLoading: boolean;
   error: string | null;
@@ -41,6 +45,7 @@ const ROW_LIMIT = 600;
 
 export function Explorer({
   entries,
+  gitMarks,
   activePath,
   isLoading,
   error,
@@ -68,6 +73,7 @@ export function Explorer({
   const activeRowRef = useRef<HTMLButtonElement | null>(null);
 
   const isSearching = query !== "" && scope !== null;
+  const gitColors = GIT_TONE_COLORS[experimental_useCodeTheme().mode];
 
   useEffect(() => {
     if (searchFocusRequest === 0) return;
@@ -242,6 +248,8 @@ export function Explorer({
                 <ExplorerRow
                   key={row.node.path}
                   row={row}
+                  gitMark={gitMarks.get(row.node.path) ?? null}
+                  gitColors={gitColors}
                   query=""
                   isActive={row.node.path === activePath}
                   activeRef={row.node.path === activePath ? activeRowRef : undefined}
@@ -267,6 +275,8 @@ export function Explorer({
 
 function ExplorerRow({
   row,
+  gitMark,
+  gitColors,
   query,
   isActive,
   activeRef,
@@ -274,6 +284,8 @@ function ExplorerRow({
   onOpenFile,
 }: {
   row: TreeRow;
+  gitMark: GitMark | null;
+  gitColors: Readonly<Record<GitMark["tone"], string>>;
   query: string;
   isActive: boolean;
   activeRef?: React.RefObject<HTMLButtonElement | null>;
@@ -282,6 +294,7 @@ function ExplorerRow({
 }) {
   const { node, depth, isExpanded } = row;
   const isDirectory = node.kind === "directory";
+  const gitColor = gitMark === null ? undefined : gitColors[gitMark.tone];
 
   return (
     <li role="none">
@@ -291,7 +304,7 @@ function ExplorerRow({
         role="treeitem"
         aria-selected={isActive}
         aria-expanded={isDirectory ? isExpanded : undefined}
-        title={node.path}
+        title={gitMark === null ? node.path : `${node.path} · ${gitMark.label}`}
         onClick={() =>
           isDirectory ? onToggle(node.path) : onOpenFile(node.path)
         }
@@ -313,9 +326,18 @@ function ExplorerRow({
           <span aria-hidden className="w-3 shrink-0" />
         )}
         <FileGlyph path={node.path} kind={node.kind} isExpanded={isExpanded} />
-        <span className="truncate">
+        <span className="truncate" style={{ color: gitColor }}>
           <HighlightedText text={node.name} query={query} />
         </span>
+        {gitMark === null ? null : (
+          <span
+            aria-label={gitMark.label}
+            style={{ color: gitColor }}
+            className="ml-auto shrink-0 pl-2 font-mono text-[11px] font-medium"
+          >
+            {gitMark.badge}
+          </span>
+        )}
       </button>
     </li>
   );

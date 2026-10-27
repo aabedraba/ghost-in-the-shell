@@ -45,6 +45,11 @@ const MAX_INLINE_IMAGE_BYTES = 2 * 1024 * 1024;
 const DEFAULT_EXCLUDED_DIRECTORIES = ".git\nnode_modules\nvendor";
 
 const CHANGED_CHANNEL = "files-editor/changed";
+// The agent edits files with its own tools, which this plugin never sees. A
+// thread's activity is the signal that its workspace may have changed.
+const ACTIVITY_CHANNEL = "files-editor/activity";
+// Matches the tab cap in components/use-file-tabs.ts.
+const MAX_FINGERPRINT_PATHS = 12;
 
 const scopeSchema = z
   .object({
@@ -164,6 +169,20 @@ export const rpcContract = defineRpcContract({
         reason: z.string(),
       }),
     ]),
+  },
+  /**
+   * The current hash of each open file, so a tab can find out that the file
+   * changed on disk without a download of its content. `null` when the file
+   * cannot be read, for example while an agent replaces it.
+   */
+  fingerprints: {
+    input: z
+      .object({
+        scope: scopeSchema,
+        paths: z.array(z.string().min(1)).max(MAX_FINGERPRINT_PATHS),
+      })
+      .strict(),
+    output: z.array(z.object({ path: z.string(), sha256: z.string().nullable() })),
   },
   /** Text search across every file in the workspace — not a file-name search. */
   searchText: {
@@ -657,6 +676,26 @@ export default function plugin(bb: BbPluginApi) {
       return readWorkspaceFile(resolved.scope, relativePath);
     },
 
+    async fingerprints({ scope, paths }) {
+      const resolved = await resolveScope(scope);
+      if (!resolved.ok) throw new Error(resolved.reason);
+      const { root, hostId } = resolved.scope;
+      return Promise.all(
+        paths.map(async (relativePath) => {
+          try {
+            const file = await bb.sdk.files.read({
+              hostId,
+              path: resolveWithinRoot(root, relativePath),
+              rootPath: root,
+            });
+            return { path: relativePath, sha256: file.sha256 };
+          } catch {
+            return { path: relativePath, sha256: null };
+          }
+        }),
+      );
+    },
+
     async write({ scope, path: relativePath, content, expectedSha256 }) {
       const resolved = await resolveScope(scope);
       if (!resolved.ok) throw new Error(resolved.reason);
@@ -694,6 +733,21 @@ export default function plugin(bb: BbPluginApi) {
       };
     },
   });
+
+  function announceActivity(
+    thread: { id: string; environmentId: string | null; projectId: string },
+    idle: boolean,
+  ): void {
+    bb.realtime.publish(ACTIVITY_CHANNEL, {
+      threadId: thread.id,
+      environmentId: thread.environmentId,
+      projectId: thread.projectId,
+      idle,
+    });
+  }
+  // bb sends at most one of these per thread per second while the agent works.
+  bb.events.on("experimental_thread.events", ({ thread }) => announceActivity(thread, false));
+  bb.events.on("thread.idle", ({ thread }) => announceActivity(thread, true));
 
   bb.cli.register({
     name: "files",

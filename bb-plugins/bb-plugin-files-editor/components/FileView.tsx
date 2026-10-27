@@ -2,13 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Markdown,
   experimental_SourceCode as SourceCode,
+  experimental_useCodeTheme,
 } from "@get-bb/plugin-sdk/app";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { lineRangeAt, quoteLines, quoteText } from "@/lib/chat-quote";
 import { formatBytes, languageLabel } from "@/lib/file-kind";
 import { findMatches, matchIndexAt, stepMatch } from "@/lib/find";
+import type { GitMark } from "@/lib/git-status";
+import { GUTTER_COLORS, gutterCss } from "@/lib/line-changes";
+import {
+  AddToChatButton,
+  readRenderedSelection,
+  readSourceSelection,
+  useAddToChat,
+  useSelectionQuote,
+  type SelectionQuote,
+} from "./AddToChat";
 import { FindBar } from "./FindBar";
 import type { FileTab } from "./use-file-tabs";
+import { useLineChanges, useShadowStyleSheet } from "./use-line-changes";
 
 export interface FileViewProps {
   tab: FileTab;
@@ -25,6 +38,10 @@ export interface FileViewProps {
   onCloseFind: () => void;
   /** A search hit to bring into view in this file; `nonce` re-reveals the same line. */
   revealLine: { line: number; nonce: number } | null;
+  /** The environment for the change bars; null on a project checkout. */
+  environmentId: string | null;
+  /** The git mark of this file in the tree, or null when it has no change. */
+  gitMark: GitMark | null;
 }
 
 /** A range to select in the editor; `nonce` re-applies an unchanged range. */
@@ -44,6 +61,8 @@ export function FileView({
   findRequest,
   onCloseFind,
   revealLine,
+  environmentId,
+  gitMark,
 }: FileViewProps) {
   const file = tab.file;
 
@@ -105,6 +124,8 @@ export function FileView({
       findRequest={findRequest}
       onCloseFind={onCloseFind}
       revealLine={revealLine}
+      environmentId={environmentId}
+      gitMark={gitMark}
     />
   );
 }
@@ -124,6 +145,8 @@ function TextFileView({
   findRequest,
   onCloseFind,
   revealLine,
+  environmentId,
+  gitMark,
 }: {
   tab: FileTab;
   content: string;
@@ -134,6 +157,8 @@ function TextFileView({
   findRequest: number;
   onCloseFind: () => void;
   revealLine: { line: number; nonce: number } | null;
+  environmentId: string | null;
+  gitMark: GitMark | null;
 }) {
   const [query, setQuery] = useState("");
   const [caseSensitive, setCaseSensitive] = useState(false);
@@ -214,6 +239,22 @@ function TextFileView({
     }
     return count;
   }, [content]);
+
+  // The bars describe the file on disk, so a tab with a draft shows none: its
+  // line numbers would not match.
+  const lineChanges = useLineChanges({
+    environmentId,
+    path: tab.path,
+    gitMark: tab.draft === null ? gitMark : null,
+    sha256: tab.file?.kind === "text" ? tab.file.sha256 : null,
+  });
+  const themeMode = experimental_useCodeTheme().mode;
+  const changeBarCss = useMemo(
+    () => gutterCss(lineChanges, lineCount, GUTTER_COLORS[themeMode]),
+    [lineChanges, lineCount, themeMode],
+  );
+  useShadowStyleSheet(viewRef, changeBarCss, tab.mode === "read");
+
   useEffect(() => {
     // Recorded before the mode check, so a tab that spent its first renders in
     // preview still counts as seen once it flips to read.
@@ -327,6 +368,37 @@ function TextFileView({
     [content, tab.mode],
   );
 
+  const addToChat = useAddToChat();
+  const surfaceRef = useRef<HTMLDivElement | null>(null);
+  const readSelection = useCallback(
+    (surface: HTMLElement): SelectionQuote | null => {
+      if (tab.mode === "edit") {
+        const textarea = surface.querySelector("textarea");
+        // A textarea keeps its selection after it loses focus, so an old
+        // selection would bring the button back after a click elsewhere.
+        if (textarea === null || document.activeElement !== textarea) return null;
+        if (textarea.selectionStart === textarea.selectionEnd) return null;
+        const range = lineRangeAt(content, textarea.selectionStart, textarea.selectionEnd);
+        const quote = quoteLines(tab.path, content, range);
+        return quote === null ? null : { quote, rect: null };
+      }
+      if (tab.mode === "preview") {
+        const picked = readRenderedSelection(surface);
+        const quote = picked === null ? null : quoteText(tab.path, picked.text);
+        return quote === null || picked === null ? null : { quote, rect: picked.rect };
+      }
+      const picked = readSourceSelection(surface);
+      const quote = picked === null ? null : quoteLines(tab.path, content, picked.range);
+      return quote === null || picked === null ? null : { quote, rect: picked.rect };
+    },
+    [content, tab.mode, tab.path],
+  );
+  const [selectionQuote, dismissSelectionQuote] = useSelectionQuote(
+    surfaceRef,
+    addToChat === null ? null : readSelection,
+  );
+  useEffect(dismissSelectionQuote, [dismissSelectionQuote, tab.path, tab.mode]);
+
   // A find hit wins while the find bar is in use; otherwise the search hit.
   const highlighted =
     active !== undefined
@@ -352,6 +424,7 @@ function TextFileView({
         />
       ) : null}
       <SaveNotice tab={tab} onReload={onReload} onOverwrite={onOverwrite} />
+      <div ref={surfaceRef} className="relative flex min-h-0 flex-1 flex-col">
       {tab.mode === "edit" ? (
         <CodeEditor
           path={tab.path}
@@ -409,6 +482,18 @@ function TextFileView({
         />
         </div>
       )}
+      {selectionQuote !== null && addToChat !== null ? (
+        <AddToChatButton
+          selection={selectionQuote}
+          surfaceRef={surfaceRef}
+          onAdd={() => {
+            addToChat(selectionQuote.quote);
+            window.getSelection()?.removeAllRanges();
+            dismissSelectionQuote();
+          }}
+        />
+      ) : null}
+      </div>
     </div>
   );
 }

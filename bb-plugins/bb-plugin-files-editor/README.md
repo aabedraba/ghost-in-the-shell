@@ -1,5 +1,11 @@
 # bb-plugin-files-editor
 
+> This folder is a fork of
+> [abdoutelb/bb-plugin-files-editor](https://github.com/abdoutelb/bb-plugin-files-editor)
+> at v0.1.6 (`10657ef`). It adds *Add to chat*, git colors in the tree, and
+> change bars beside the code. It reloads open files when an agent changes
+> them, and moves the plugin to Plugin SDK 0.6.79.
+
 A VS Code-style file explorer and editor for the workspace behind a bb thread,
 laid out the way an editor is: a file tree on the left, editor tabs across the
 top, and the whole file in the middle — syntax highlighted, editable, and
@@ -45,6 +51,38 @@ no real repository or thread titles appear in them.*
   guarded by the hash the file had when you opened it, so if an agent edited it
   underneath you the save stops and offers *Reload* or *Overwrite* rather than
   clobbering the change.
+- **Add to chat.** In the Files tab beside a thread, select text in a file. An
+  *Add to chat* button shows above the selection. A click adds the selected
+  lines to the draft of that thread as a quote, in the same form as BB's own
+  file preview: `path:start-end`, then the lines. In Edit, the button is in the
+  top-right corner. In Preview, the quote holds the path and the rendered text,
+  with no line numbers. The Files page has no button, because its chat box is
+  the new-thread draft.
+- **Git colors in the tree.** A changed file has the VS Code color and letter
+  for its git status: `M` modified, `A` added, `U` untracked, `R` renamed,
+  `C` copied, `!` conflict. A folder above a change has the color of its most
+  urgent change and a dot. The colors are VS Code's Dark+ and Light+ defaults,
+  and follow the bb code theme. They update with the agent, as the open files
+  do, at most once every 2 seconds. A project checkout without an environment
+  has no colors, because bb reports git status per environment.
+- **Change bars beside the code.** In Read, a changed file shows VS Code's
+  quick diff bars at the left edge of the code: blue for a modified line,
+  green for an added line, and a red tick between two lines where lines were
+  deleted. The bars compare the file on disk with HEAD, from bb's uncommitted
+  patch, and use VS Code's Dark+ and Light+ gutter colors. An untracked file
+  has no bars, as in VS Code. A tab with unsaved edits has no bars, because
+  its line numbers do not match the file on disk. BB's source viewer has no
+  API for this, so the plugin adds a stylesheet to the viewer's shadow root.
+  An update of BB that changes the `[data-line]` elements of the viewer can
+  remove the bars, but cannot break the view.
+- **Open files follow the agent.** While an agent works in the workspace, the
+  file in front reloads within about a second of a change. When the agent
+  stops, every open file and the tree reload. A tab also checks its file when
+  it comes to the front, and when the bb window gets focus again. The check
+  compares a hash on the server, so a file downloads again only when it
+  changed. A tab with unsaved edits does not reload; its save stops on the
+  conflict as before. A change from a terminal or from git shows only at
+  one of these checks.
 - **Images render**, other binaries say so instead of dumping bytes.
 - **`bb files`** gives an agent the same listing from the CLI.
 
@@ -131,23 +169,28 @@ big enough to truncate a listing on their own. Remove one to browse it, or add
 
 ## Install
 
-```sh
-bb plugin install git:https://github.com/abdoutelb/bb-plugin-files-editor.git@^0.1.2
-```
-
-That tracks the 0.x line, so `bb plugin outdated` and `bb plugin update` pick up
-later releases. To work on it locally instead, clone it and install the path:
+This fork installs from its path. The bb server builds the frontend from the
+source, so this folder needs its `node_modules` on the bb server computer. The
+repository sync does not copy `node_modules`, so run `nub install` on the Mac
+first:
 
 ```sh
-bb plugin install /path/to/bb-plugin-files-editor
+cd ~/github/aabedraba/ghost-in-the-shell/bb-plugins/bb-plugin-files-editor
+nub install
+bb plugin remove files-editor   # only when the marketplace copy is installed
+bb plugin install . --yes
 ```
+
+bb does not replace a git install with a path install, so the marketplace copy
+must go first. `bb plugin remove` deletes the settings of the plugin, so set
+**Excluded directories** again if you changed it.
 
 ## Development
 
 ```sh
-npm install --include=dev
-npm test                              # pure logic: trees, ranking, find, paths
-npm run typecheck
+nub install
+nub run test                          # pure logic: trees, ranking, find, paths
+nub run typecheck
 bb plugin dev                         # rebuild + reload on save
 ```
 
