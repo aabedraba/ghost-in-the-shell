@@ -1,0 +1,25 @@
+ukc/up.sh
+  s_5603846ae84486::t_dd9e3943cb246d 62-72
+  s_5603846ae84486::t_36b0331ce0a073 53
+  s_5603846ae84486::t_79b340093ae75f 73-74
+ukc/README.md
+  s_5603846ae84486::t_f8bc1bd57b2589 105
+  s_5603846ae84486::t_e42fd87aeb5835 107-113
+  s_5603846ae84486::t_5a8584f7a14bfe 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28acfbce54e2dbf438c0335749199dfca15929f9",
+  "prompts": {},
+  "sessions": {
+    "s_5603846ae84486": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ba6b46-2304-4601-a0b3-a6a200621633",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
