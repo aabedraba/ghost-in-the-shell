@@ -90,6 +90,11 @@ hostname="${UKC_HOSTNAME:-remote-dev}"
 hostname "$hostname"
 grep -qw "$hostname" /etc/hosts || printf '127.0.1.1 %s\n' "$hostname" >> /etc/hosts
 
+# The image holds an empty machine id. The id written here goes to the system
+# layer, so it stays until the next image.
+[ -s /etc/machine-id ] || systemd-machine-id-setup >/dev/null 2>&1 ||
+  log "machine id setup failed"
+
 # 2. The seed. A volume hides the image's /home/agent, so the image keeps a
 # copy under /opt/ukc and this copies it once. The marker decides, not an
 # empty directory test, because a new ext4 volume holds lost+found. So a
@@ -104,6 +109,12 @@ if [ ! -f "$state/seed-version" ]; then
 fi
 chown agent:agent "$home"
 install -d -o agent -g agent -m 0700 "$state"
+
+# The seed holds the eMudhra distrust, but a home seeded from an older image
+# does not. certutil replaces the entry when it exists, so each boot runs it.
+setpriv --reuid=agent --regid=agent --init-groups --reset-env \
+  bash /usr/local/lib/ukc/distrust-emudhra.sh >/dev/null 2>&1 ||
+  log "eMudhra distrust failed"
 
 # 3. sshd. The host key is on the volume, so a new instance on the same
 # volume keeps the key and the Mac sees no host key change.

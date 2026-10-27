@@ -34,13 +34,21 @@ ukc/build.sh           # unikraft build, then push to index.unikraft.io
 
 The image also gives `agent` sudo with no password, the `en_US.UTF-8` locale that the Mac sends over ssh, the hostname `remote-dev`, and the time zone `Europe/Madrid`. bb runs the schedules of its automations in the time zone of the machine that runs the bb server, so the Mac and this machine must agree. A package that `sudo apt-get install` adds stays after a restart, in the [system layer](#the-system-layer), until the next image. A tool that every thread needs goes in the Dockerfile.
 
-The image holds Docker Engine with the compose and buildx plugins, and `agent` is in the `docker` group. The entrypoint starts `dockerd` at each boot, because the machine has no systemd. Docker keeps its data in `/mnt/system/docker` on the system volume, so the images and the volumes of a compose stack stay after a restart, and Docker cannot fill the home. The log is `~/.ukc/dockerd.log`. To change a daemon setting, edit `ukc/docker-daemon.json` and build again.
+The image is Ubuntu 24.04 as a full system, not the minimal container image. The first `apt` step comes from [boldsoftware/exeuntu](https://github.com/boldsoftware/exeuntu): it takes the security updates, puts back the man pages, and installs a server package set with `build-essential`, Python, browser libraries, fonts, `ffmpeg`, and `imagemagick`. The `ubuntu` user of the base image becomes `agent`, with uid 1000. The image holds no ssh host keys and an empty `/etc/machine-id`, so each machine makes its own.
+
+The image holds Docker Engine from Docker's own apt repository, so each build takes the latest release, with the compose and buildx plugins, and `agent` is in the `docker` group. The entrypoint starts `dockerd` at each boot, because the machine has no systemd. Docker keeps its data in `/mnt/system/docker` on the system volume, so the images and the volumes of a compose stack stay after a restart, and Docker cannot fill the home. The log is `~/.ukc/dockerd.log`. To change a daemon setting, edit `ukc/docker-daemon.json` and build again.
 
 The kernel of the machine needs three changes for Docker: the legacy `iptables`, no `ip6tables`, and no rules in the `raw` table. The Dockerfile and the entrypoint make them.
 
 The image holds Tailscale. The entrypoint starts `tailscaled` at each boot, and the state is in `/mnt/system/tailscale` on the system volume. The state is not in the system layer, so the machine stays the same node of the tailnet after a restart and after a new image. The log is `~/.ukc/tailscaled.log`. To join the tailnet, see [section 8](#8-join-the-tailnet).
 
-The image holds zig as the C and C++ compiler, and `make`. The commands `cc`, `c++`, `ar`, and `ranlib` run zig, and the shell sets `CC=cc` and `CXX=c++`. Each build takes the latest zig release.
+gcc from `build-essential` is the C and C++ compiler. The image also holds zig in `/usr/local/bin`, and each build takes the latest zig release.
+
+The image holds Node.js 24 from nodejs.org, the DuckDB CLI with the `httpfs`, `iceberg`, and `avro` extensions, Codex, and OpenCode. Claude Code comes from the sbx kit, in `~/.local/bin`.
+
+The image holds headless-shell, the Chromium build that Shelley's `release.json` names, in `/headless-shell`. On amd64, that build blocks the compromised eMudhra intermediates. The entrypoint also marks the emSign ECC Root CA - G3 as distrusted in `~/.pki/nssdb` at each boot, because headless-shell reads that database and not Chrome's CRLSets. See `ukc/distrust-emudhra.sh`.
+
+The image holds systemd, configured as in exeuntu, but `ukc-entrypoint` starts each service itself, so that configuration has no effect in this boot.
 
 The image holds Go in `/usr/local/go` and Deno in `/usr/local/bin`. Each build takes the latest stable release of each. `GOPATH` is `~/go` on the home volume, so the module cache and the tools in `~/go/bin` stay after a restart, and `~/go/bin` is on the `PATH`.
 
@@ -297,7 +305,8 @@ Remove the `Include` line from `~/.ssh/config`, and unset `PR_REVIEWS_MACHINE`. 
 
 ## Known gaps
 
-- The image holds Go, Node, Deno, zig, and Docker, but not all the build tools that the `t3code-kit` adds to the sbx container. Python is not in it. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
+- The image holds Go, Node, Deno, zig, gcc, Python, and Docker, but maybe not all the build tools that the `t3code-kit` adds to the sbx container. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
+- The headless-shell build in `/headless-shell` does not finish a page with `--dump-dom`, also inside a container. The headless shell of the Playwright image works: `docker run --rm --network host -u 1000 -v /home/agent:/home/agent mcr.microsoft.com/playwright:v1.56.1-noble node <script>`, with `executablePath` set to `/ms-playwright/chromium_headless_shell-*/chrome-linux/headless_shell`.
 - A work repository has `commit.gpgsign = true`, and the key is the one in the ssh agent of the Mac. A commit from an ssh session with agent forwarding is signed. A commit from a bb thread fails, because the daemon has no agent. `pr-reviews` commits on the Mac, so this does not matter for it.
 - The machine holds every repository, but only some projects have a bb source on it. The other projects stay on sbx. To move one, add its source as in step 5.
 - A shared-machine mode for the Unikraft Cloud bb plugin, with one persistent sandbox per project, would replace this folder. It needs a change in the bastion API.
