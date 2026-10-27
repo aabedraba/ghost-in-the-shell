@@ -80,3 +80,5 @@ export PATH="$HOME/.git-ai/bin:$PATH"
 source "$GHOST_IN_THE_SHELL_REPO/shell/common.zsh"
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+# Added by the Hunk installer (https://hunk.dev)
+export PATH='/Users/abdallah_unikraft/.hunk/bin':"$PATH"
