@@ -1,0 +1,61 @@
+bb-plugins/bb-plugin-files-editor/components/use-file-tabs.ts
+  s_5603846ae84486::t_9fa96e03e19cef 81,90,141-175,321
+  s_5603846ae84486::t_584e9b78051377 1-80,82-89,91-140,176-320,322-395
+bb-plugins/bb-plugin-files-editor/components/Explorer.tsx
+  s_5603846ae84486::t_10a9dcbe26b9e3 294-316,358,393,428
+  s_5603846ae84486::t_9e8755154dd231 1-293,317-357,359-392,394-427,429-467
+bb-plugins/bb-plugin-files-editor/README.md
+  s_5603846ae84486::t_aef16bb88e4699 134-151,172,185
+  s_5603846ae84486::t_8c3185809ae899 131-133
+  s_5603846ae84486::t_cd66a3c3638ee8 152-154,169-171
+  s_5603846ae84486::t_642484e73035ff 173-175,182-184
+  s_5603846ae84486::t_9db0c55b6d90c2 186-188
+bb-plugins/bb-plugin-files-editor/components/Workspace.tsx
+  s_5603846ae84486::t_9fa96e03e19cef 111,119-193,214
+  s_5603846ae84486::t_10a9dcbe26b9e3 449-452,515
+  s_5603846ae84486::t_0dd37212279252 108-110
+  s_5603846ae84486::t_6454d342979a70 112-114,116-118
+  s_5603846ae84486::t_72f2b3ea4d2b53 194-196,211-213
+  s_5603846ae84486::t_746327379cb117 215-217,446-448
+  s_5603846ae84486::t_0e1ac49c2d9442 453-455,512-514
+  s_5603846ae84486::t_38fb51afe29c82 516-518
+bb-plugins/bb-plugin-files-editor/app.tsx
+  s_5603846ae84486::t_0f3a23bfe18751 24,112-223
+  s_5603846ae84486::t_491616a125a9c7 1-23,25-111,224-244
+bb-plugins/bb-plugin-files-editor/package.json
+  s_5603846ae84486::t_0f3a23bfe18751 34
+  s_5603846ae84486::t_aef16bb88e4699 7-8
+  s_5603846ae84486::t_9974d309801953 1-6,9-33,35-103
+bb-plugins/bb-plugin-files-editor/package-lock.json
+  s_5603846ae84486::t_583cd5cf678b67 1-4571
+bb-plugins/bb-plugin-files-editor/server.ts
+  s_5603846ae84486::t_9a5e68f1b97fd8 1-898
+bb-plugins/bb-plugin-files-editor/components/ui/hooks/use-compact-viewport.tsx
+  s_5603846ae84486::t_fc29a8287a71bd 1-37
+bb-plugins/bb-plugin-files-editor/docs/find-in-file.html
+  s_5603846ae84486::t_465f287fb10e87 1-277
+bb-plugins/bb-plugin-files-editor/docs/md-preview.html
+  s_5603846ae84486::t_35e3d74281e7a3 1-269
+bb-plugins/bb-plugin-files-editor/docs/preview.html
+  s_5603846ae84486::t_fab0254a04a4f0 1-170
+bb-plugins/bb-plugin-files-editor/tsconfig.json
+  s_5603846ae84486::t_ec2c545ca4461c 1-30
+bb-plugins/bb-plugin-files-editor/vitest.config.ts
+  s_5603846ae84486::t_95fa6ee1367e72 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dc4daa8a56172e6e6e07862407505584112561ad",
+  "prompts": {},
+  "sessions": {
+    "s_5603846ae84486": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ba6b46-2304-4601-a0b3-a6a200621633",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
