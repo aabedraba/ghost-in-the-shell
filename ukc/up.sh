@@ -50,12 +50,26 @@ else
     --vcpus "$UKC_VCPUS" \
     --service "$UKC_NAME" \
     --scale-to-zero policy=off \
+    --restart on-failure \
     --volume "$UKC_HOME_VOLUME:/home/agent" \
     --volume "$UKC_WORKSPACE_VOLUME:$UKC_WORKSPACE" \
     --volume "$UKC_SYSTEM_VOLUME:/mnt/system" \
     --env "PUBKEY=$(cat "$UKC_PUBKEY_FILE")" \
     --tag ukc-trial \
     --autostart
+fi
+
+# The restart policy does not cover a kernel panic or a reboot from inside
+# the machine: the instance stays stopped. A start each minute is a watchdog,
+# and it does nothing to a running instance. `instances create` has no flag
+# for a schedule, so the API adds it.
+uuid=$(unikraft instances get "$UKC_METRO/$UKC_NAME" -o json | jq -r '.[0].uuid')
+if unikraft api "/v1/instances/$uuid" --metro "$UKC_METRO" |
+  jq -e '.data.instances[0].schedules[]? | select(.name == "watchdog-start")' >/dev/null; then
+  echo "schedule watchdog-start exists"
+else
+  unikraft api "/v1/instances/$uuid" -X PATCH --metro "$UKC_METRO" \
+    '{"prop":"schedules","op":"add","value":[{"name":"watchdog-start","when":"*-*-* *:*:00","action":"start"}]}' >/dev/null
 fi
 
 fqdn=$(unikraft services get "$UKC_METRO/$UKC_NAME" -o json | jq -r '.[0].domains[0].fqdn // empty')

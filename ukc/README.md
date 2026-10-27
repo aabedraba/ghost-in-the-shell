@@ -102,6 +102,15 @@ To grow a volume, make a new one and copy the data. The new volume must be at th
 
 Scale-to-zero is off. The mutagen session holds an SSH connection open, and the bb daemon holds a connection to the server, so the instance never idles in any case.
 
+The restart policy is `on-failure`: when the entrypoint exits with an error or a signal kills it, the platform starts the instance again. The platform gives up after a few failures in a row soon after boot. No restart policy covers a kernel panic or a reboot from inside the machine: the instance stays `stopped`, with the reason `unknown stop`. The platform cannot change the restart policy of an instance that exists, so a change needs a new instance.
+
+For the panic and the reboot, `up.sh` adds the schedule `watchdog-start`, which runs `start` on the instance each minute. A start does nothing to a running instance, so a stopped instance runs again within a minute. This also undoes a stop that you want. Before a deliberate stop, remove the schedule, and run `ukc/up.sh` again to add it back:
+
+```sh
+uuid=$(unikraft instances get fra/ukc-unikraft-cloud -o json | jq -r '.[0].uuid')
+unikraft api "/v1/instances/$uuid" -X PATCH --metro fra '{"prop":"schedules","op":"del","value":["watchdog-start"]}'
+```
+
 ## 3. Sync the folder
 
 ```sh
