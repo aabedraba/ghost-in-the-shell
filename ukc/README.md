@@ -209,7 +209,7 @@ ukc/push-home.sh         # the machine only
 ukc/push-home.sh --dry-run
 ```
 
-`push-home.sh` runs `build-kit.sh`, then copies the kit home, `skills/`, `agents/`, and the git name and email of the Mac. It replaces `~/.claude/rules`, `~/.claude/skills`, and `~/.claude/agents` as a whole, so a skill that `skills add` put only on the machine is deleted. It also runs `aws.sh` and `settings.sh`, so a tool that the kit adds later gets to the machine too. `install.sh` skips the step when `ssh remote-dev` does not connect.
+`push-home.sh` runs `build-kit.sh`, then copies the kit home, `skills/`, `agents/`, and the git name and email of the Mac. In the work git config, it turns commit signing off, as [Known gaps](#known-gaps) tells. It replaces `~/.claude/rules`, `~/.claude/skills`, and `~/.claude/agents` as a whole, so a skill that `skills add` put only on the machine is deleted. It also runs `aws.sh` and `settings.sh`, so a tool that the kit adds later gets to the machine too. `install.sh` skips the step when `ssh remote-dev` does not connect.
 
 ## 7. Log in to AWS
 
@@ -316,6 +316,6 @@ Remove the `Include` line from `~/.ssh/config`, and unset `PR_REVIEWS_MACHINE`. 
 
 - The image holds Go, Node, Deno, zig, gcc, Python, and Docker, but maybe not all the build tools that the `t3code-kit` adds to the sbx container. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
 - The headless-shell build in `/headless-shell` does not finish a page with `--dump-dom`, also inside a container. The headless shell of the Playwright image works: `docker run --rm --network host -u 1000 -v /home/agent:/home/agent mcr.microsoft.com/playwright:v1.56.1-noble node <script>`, with `executablePath` set to `/ms-playwright/chromium_headless_shell-*/chrome-linux/headless_shell`.
-- A work repository has `commit.gpgsign = true`, and the key is the one in the ssh agent of the Mac. A commit from an ssh session with agent forwarding is signed. A commit from a bb thread fails, because the daemon has no agent. `pr-reviews` commits on the Mac, so this does not matter for it.
+- The machine does not sign commits. A bb thread has no ssh agent, and the machine must not depend on the Mac or on a passphrase at each boot. Each option that signs with no person present gives every thread the key, because `agent` has sudo with no password. The work repositories do not require a signature, so `push-home.sh` sets `commit.gpgsign` and `tag.gpgsign` to `false` in the work git config of the machine. A commit from the machine gets no "Verified" badge on GitHub. The Mac and sbx still sign.
 - The machine holds every repository, but only some projects have a bb source on it. The other projects stay on sbx. To move one, add its source as in step 5.
 - A shared-machine mode for the Unikraft Cloud bb plugin, with one persistent sandbox per project, would replace this folder. It needs a change in the bastion API.

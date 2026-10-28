@@ -11,7 +11,7 @@
 #
 # What goes:
 #   the kit home that build-kit.sh writes, the same files the seed copies,
-#   with ~/.aws/config
+#   with ~/.aws/config, and with commit signing off in the work git config
 #   skills/  to ~/.claude/skills
 #   agents/  to ~/.claude/agents
 #   the git name and email of the Mac, which sbx writes in a sandbox and
@@ -44,6 +44,17 @@ mkdir -p "$home/.claude"
 cp -R "$kit_home/." "$home/"
 cp -R "$repo_dir/skills" "$home/.claude/skills"
 cp -R "$repo_dir/agents" "$home/.claude/agents"
+
+# The machine does not sign commits. A bb thread has no ssh agent, and no
+# person is there to unlock a key, so if gpgsign is on, each commit from a
+# thread fails. The work repositories do not require a signature. The rest of
+# the work config stays, so that git on the machine can still verify a commit
+# that the Mac signed.
+work_config="$home/.gitconfig-unikraft"
+if [[ -f "$work_config" ]]; then
+  git config --file "$work_config" commit.gpgsign false
+  git config --file "$work_config" tag.gpgsign false
+fi
 
 # The identity follows the Mac: the name and email of ~/.gitconfig, and the
 # user keys of the work config for the paths that the kit's includeIf
