@@ -57,6 +57,11 @@ export SDKMAN_DIR="$HOME/.sdkman"
 export KRAFTKIT_NO_CHECK_UPDATES=true
 export KRAFTKIT_COLLECT_ANONYMOUS_TELEMETRY=true
 source <(unikraft completion -c zsh)
+# fra0-bench starts zsh only for an ssh login that sends this variable, because
+# other people use the same account. The Ghostty ssh wrapper puts a SetEnv on
+# the command line, and ssh then ignores each SetEnv in ~/.ssh/config. So
+# ~/.ssh/config sends this variable with SendEnv.
+export LC_GITS_ZSH=1
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
