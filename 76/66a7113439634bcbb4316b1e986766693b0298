@@ -1,0 +1,14 @@
+host/zsh/zshrc
+  h_633e979248a6ea 60-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7666a7113439634bcbb4316b1e986766693b0298",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
