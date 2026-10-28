@@ -1,0 +1,33 @@
+skills/headless-browser/SKILL.md
+  s_5603846ae84486::t_f0d2de2e705eb7 1-11,13-65
+  s_5603846ae84486::t_2bc6c0403c86eb 12
+ukc/Dockerfile
+  s_5603846ae84486::t_7ccff4e7fd83ae 5,427
+  s_35803cd83f7c24::t_88c9feafe95e6d 440-441,450,463
+ukc/README.md
+  s_35803cd83f7c24::t_c5f3aa33f2a346 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10d580882ee16959b009ca32c1b64d7bb65f34a4",
+  "prompts": {},
+  "sessions": {
+    "s_35803cd83f7c24": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe4001c5-af63-4eb2-aada-594e0781db99",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_5603846ae84486": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7ba6b46-2304-4601-a0b3-a6a200621633",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
