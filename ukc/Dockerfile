@@ -2,9 +2,7 @@
 
 # The image of the Unikraft Cloud trial machine. See ukc/README.md.
 #
-# Five stages:
-#   chrome  headless-shell, the Chromium build that Shelley's release metadata
-#           names, from boldsoftware/exeuntu
+# Four stages:
 #   node    Node.js from nodejs.org, for bb and for the final image
 #   bb      the bb host package, pinned to the version of the bb desktop app
 #   home    /home/agent as the sbx kit makes it, with the same scripts
@@ -24,27 +22,6 @@ ARG BB_VERSION
 # major from nodejs.org at each build, so each build gets the fixes. The
 # `engines` field of the bb-app package.json gives the majors that bb accepts.
 ARG NODE_VERSION=24
-
-# ----------------------------------------------------------------------------
-# chrome: from boldsoftware/exeuntu (Apache License 2.0). Shelley's
-# release.json pins the build. On amd64, that build blocks the compromised
-# eMudhra intermediates, which no Chromium release does. The version file
-# records the release, because the binary's --version does not show it.
-FROM ubuntu:24.04 AS chrome
-ARG TARGETARCH
-SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-RUN apt-get update && \
-	apt-get install -y --no-install-recommends ca-certificates curl jq && \
-	curl -fsSL --retry 5 --retry-all-errors -o /tmp/release.json https://boldsoftware.github.io/shelley/release.json && \
-	build=$(jq -ce --arg p "linux_$TARGETARCH" '.headless_shells[$p] // error("no headless_shells.\($p) in release.json")' /tmp/release.json) && \
-	version=$(jq -r .version <<<"$build") && \
-	url=$(jq -r .url <<<"$build") && \
-	[[ $url == https://github.com/boldsoftware/shelley/releases/download/headless-shell/v"${version#Chromium }"/* ]] && \
-	curl -fsSL --retry 5 --retry-all-errors -o /tmp/headless-shell.tar.gz "$url" && \
-	tar -xzf /tmp/headless-shell.tar.gz -C / --no-same-owner && \
-	[[ -x /headless-shell/headless-shell ]] && \
-	sum=$(sha256sum /headless-shell/headless-shell | cut -d' ' -f1) && \
-	printf '%s\nsha256 %s\n' "$version" "$sum" > /headless-shell/headless-shell-version.txt
 
 # ----------------------------------------------------------------------------
 # node: the official Node.js binaries need glibc 2.28 or later, so they run
@@ -359,8 +336,6 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/duckdb; \
     duckdb --version
 
-COPY --from=chrome /headless-shell /headless-shell
-
 # systemd, configured as in boldsoftware/exeuntu for a VM with no hardware
 # and no console. These settings take effect only when systemd is PID 1.
 # ukc-entrypoint starts each service itself, and systemd is not PID 1 in
@@ -449,7 +424,7 @@ COPY distrust-emudhra.sh /usr/local/lib/ukc/distrust-emudhra.sh
 #   - The DuckDB extensions for s3:// and iceberg_scan, so that the first
 #     query needs no download. DuckDB keeps extensions for each user and each
 #     DuckDB version, so this runs as agent after the CLI.
-#   - The eMudhra distrust for headless-shell. See distrust-emudhra.sh.
+#   - The eMudhra distrust for Chromium. See distrust-emudhra.sh.
 #   - .hushlogin, together with no update-motd scripts and no /etc/motd, so
 #     that no login path prints Ubuntu's message of the day.
 RUN set -eux; \
@@ -462,9 +437,8 @@ RUN set -eux; \
     runuser -u agent -- touch "$seed/.hushlogin"
 
 # A non-interactive ssh command reads /etc/zsh/zshenv only, and a bash from
-# a tool reads /etc/profile.d. Both must find claude, wt, nub, bb, go,
-# headless-shell, and the tools in ~/go/bin, and the prompt in the kit
-# .zshrc reads MACHINE_KIND.
+# a tool reads /etc/profile.d. Both must find claude, wt, nub, bb, go, and
+# the tools in ~/go/bin, and the prompt in the kit .zshrc reads MACHINE_KIND.
 #
 # image-id changes when this layer or a layer above it builds again, and so
 # with each change to the image. The entrypoint starts a new system layer when
@@ -473,7 +447,7 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/ukc-entrypoint /usr/local/bin/ukc-daemon-loop /usr/local/lib/ukc/distrust-emudhra.sh; \
     echo "${BB_VERSION}" > /opt/ukc/bb-version; \
     cat /proc/sys/kernel/random/uuid > /opt/ukc/image-id; \
-    line='export PATH="/opt/bb/bin:$HOME/.local/bin:/usr/local/go/bin:$HOME/go/bin:/headless-shell:$PATH" MACHINE_KIND=ukc'; \
+    line='export PATH="/opt/bb/bin:$HOME/.local/bin:/usr/local/go/bin:$HOME/go/bin:$PATH" MACHINE_KIND=ukc'; \
     printf '\n%s\n' "$line" >> /etc/zsh/zshenv; \
     printf '%s\n' "$line" > /etc/profile.d/ukc.sh
 
@@ -486,6 +460,6 @@ RUN set -eux; \
 RUN : > /etc/machine-id && \
     ln -sf /etc/machine-id /var/lib/dbus/machine-id
 
-ENV PATH=/opt/bb/bin:/home/agent/.local/bin:/usr/local/bin:/usr/bin:/bin:/headless-shell
+ENV PATH=/opt/bb/bin:/home/agent/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 CMD ["/usr/local/bin/ukc-entrypoint"]

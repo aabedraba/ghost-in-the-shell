@@ -46,7 +46,7 @@ gcc from `build-essential` is the C and C++ compiler. The image also holds zig i
 
 The image holds Node.js 24 from nodejs.org, the DuckDB CLI with the `httpfs`, `iceberg`, and `avro` extensions, Codex, and OpenCode. Claude Code comes from the sbx kit, in `~/.local/bin`.
 
-The image holds headless-shell, the Chromium build that Shelley's `release.json` names, in `/headless-shell`. On amd64, that build blocks the compromised eMudhra intermediates. The entrypoint also marks the emSign ECC Root CA - G3 as distrusted in `~/.pki/nssdb` at each boot, because headless-shell reads that database and not Chrome's CRLSets. See `ukc/distrust-emudhra.sh`.
+For a headless browser, the `headless-browser` skill runs Chromium from the Playwright Docker image. The headless-shell build from Shelley's `release.json` hung on every page here, also inside a container, so the image does not hold it. At each boot, the entrypoint marks the emSign ECC Root CA - G3 as distrusted in `~/.pki/nssdb`, because the keys of intermediates under it were compromised and Chromium reads that database. The skill gives the container `HOME=/home/agent` for that reason. See `ukc/distrust-emudhra.sh`.
 
 The image holds systemd, configured as in exeuntu, but `ukc-entrypoint` starts each service itself, so that configuration has no effect in this boot.
 
@@ -315,7 +315,6 @@ Remove the `Include` line from `~/.ssh/config`, and unset `PR_REVIEWS_MACHINE`. 
 ## Known gaps
 
 - The image holds Go, Node, Deno, zig, gcc, Python, and Docker, but maybe not all the build tools that the `t3code-kit` adds to the sbx container. A package that a thread installs stays until the next image. A tool that every thread needs goes in the Dockerfile.
-- The headless-shell build in `/headless-shell` does not finish a page with `--dump-dom`, also inside a container. The headless shell of the Playwright image works: `docker run --rm --network host -u 1000 -v /home/agent:/home/agent mcr.microsoft.com/playwright:v1.56.1-noble node <script>`, with `executablePath` set to `/ms-playwright/chromium_headless_shell-*/chrome-linux/headless_shell`.
 - The machine does not sign commits. A bb thread has no ssh agent, and the machine must not depend on the Mac or on a passphrase at each boot. Each option that signs with no person present gives every thread the key, because `agent` has sudo with no password. The work repositories do not require a signature, so `push-home.sh` sets `commit.gpgsign` and `tag.gpgsign` to `false` in the work git config of the machine. A commit from the machine gets no "Verified" badge on GitHub. The Mac and sbx still sign.
 - The machine holds every repository, but only some projects have a bb source on it. The other projects stay on sbx. To move one, add its source as in step 5.
 - A shared-machine mode for the Unikraft Cloud bb plugin, with one persistent sandbox per project, would replace this folder. It needs a change in the bastion API.
