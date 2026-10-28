@@ -1,0 +1,21 @@
+ukc/README.md
+  s_35803cd83f7c24::t_a6db74ba443f12 212,319
+ukc/push-home.sh
+  s_35803cd83f7c24::t_66cd838c7ff1a0 14,48-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aa392923969736fe1b341ab4f45e70c69e4aaab1",
+  "prompts": {},
+  "sessions": {
+    "s_35803cd83f7c24": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe4001c5-af63-4eb2-aada-594e0781db99",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
