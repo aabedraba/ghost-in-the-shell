@@ -1,0 +1,19 @@
+sbx-kit/files/home/.zshenv
+  s_35803cd83f7c24::t_fbeb415d6e304b 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dfd1da865cfb51e71395ff04a75117faf22f1b14",
+  "prompts": {},
+  "sessions": {
+    "s_35803cd83f7c24": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe4001c5-af63-4eb2-aada-594e0781db99",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
