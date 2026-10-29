@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the mutagen sessions between the Mac and the trial machine:
-#   ukc-unikraft-cloud              ~/github/unikraft-cloud, from mutagen.yml
+#   remote-dev                      ~/github/unikraft-cloud, from mutagen.yml
 #   remote-dev-ghost-in-the-shell   this repository, from
 #                                   mutagen-ghost-in-the-shell.yml
 #
@@ -30,7 +30,7 @@ session() {
     --default-group-beta agent \
     --default-file-mode-beta 0644 \
     --default-directory-mode-beta 0755 \
-    "$3" "agent@$UKC_NAME:$3"
+    "$3" "agent@$UKC_SSH_ALIAS:$3"
 }
 
 session "$UKC_NAME" "$ukc_dir/mutagen.yml" "$UKC_WORKSPACE"

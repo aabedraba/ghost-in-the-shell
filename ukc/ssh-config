@@ -1,14 +1,13 @@
 # up.sh fills this template into ssh-config.local, which ~/.ssh/config
 # includes. Unikraft Cloud publishes the port with TLS, and the Mac has no
 # socat, so openssl s_client unwraps the TLS in the ProxyCommand. The
-# HostKeyAlias keeps one known_hosts entry when the hostname changes.
-# The second alias is the instance name, which the mutagen session and the bb
-# desktop ssh target use.
-Host @ALIAS@ @NAME@
+# HostKeyAlias keeps one known_hosts entry when the hostname changes. The
+# mutagen sessions and the bb desktop ssh target use the alias too.
+Host @ALIAS@
   HostName @HOSTNAME@
   User agent
   ProxyCommand openssl s_client -quiet -servername %h -connect %h:@PORT@ 2>/dev/null
-  HostKeyAlias @NAME@
+  HostKeyAlias @ALIAS@
   IdentityFile ~/.ssh/id_ed25519
   ServerAliveInterval 30
   ForwardAgent yes

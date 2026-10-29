@@ -5,7 +5,7 @@
 #   ukc/push-home.sh --dry-run  list what would go, touch nothing
 #
 # The entrypoint seeds /home/agent from the image on the first boot only, and
-# a new image does not replace the home volume. So without this script, a
+# a new image does not change the root volume. So without this script, a
 # change to AGENTS.md, rules/, skills/, agents/, shell/, or bin/ never gets to
 # the machine. install.sh runs it in its "Remote dev" step.
 #

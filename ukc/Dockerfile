@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# The image of the Unikraft Cloud trial machine. See ukc/README.md.
+# The image of remote-dev. See ukc/README.md.
 #
 # Four stages:
 #   node    Node.js from nodejs.org, for bb and for the final image
@@ -9,10 +9,9 @@
 #   final   Ubuntu 24.04 as a full system, as in boldsoftware/exeuntu, with
 #           sshd, the tools, Docker, the bb package, and the home as a seed
 #
-# The rootfs of a Unikraft Cloud instance does not persist. A volume mounts
-# at /home/agent and hides the image's copy, so the final stage keeps the
-# home under /opt/ukc/home-seed, and the entrypoint copies it on the first
-# boot.
+# The image is the seed of the root volume: on the first boot, ukc/boot.sh
+# copies it to the volume. The home waits in /opt/ukc/home-seed until the
+# entrypoint copies it to /home/agent.
 #
 # npm runs here because the image build has no nub. The rule for nub is
 # about the Mac and the sandbox shell, not about a Dockerfile.
@@ -197,10 +196,8 @@ RUN set -eux; \
 # Docker Engine, from Docker's own apt repository, for the latest release.
 # The kernel has no nftables, so iptables uses the legacy back end.
 #
-# docker-daemon.json puts the Docker data on the system volume, because
-# containerd cannot put its overlays on the overlay of the system layer. It
-# also turns ip6tables off, because the kernel has no nat table for IPv6. The
-# entrypoint starts dockerd.
+# docker-daemon.json turns ip6tables off, because the kernel has no nat table
+# for IPv6. The entrypoint starts dockerd.
 RUN set -eux; \
     install -d -m 0755 /etc/apt/keyrings; \
     curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc; \
@@ -241,13 +238,13 @@ RUN set -eux; \
     HOME=/tmp/opencode-smoke opencode --version; \
     rm -rf /tmp/opencode-smoke
 
-# Node is in /usr/local, which root owns, so `npm install -g` as agent fails.
-# bb installs itself with `npm install -g` when the server moves here. This
-# is the global npmrc, so the daemon reads it too, with no environment.
+# Node is in /usr/local, which root owns, so `npm install -g` as agent needs
+# a prefix in the home. The bb self-update does not use this prefix, because
+# daemon-loop.sh gives it one of its own.
 RUN install -d /usr/local/etc && printf 'prefix=/home/agent/.local\n' > /usr/local/etc/npmrc
 
 # Tailscale, from Tailscale's own apt repository. The entrypoint starts
-# tailscaled with its state on the system volume.
+# tailscaled.
 RUN set -eux; \
     . /etc/os-release; \
     curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.noarmor.gpg" \
@@ -280,9 +277,7 @@ RUN set -eux; \
     zig version
 
 # Go, from go.dev. `latest` is the newest stable release in the list on
-# go.dev, which also holds the checksum of each archive. GOPATH stays at
-# ~/go on the home volume, so the module cache and the tools that
-# `go install` puts in ~/go/bin stay after a restart.
+# go.dev, which also holds the checksum of each archive.
 ARG GO_VERSION=latest
 RUN set -eux; \
     archive=$(curl -fsSL 'https://go.dev/dl/?mode=json&include=all' | \
@@ -336,68 +331,14 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/duckdb; \
     duckdb --version
 
-# systemd, configured as in boldsoftware/exeuntu for a VM with no hardware
-# and no console. These settings take effect only when systemd is PID 1.
-# ukc-entrypoint starts each service itself, and systemd is not PID 1 in
-# that boot. docker, containerd, and tailscaled stay enabled, unlike in
-# exeuntu, because a container with a restart policy starts again only when
-# dockerd runs.
-RUN set -eux; \
-    rm -f /etc/systemd/system/multi-user.target.wants/console-setup.service \
-          /etc/systemd/system/multi-user.target.wants/ModemManager.service \
-          /etc/systemd/system/multi-user.target.wants/snapd.* \
-          /etc/systemd/system/multi-user.target.wants/unattended-upgrades.* \
-          /etc/systemd/system/multi-user.target.wants/ubuntu-advantage.service; \
-    systemctl mask -- getty.target \
-      fwupd.service fwupd-refresh.service fwupd-refresh.timer \
-      systemd-random-seed.service iscsid.socket dm-event.socket man-db.timer \
-      update-notifier-download.timer update-notifier-motd.timer \
-      atop-rotate.timer dpkg-db-backup.timer e2scrub_all.timer \
-      etc-resolv.conf.mount etc-hosts.mount etc-hostname.mount -.mount \
-      systemd-remount-fs.service systemd-sysusers.service \
-      systemd-update-done.service systemd-update-utmp.service \
-      systemd-journal-catalog-update.service modprobe@.service \
-      systemd-modules-load.service systemd-udevd.service \
-      systemd-udevd-control.service systemd-udevd-kernel.service \
-      systemd-udev-trigger.service systemd-udev-settle.service \
-      systemd-hwdb-update.service ubuntu-fan.service ldconfig.service \
-      unattended-upgrades.service lxd-installer.socket console-getty.service \
-      keyboard-setup.service systemd-ask-password-console.path \
-      systemd-ask-password-wall.path ssh.socket ssh.service \
-      plymouth.service plymouth-start.service plymouth-quit.service \
-      plymouth-quit-wait.service plymouth-read-write.service \
-      plymouth-switch-root.service plymouth-switch-root-initramfs.service \
-      plymouth-halt.service plymouth-reboot.service plymouth-poweroff.service \
-      plymouth-kexec.service apt-daily-upgrade.timer apt-daily.timer \
-      plymouth-log.service; \
-    systemctl disable getty.target systemd-logind.service nginx.service \
-      console-getty.service atop.service getty@.service snapd.socket \
-      motd-news.timer motd-news.service \
-      apport.service apport-autoreport.timer apport-autoreport.path apport-forward.socket \
-      snapd.snap-repair.timer snapd.snap-repair.service udisks2.service ufw.service \
-      lvm2-lvmpolld.socket systemd-ask-password-wall.service \
-      systemd-ask-password-console.service systemd-machine-id-commit.service \
-      systemd-sysctl.service systemd-firstboot.service e2scrub_reap.service \
-      atopacct.service sysstat.service multipathd.service; \
-    mkdir -p /etc/systemd/system.conf.d /etc/systemd/journald.conf.d; \
-    printf '[Manager]\nLogLevel=info\nLogTarget=console\nSystemCallArchitectures=native\nDefaultOOMPolicy=continue\n' \
-      > /etc/systemd/system.conf.d/container-overrides.conf; \
-    printf '[Journal]\nStorage=persistent\n' > /etc/systemd/journald.conf.d/persistent.conf; \
-    systemctl set-default multi-user.target
-
-COPY tmpfiles-tmp.conf /etc/tmpfiles.d/tmp.conf
-
 # The `ubuntu` user of the image becomes `agent`, with uid 1000, as in the
-# home stage. The volume supplies the home, and the entrypoint seeds it.
+# home stage. The entrypoint seeds the home.
 # The password `*` means no password and not a locked account. The image
 # writes `!`, which is a lock, and sshd with UsePAM off refuses a locked
 # account. The docker group gives agent the Docker socket with no sudo.
 #
 # sudo needs no password, the same as in the sbx container. verifypw=any lets
-# `sudo -v` pass for a user with no password. A package that sudo installs
-# goes to the system layer and stays until the next image, so a tool that
-# every thread needs goes in this file. Linger gives agent a systemd user
-# manager from boot, when systemd is PID 1.
+# `sudo -v` pass for a user with no password.
 RUN set -eux; \
     usermod --login agent --comment agent --home /home/agent --shell /usr/bin/zsh --password '*' ubuntu; \
     groupmod --new-name agent ubuntu; \
@@ -407,17 +348,16 @@ RUN set -eux; \
     sed -i 's/^ubuntu:/agent:/' /etc/subuid /etc/subgid; \
     printf 'agent ALL=(ALL) NOPASSWD:ALL\nDefaults:agent verifypw=any\n' > /etc/sudoers.d/agent; \
     chmod 0440 /etc/sudoers.d/agent; \
-    visudo -cf /etc/sudoers.d/agent; \
-    install -d /var/lib/systemd/linger; \
-    touch /var/lib/systemd/linger/agent
+    visudo -cf /etc/sudoers.d/agent
 
 COPY --from=bb /opt/bb /opt/bb
 COPY --from=home --chown=agent:agent /home/agent /opt/ukc/home-seed
 COPY --from=home /usr/share/terminfo /usr/share/terminfo
 COPY sshd_config /etc/ssh/sshd_config
 COPY docker-daemon.json /etc/docker/daemon.json
-COPY entrypoint.sh /usr/local/bin/ukc-entrypoint
-COPY daemon-loop.sh /usr/local/bin/ukc-daemon-loop
+COPY boot.sh /usr/local/lib/ukc/boot
+COPY entrypoint.sh /usr/local/lib/ukc/entrypoint
+COPY daemon-loop.sh /usr/local/lib/ukc/ukc-daemon-loop
 COPY distrust-emudhra.sh /usr/local/lib/ukc/distrust-emudhra.sh
 
 # Additions to the home seed, which the entrypoint copies on the first boot:
@@ -441,25 +381,22 @@ RUN set -eux; \
 # the tools in ~/go/bin, and the prompt in the kit .zshrc reads MACHINE_KIND.
 #
 # image-id changes when this layer or a layer above it builds again, and so
-# with each change to the image. The entrypoint starts a new system layer when
-# it changes.
+# with each change to the image. The boot log shows it next to the image that
+# seeded the root volume.
 RUN set -eux; \
-    chmod 0755 /usr/local/bin/ukc-entrypoint /usr/local/bin/ukc-daemon-loop /usr/local/lib/ukc/distrust-emudhra.sh; \
+    chmod 0755 /usr/local/lib/ukc/boot /usr/local/lib/ukc/entrypoint /usr/local/lib/ukc/ukc-daemon-loop /usr/local/lib/ukc/distrust-emudhra.sh; \
     echo "${BB_VERSION}" > /opt/ukc/bb-version; \
     cat /proc/sys/kernel/random/uuid > /opt/ukc/image-id; \
     line='export PATH="/opt/bb/bin:$HOME/.local/bin:/usr/local/go/bin:$HOME/go/bin:$PATH" MACHINE_KIND=ukc'; \
     printf '\n%s\n' "$line" >> /etc/zsh/zshenv; \
     printf '%s\n' "$line" > /etc/profile.d/ukc.sh
 
-# From boldsoftware/exeuntu. Two machines from one image must not share a
-# machine id, because systemd and dbus treat it as unique. An empty file and
-# not an absent one: systemd reads an absent /etc/machine-id as a first boot
-# and enables each unit by its preset again, which undoes the systemd
-# settings above. This step is last, so that no later apt-get writes an id.
-# The entrypoint writes a random id when the file is empty.
+# Two machines from one image must not share a machine id, because dbus and
+# journald treat it as unique. The entrypoint writes a random id when the
+# file is empty. This step is last, so that no later apt-get writes an id.
 RUN : > /etc/machine-id && \
     ln -sf /etc/machine-id /var/lib/dbus/machine-id
 
 ENV PATH=/opt/bb/bin:/home/agent/.local/bin:/usr/local/bin:/usr/bin:/bin
 
-CMD ["/usr/local/bin/ukc-entrypoint"]
+CMD ["/usr/local/lib/ukc/boot"]

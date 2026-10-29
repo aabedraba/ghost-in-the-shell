@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create the Unikraft Cloud trial machine: three volumes, one service group,
+# Create the Unikraft Cloud trial machine: one volume, one service group,
 # one instance. Then write ukc/ssh-config.local with its hostname.
 #
 # The service group holds the public hostname. An instance that is deleted
@@ -22,9 +22,7 @@ volume() {
   fi
 }
 
-volume "$UKC_HOME_VOLUME" "$UKC_HOME_SIZE"
-volume "$UKC_WORKSPACE_VOLUME" "$UKC_WORKSPACE_SIZE"
-volume "$UKC_SYSTEM_VOLUME" "$UKC_SYSTEM_SIZE"
+volume "$UKC_ROOT_VOLUME" "$UKC_ROOT_SIZE"
 
 if exists services "$UKC_NAME"; then
   echo "service group $UKC_NAME exists"
@@ -51,9 +49,7 @@ else
     --service "$UKC_NAME" \
     --scale-to-zero policy=off \
     --restart on-failure \
-    --volume "$UKC_HOME_VOLUME:/home/agent" \
-    --volume "$UKC_WORKSPACE_VOLUME:$UKC_WORKSPACE" \
-    --volume "$UKC_SYSTEM_VOLUME:/mnt/system" \
+    --volume "$UKC_ROOT_VOLUME:/mnt/root" \
     --env "PUBKEY=$(cat "$UKC_PUBKEY_FILE")" \
     --tag ukc-trial \
     --autostart
@@ -75,7 +71,7 @@ fi
 fqdn=$(unikraft services get "$UKC_METRO/$UKC_NAME" -o json | jq -r '.[0].domains[0].fqdn // empty')
 [[ -n "$fqdn" ]] || { echo "no fqdn found on service group $UKC_NAME" >&2; exit 1; }
 
-sed -e "s|@HOSTNAME@|$fqdn|" -e "s|@PORT@|$UKC_SSH_PORT|" -e "s|@NAME@|$UKC_NAME|" \
+sed -e "s|@HOSTNAME@|$fqdn|" -e "s|@PORT@|$UKC_SSH_PORT|" \
   -e "s|@ALIAS@|$UKC_SSH_ALIAS|" \
   "$ukc_dir/ssh-config" > "$ukc_dir/ssh-config.local"
 

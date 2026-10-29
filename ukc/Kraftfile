@@ -9,4 +9,4 @@ rootfs:
   source: ./Dockerfile
   format: erofs
 
-cmd: ["/usr/local/bin/ukc-entrypoint"]
+cmd: ["/usr/local/lib/ukc/boot"]

@@ -400,7 +400,7 @@ The file finds the repository from the target of the symlink, so the checkout ca
 
 ### Transcript backup
 
-A sandbox keeps `~/.claude/projects` in a volume inside that sandbox. The host has no copy, and `sbx rm` or `sbx reset` deletes it. `cleanupPeriodDays` stops Claude Code deleting a transcript, but only a copy on the host protects it from sbx. The [remote-dev machine](ukc/README.md) has the same problem: it keeps `~/.claude` on the volume `remote-dev-home`, and if someone deletes the volume, the transcripts go with it. `host/claude-history/` makes a copy of both every day:
+A sandbox keeps `~/.claude/projects` in a volume inside that sandbox. The host has no copy, and `sbx rm` or `sbx reset` deletes it. `cleanupPeriodDays` stops Claude Code deleting a transcript, but only a copy on the host protects it from sbx. The [remote-dev machine](ukc/README.md) has the same problem: it keeps `~/.claude` on the volume `remote-dev`, and if someone deletes the volume, the transcripts go with it. `host/claude-history/` makes a copy of both every day:
 
 | File | What it does |
 | --- | --- |
