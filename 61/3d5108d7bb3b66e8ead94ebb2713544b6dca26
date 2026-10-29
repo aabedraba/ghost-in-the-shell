@@ -1,0 +1,20 @@
+ukc/daemon-loop.sh
+  s_35803cd83f7c24::t_77bef4a4821308 2,4-7,9-11
+  s_35803cd83f7c24::t_81fe78c218c64c 21-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "613d5108d7bb3b66e8ead94ebb2713544b6dca26",
+  "prompts": {},
+  "sessions": {
+    "s_35803cd83f7c24": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe4001c5-af63-4eb2-aada-594e0781db99",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
