@@ -92,4 +92,19 @@ setpriv --reuid=agent --regid=agent --init-groups --reset-env \
   /usr/local/lib/ukc/ukc-daemon-loop "$server_url" &
 log "daemon loop started"
 
+# Rex comes from its own apt repository on the root volume, not from the
+# image, so a new machine may not have it. The Mac gets to the default socket
+# under ~/.local/state through an ssh forward. The second socket is for
+# Tailscale Serve, and /run is in memory, so each boot makes /run/rex again.
+if command -v rex >/dev/null; then
+  install -d -o agent -g agent -m 0700 /run/rex
+  setpriv --reuid=agent --regid=agent --init-groups --reset-env sh -c '
+    while :; do
+      rex server run --log-format text \
+        --extra-listen tailnet-serve:///run/rex/serve.sock
+      sleep 5
+    done >> "$HOME/.ukc/rex.log" 2>&1' &
+  log "rex loop started"
+fi
+
 wait

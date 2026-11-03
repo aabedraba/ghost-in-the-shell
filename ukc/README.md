@@ -157,7 +157,28 @@ Open the URL on the Mac and approve the code. The token stays in `~/.aws/sso/cac
 ssh -t remote-dev sudo tailscale up
 ```
 
-Open the URL on the Mac and approve the machine. The node key stays in `/var/lib/tailscale`, so the machine joins the tailnet again at each boot with no login. `ssh remote-dev tailscale status` shows the state.
+Open the URL on the Mac and log in. The tailnet has device approval on, so then approve `remote-dev` in **Machines** of the Tailscale admin console. Until then, the state is `NeedsMachineAuth`. The node key stays in `/var/lib/tailscale`, so the machine joins the tailnet again at each boot with no login. `ssh remote-dev tailscale status` shows the state.
+
+### 9. Connect Rex
+
+Rex is not in the image. Install it on the machine from its apt repository, as the Rex docs tell. The package installs systemd units, but systemd is not PID 1, so do not enable them. The entrypoint starts `rex server run` as `agent` at each boot when `rex` is on the machine. The log is `~/.ukc/rex.log`.
+
+The tailnet policy blocks the port of Tailscale Serve, so the Mac gets to Rex through an ssh forward. The alias `remote-dev-rex` in `ssh-config.local` forwards the server socket to `~/.ssh/rex-remote-dev.sock`. A launchd job keeps the alias open. Install the job once on the Mac, from the root of this repository:
+
+```sh
+sed -e "s|@ALIAS@|remote-dev|g" -e "s|@HOME@|$HOME|g" ukc/rex-forward.plist \
+  > ~/Library/LaunchAgents/local.rex-forward.remote-dev.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.rex-forward.remote-dev.plist
+```
+
+Then give the socket a Rex host label:
+
+```sh
+rex hosts add remote-dev unix://$HOME/.ssh/rex-remote-dev.sock
+rex -S remote-dev whoami
+```
+
+The launchd log is `~/Library/Logs/rex-forward-remote-dev.log`.
 
 ## The image
 

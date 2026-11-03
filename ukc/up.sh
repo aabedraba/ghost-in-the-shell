@@ -72,7 +72,7 @@ fqdn=$(unikraft services get "$UKC_METRO/$UKC_NAME" -o json | jq -r '.[0].domain
 [[ -n "$fqdn" ]] || { echo "no fqdn found on service group $UKC_NAME" >&2; exit 1; }
 
 sed -e "s|@HOSTNAME@|$fqdn|" -e "s|@PORT@|$UKC_SSH_PORT|" \
-  -e "s|@ALIAS@|$UKC_SSH_ALIAS|" \
+  -e "s|@ALIAS@|$UKC_SSH_ALIAS|g" \
   "$ukc_dir/ssh-config" > "$ukc_dir/ssh-config.local"
 
 cat <<EOF

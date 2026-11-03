@@ -3,7 +3,7 @@
 # socat, so openssl s_client unwraps the TLS in the ProxyCommand. The
 # HostKeyAlias keeps one known_hosts entry when the hostname changes. The
 # mutagen sessions and the bb desktop ssh target use the alias too.
-Host @ALIAS@
+Host @ALIAS@ @ALIAS@-rex
   HostName @HOSTNAME@
   User agent
   ProxyCommand openssl s_client -quiet -servername %h -connect %h:@PORT@ 2>/dev/null
@@ -11,3 +11,12 @@ Host @ALIAS@
   IdentityFile ~/.ssh/id_ed25519
   ServerAliveInterval 30
   ForwardAgent yes
+
+# The second alias holds no shell. It brings the Rex server socket of the
+# machine to the Mac, because the tailnet policy blocks the port of Tailscale
+# Serve. The launchd job in ukc/rex-forward.plist keeps it open.
+Host @ALIAS@-rex
+  SessionType none
+  ExitOnForwardFailure yes
+  StreamLocalBindUnlink yes
+  LocalForward %d/.ssh/rex-@ALIAS@.sock /home/agent/.local/state/rex/run/server.sock
