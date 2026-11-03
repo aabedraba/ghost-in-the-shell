@@ -93,9 +93,8 @@ setpriv --reuid=agent --regid=agent --init-groups --reset-env \
 log "daemon loop started"
 
 # Rex comes from its own apt repository on the root volume, not from the
-# image, so a new machine may not have it. The Mac gets to the default socket
-# under ~/.local/state through an ssh forward. The second socket is for
-# Tailscale Serve, and /run is in memory, so each boot makes /run/rex again.
+# image, so a new machine may not have it. The second socket is for Tailscale
+# Serve, and /run is in memory, so each boot makes /run/rex again.
 if command -v rex >/dev/null; then
   install -d -o agent -g agent -m 0700 /run/rex
   setpriv --reuid=agent --regid=agent --init-groups --reset-env sh -c '

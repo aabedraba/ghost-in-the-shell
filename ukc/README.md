@@ -163,22 +163,26 @@ Open the URL on the Mac and log in. The tailnet has device approval on, so then 
 
 Rex is not in the image. Install it on the machine from its apt repository, as the Rex docs tell. The package installs systemd units, but systemd is not PID 1, so do not enable them. The entrypoint starts `rex server run` as `agent` at each boot when `rex` is on the machine. The log is `~/.ukc/rex.log`.
 
-The tailnet policy blocks the port of Tailscale Serve, so the Mac gets to Rex through an ssh forward. The alias `remote-dev-rex` in `ssh-config.local` forwards the server socket to `~/.ssh/rex-remote-dev.sock`. A launchd job keeps the alias open. Install the job once on the Mac, from the root of this repository:
+Tailscale Serve brings the second socket of the server to `https://remote-dev.unikraft.ts.net`. Set it once. tailscaled keeps it in `/var/lib/tailscale`:
 
 ```sh
-sed -e "s|@ALIAS@|remote-dev|g" -e "s|@HOME@|$HOME|g" ukc/rex-forward.plist \
-  > ~/Library/LaunchAgents/local.rex-forward.remote-dev.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.rex-forward.remote-dev.plist
+ssh remote-dev sudo tailscale serve --bg --https=443 unix:/run/rex/serve.sock
 ```
 
-Then give the socket a Rex host label:
+Use port 443, because the tailnet policy blocks port 7297.
 
-```sh
-rex hosts add remote-dev unix://$HOME/.ssh/rex-remote-dev.sock
-rex -S remote-dev whoami
+In the Rex app, click **Add Remote Host…** (the globe button below the session list), then enter `https://remote-dev.unikraft.ts.net`. The app keeps hosts of its own.
+
+For the CLI, declare the host in `~/.config/rex/init.lua` on the Mac:
+
+```lua
+rex.host{
+  label = "remote-dev",
+  endpoint = "https://remote-dev.unikraft.ts.net",
+}
 ```
 
-The launchd log is `~/Library/Logs/rex-forward-remote-dev.log`.
+Then run `rex config reload` and `rex -S remote-dev whoami`.
 
 ## The image
 
