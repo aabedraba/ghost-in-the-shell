@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Install each bb plugin in this folder into the bb on this machine.
+#
+#   bb-plugins/install.sh                 install each plugin that bb does not load from here
+#   bb-plugins/install.sh --since <rev>   also reload each plugin that changed after <rev>
+#   bb-plugins/install.sh --dry-run       print what would change, touch nothing
+#
+# The git hooks in githooks/ run this with --since ORIG_HEAD after a pull.
+# Idempotent. A failure in one plugin does not stop the others.
+set -uo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO="$(dirname "$DIR")"
+DRY=0
+SINCE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) DRY=1 ;;
+    --since) SINCE="${2:?--since needs a revision}"; shift ;;
+    *) printf 'unknown argument: %s\n' "$1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+info() { printf '  %s\n' "$*"; }
+run() {
+  if [[ $DRY -eq 1 ]]; then
+    printf '  would run: %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+
+if ! command -v bb >/dev/null 2>&1; then
+  info "skip: bb is not on PATH"
+  exit 0
+fi
+
+# bb loads a path plugin from its folder on each load. A linked worktree can
+# go away, and then bb loses the plugin, so only the main checkout installs.
+git_dir="$(git -C "$REPO" rev-parse --absolute-git-dir 2>/dev/null || true)"
+common_dir="$(cd "$REPO" && cd "$(git rev-parse --git-common-dir 2>/dev/null || echo .)" && pwd -P)"
+if [[ -n "$git_dir" && "$(cd "$git_dir" && pwd -P)" != "$common_dir" ]]; then
+  info "skip: $REPO is a linked worktree, and only the main checkout installs bb plugins"
+  exit 0
+fi
+
+if ! installed="$(bb plugin list --json 2>/dev/null)"; then
+  info "skip: bb does not answer, so start bb and run bb-plugins/install.sh"
+  exit 0
+fi
+
+changed() { # changed <path>: true if <path> changed between $SINCE and HEAD
+  [[ -n "$SINCE" ]] || return 1
+  ! git -C "$REPO" diff --quiet "$SINCE" HEAD -- "$1" 2>/dev/null
+}
+
+for dir in "$DIR"/*/; do
+  dir="${dir%/}"
+  name="$(basename "$dir")"
+  jq -e '.bb | type == "object"' "$dir/package.json" >/dev/null 2>&1 || continue
+
+  if [[ ! -d "$dir/node_modules" ]] || changed "$dir/package.json" || changed "$dir/nub.lock"; then
+    info "deps $name"
+    if [[ $DRY -eq 1 ]]; then
+      info "would run: (cd $dir && nub install)"
+    else
+      (cd "$dir" && nub install 2>&1 | sed 's/^/    /') || { info "fail $name: nub install"; continue; }
+    fi
+  fi
+
+  id="$(jq -r --arg s "path:$dir" '.plugins[] | select(.source == $s) | .id' <<<"$installed" | head -1)"
+  if [[ -z "$id" ]]; then
+    info "install $name"
+    run bb plugin install "$dir" --yes 2>&1 | sed 's/^/    /' || info "fail $name: bb plugin install"
+  elif changed "$dir"; then
+    info "reload $id"
+    run bb plugin reload "$id" 2>&1 | sed 's/^/    /' || info "fail $id: bb plugin reload"
+  else
+    info "ok   $id"
+  fi
+done
+
+# A plugin that bb loads from a folder under this one that is gone. Removal
+# deletes the plugin settings, so this only reports it.
+jq -r --arg d "path:$DIR/" '.plugins[] | select(.source | startswith($d)) | "\(.id)\t\(.source)"' <<<"$installed" |
+  while IFS=$'\t' read -r id source; do
+    [[ -d "${source#path:}" ]] || info "gone $id: its folder is deleted, so run 'bb plugin remove $id'"
+  done
+exit 0
