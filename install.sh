@@ -471,9 +471,11 @@ fi
 # ---------------------------------------------------------------------------
 # 7. bb plugins
 #
-# The bb server runs on the remote dev machine, so every plugin runs there,
-# and `bb` on the Mac talks to that server. A `path:` plugin loads from the
-# same path on the machine, and mutagen syncs this repository to it.
+# The bb server runs on the remote dev machine, so every plugin runs there.
+# Each `bb` command here runs on the machine over ssh. Outside a bb thread,
+# `bb` on the Mac talks to the old local server, which answers 410. A `path:`
+# plugin loads from the same path on the machine, and mutagen syncs this
+# repository to it.
 # Mutagen does not sync node_modules, because it holds native code for macOS.
 # Without node_modules, the server cannot rebuild the UI of the plugin.
 #
@@ -483,9 +485,10 @@ fi
 # not have gets installed.
 # ---------------------------------------------------------------------------
 step "bb plugins"
+remote_bb() { ssh -n -o BatchMode=yes "$remote_alias" bb "$(printf '%q ' "$@")"; }
 if [[ $remote_ok -eq 0 ]]; then
   info "skip: 'ssh $remote_alias' does not connect"
-elif ! plugins_json="$(bb plugin list --json 2>/dev/null)"; then
+elif ! plugins_json="$(remote_bb plugin list --json 2>/dev/null)"; then
   info "skip: 'bb plugin list' failed"
 else
   # Each line is "<dir><TAB><id>". Bash 3.2 on macOS has no associative arrays.
@@ -518,11 +521,11 @@ else
       fresh|current)
         if [[ -z "$id" ]]; then
           [[ $DRY -eq 1 ]] && info "would nub install in ${dir/#$HOME/~}"
-          run bb plugin install "$dir" --yes </dev/null 2>&1 | sed 's/^/  /' \
+          run remote_bb plugin install "$dir" --yes </dev/null 2>&1 | sed 's/^/  /' \
             || info "warn: bb plugin install ${dir/#$HOME/~} failed"
         elif [[ "$state" == fresh ]]; then
           [[ $DRY -eq 1 ]] && info "would nub install in ${dir/#$HOME/~}"
-          run bb plugin reload "$id" </dev/null 2>&1 | sed 's/^/  /' \
+          run remote_bb plugin reload "$id" </dev/null 2>&1 | sed 's/^/  /' \
             || info "warn: bb plugin reload $id failed"
         fi ;;
     esac
