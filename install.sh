@@ -457,12 +457,77 @@ fi
 # ---------------------------------------------------------------------------
 step "Remote dev"
 remote_alias="$(source "$REPO/ukc/common.sh" && printf '%s' "$UKC_SSH_ALIAS")"
+remote_ok=0
 if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "$remote_alias" true >/dev/null 2>&1; then
   info "skip: 'ssh $remote_alias' does not connect"
 elif [[ $DRY -eq 1 ]]; then
+  remote_ok=1
   info "would push $("$REPO/ukc/push-home.sh" --dry-run | grep -c '^  ~/') files to $remote_alias"
 else
+  remote_ok=1
   "$REPO/ukc/push-home.sh" 2>&1 | sed 's/^/  /' || info "push failed; run ukc/push-home.sh by hand"
+fi
+
+# ---------------------------------------------------------------------------
+# 7. bb plugins
+#
+# The bb server runs on the remote dev machine, so every plugin runs there,
+# and `bb` on the Mac talks to that server. A `path:` plugin loads from the
+# same path on the machine, and mutagen syncs this repository to it.
+# Mutagen does not sync node_modules, because it holds native code for macOS.
+# Without node_modules, the server cannot rebuild the UI of the plugin.
+#
+# So for each plugin in bb-plugins/, and for each `path:` plugin the server
+# already has, this step runs `nub install` on the machine. A plugin that had
+# no node_modules gets a reload. A plugin in bb-plugins/ that the server does
+# not have gets installed.
+# ---------------------------------------------------------------------------
+step "bb plugins"
+if [[ $remote_ok -eq 0 ]]; then
+  info "skip: 'ssh $remote_alias' does not connect"
+elif ! plugins_json="$(bb plugin list --json 2>/dev/null)"; then
+  info "skip: 'bb plugin list' failed"
+else
+  # Each line is "<dir><TAB><id>". Bash 3.2 on macOS has no associative arrays.
+  installed="$(jq -r '.plugins[] | select(.source | startswith("path:"))
+                      | "\(.source | ltrimstr("path:"))\t\(.id)"' <<<"$plugins_json")"
+  dirs=()
+  while IFS= read -r dir; do
+    [[ -n "$dir" ]] && dirs+=("$dir")
+  done < <({
+    cut -f1 <<<"$installed"
+    for dir in "$REPO"/bb-plugins/*/; do
+      [[ -f "$dir/package.json" ]] && printf '%s\n' "${dir%/}"
+    done
+  } | sort -u)
+
+  # The machine prints one "<state> <dir>" line for each folder.
+  remote_script='for d in "$@"; do
+    if [ ! -f "$d/package.json" ]; then echo "absent $d"; continue; fi
+    state=current; [ -d "$d/node_modules" ] || state=fresh
+    if [ "$DRY" = 1 ]; then echo "$state $d"; continue; fi
+    if (cd "$d" && nub install >/dev/null 2>&1); then echo "$state $d"; else echo "failed $d"; fi
+  done'
+  while read -r state dir; do
+    id="$(awk -F'\t' -v d="$dir" '$1 == d { print $2 }' <<<"$installed")"
+    case "$state" in
+      absent)
+        info "skip: ${dir/#$HOME/~} is not on $remote_alias yet; wait for mutagen" ;;
+      failed)
+        info "warn: nub install failed in ${dir/#$HOME/~} on $remote_alias" ;;
+      fresh|current)
+        if [[ -z "$id" ]]; then
+          [[ $DRY -eq 1 ]] && info "would nub install in ${dir/#$HOME/~}"
+          run bb plugin install "$dir" --yes </dev/null 2>&1 | sed 's/^/  /' \
+            || info "warn: bb plugin install ${dir/#$HOME/~} failed"
+        elif [[ "$state" == fresh ]]; then
+          [[ $DRY -eq 1 ]] && info "would nub install in ${dir/#$HOME/~}"
+          run bb plugin reload "$id" </dev/null 2>&1 | sed 's/^/  /' \
+            || info "warn: bb plugin reload $id failed"
+        fi ;;
+    esac
+  done < <(ssh -n -o BatchMode=yes "$remote_alias" "DRY=$DRY sh -c '$remote_script' sh $(printf '%q ' "${dirs[@]}")")
+  info "${#dirs[@]} path plugins checked"
 fi
 
 step "Done"

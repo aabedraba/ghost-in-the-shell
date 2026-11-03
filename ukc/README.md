@@ -57,7 +57,7 @@ mutagen sync monitor remote-dev
 | `remote-dev` | every repository in `~/github/unikraft-cloud` | `ukc/mutagen.yml` |
 | `remote-dev-ghost-in-the-shell` | this repository | `ukc/mutagen-ghost-in-the-shell.yml` |
 
-bb loads the plugins in `bb-plugins/` from the path of this repository, so the machine needs the same path. `node_modules` holds native code for macOS and does not sync, so run `nub install` in the folder of a new plugin on the machine. `ukc/mutagen.yml` tells how to change an ignore rule.
+bb loads the plugins in `bb-plugins/` from the path of this repository, so the machine needs the same path. `node_modules` holds native code for macOS and does not sync. The "bb plugins" step of `install.sh` runs `nub install` for each plugin on the machine, and it installs a plugin in `bb-plugins/` that the server does not have. `ukc/mutagen.yml` tells how to change an ignore rule.
 
 The first scan reads every `.git`, so it takes a while. Then:
 
