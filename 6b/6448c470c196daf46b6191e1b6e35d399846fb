@@ -1,0 +1,33 @@
+install.sh
+  s_5322213aa11cae::t_73fcdd49e8e7a5 504
+  s_8f1a1ca8bf8549::t_6e1d79182bdec1 491-502,512,521,525,529-530
+  s_5322213aa11cae::t_2245b45a1698ed 460,464,467,471-490,503,505-511,513-520,522-524,526-528
+  s_5322213aa11cae::t_e907bfa1767a62 531-532
+ukc/README.md
+  s_5322213aa11cae::t_89befa7ff2b87e 60
+  s_8f1a1ca8bf8549::t_cb9d6734ec802f 160-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b6448c470c196daf46b6191e1b6e35d399846fb",
+  "prompts": {},
+  "sessions": {
+    "s_5322213aa11cae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bdea40d2-cda0-4aec-80be-c8dd94d92c9f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_8f1a1ca8bf8549": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ec5a5ec-556c-4624-a67e-2e321c0ff34c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
