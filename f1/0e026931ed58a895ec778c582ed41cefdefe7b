@@ -1,0 +1,34 @@
+ukc/entrypoint.sh
+  s_ede3216e8f8cdf::t_95f4c083cd3602 96-97
+ukc/ssh-config
+  s_ede3216e8f8cdf::t_95f4c083cd3602 6
+ukc/README.md
+  s_8f1a1ca8bf8549::t_05d0c4572fcf7f 185
+  s_8f1a1ca8bf8549::t_66f73ab6adedce 166,169,172,175,178-180,182
+  s_ede3216e8f8cdf::t_95f4c083cd3602 174,176,181
+  s_ede3216e8f8cdf::t_8628f263a26870 177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f10e026931ed58a895ec778c582ed41cefdefe7b",
+  "prompts": {},
+  "sessions": {
+    "s_8f1a1ca8bf8549": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ec5a5ec-556c-4624-a67e-2e321c0ff34c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_ede3216e8f8cdf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7dfc6b16-7758-4119-ada4-2fe95f707a26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
