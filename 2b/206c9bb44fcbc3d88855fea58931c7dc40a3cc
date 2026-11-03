@@ -1,0 +1,51 @@
+bb-plugins/bb-plugin-snoozer/tsconfig.json
+  s_f8adf362dd612c::t_18edbd0390e78e 22,26
+  s_f8adf362dd612c::t_2e4f8eba9263ba 1-21,23-25
+bb-plugins/bb-plugin-snoozer/.gitignore
+  s_f8adf362dd612c::t_2e4f8eba9263ba 1-2
+bb-plugins/bb-plugin-snoozer/package.json
+  s_f8adf362dd612c::t_2e4f8eba9263ba 1,3-6,9-10,13,18-39,50-51
+  s_f8adf362dd612c::t_18edbd0390e78e 2,7-8,11-12,14-17
+  s_f8adf362dd612c::t_9a0a4cebbc8504 40-46
+  s_f8adf362dd612c::t_79c879d39c6d88 47-49
+bb-plugins/bb-plugin-snoozer/server.ts
+  s_f8adf362dd612c::t_112227ad112979 4,28
+  s_f8adf362dd612c::t_2512411654890c 49-54
+  s_f8adf362dd612c::t_56c3ec99d62964 125
+  s_f8adf362dd612c::t_2c9f0d03139a9f 2,5-27,29-48,55-124,126-148
+  s_f8adf362dd612c::t_13feb69a3ce254 1,3
+bb-plugins/bb-plugin-snoozer/icons/snooze.svg
+  s_f8adf362dd612c::t_13feb69a3ce254 1
+bb-plugins/bb-plugin-snoozer/PLUGIN_OVERVIEW.md
+  s_f8adf362dd612c::t_d8854a552475b9 1-12
+bb-plugins/bb-plugin-snoozer/logic.test.ts
+  s_f8adf362dd612c::t_6a69fe7ef74180 1-42
+bb-plugins/bb-plugin-snoozer/skills/snoozer/SKILL.md
+  s_f8adf362dd612c::t_d8854a552475b9 1-36
+bb-plugins/bb-plugin-snoozer/logic.ts
+  s_f8adf362dd612c::t_112227ad112979 1
+  s_f8adf362dd612c::t_9ea044348ac814 2-82
+bb-plugins/bb-plugin-snoozer/app.tsx
+  s_f8adf362dd612c::t_6e34b893b163ea 3,6-14,27-86
+  s_f8adf362dd612c::t_5fb0287cfa705c 1-2,4-5,15-26
+bb-plugins/bb-plugin-snoozer/contract.ts
+  s_f8adf362dd612c::t_13feb69a3ce254 1-19
+bb-plugins/bb-plugin-snoozer/nub.lock
+  s_f8adf362dd612c::t_4005650b35b5c5 1-1731
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2b206c9bb44fcbc3d88855fea58931c7dc40a3cc",
+  "prompts": {},
+  "sessions": {
+    "s_f8adf362dd612c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9664ce3b-b5ff-4f21-ba42-1e63290f5566",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
