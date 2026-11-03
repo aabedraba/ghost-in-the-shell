@@ -1,0 +1,6 @@
+#!/bin/sh
+# git runs this after a pull that merges or fast-forwards.
+script="$(git rev-parse --show-toplevel)/bb-plugins/install.sh"
+[ -x "$script" ] || exit 0
+echo "bb plugins"
+"$script" --since ORIG_HEAD

@@ -74,10 +74,17 @@ ghost-in-the-shell/
 ├── bin/
 │   └── pr-watch           Claude handles the review comments on a PR. every sandbox gets it in ~/.local/bin
 │
+├── bb-plugins/            bb plugins. install.sh, and a git hook after each pull, install each one into bb
+│   ├── install.sh         installs each plugin folder that bb does not load, and reloads each one that changed
+│   ├── bb-plugin-my-pull-requests/  lists my open PRs and the bb threads for each one
+│   ├── bb-plugin-pr-title/          puts the PR number in front of a thread title
+│   └── bb-plugin-projects-with-threads/  hides a project in the sidebar until it has a thread
+│
+├── githooks/              post-merge and post-rewrite. install.sh links them into .git/hooks
+│
 ├── host/                  scripts that run on the host, not in a sandbox. install.sh registers none of them
 │   ├── bb/
-│   │   ├── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
-│   │   └── bb-plugin-pr-title/  the bb plugin that puts the PR number in front of a thread title
+│   │   └── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
 │   ├── claude-history/    daily transcript backup, the SQLite index, and the launchd template
 │   └── zsh/
 │       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
@@ -105,7 +112,7 @@ Vendoring is one-way. Once a skill in `skills/` is edited it has no upstream, so
 ./install.sh             # apply
 ```
 
-It does nine things:
+It does ten things:
 
 1. Lands what a project-scoped `skills add` wrote. A directory in `.claude/skills/` that `skills-lock.json` names moves into `skills/` and replaces the copy there.
 2. Adopts any skill that exists only on this machine. A global `skills add` writes a new skill as a real directory in `~/.agents/skills` or `~/.claude/skills`, and nothing carried it back here. This step moves such a directory into `skills/`, so a clone on a second machine gets it. It then refreshes `skills-lock.json` from `~/.agents/.skill-lock.json` for every skill the repository lock names, and for every adopted skill the machine lock knows, so the pin travels with the skill. An entry the machine lock has never seen survives untouched.
@@ -116,6 +123,7 @@ It does nine things:
 7. Reports what `~/.gitconfig-unikraft` says about commit signing. It writes nothing there, because `user.signingkey` is git identity and that stays mine.
 8. Runs `build-kit.sh`, which refreshes the generated files in `sbx-kit/`, then runs `sbx skills import --force`.
 9. Writes `~/.sbxenv.yaml`, which names this kit, so that `sbx env run` in any project adds it. The file declares no workspace, because sbx rejects that key in a user-level file, so each project declares its own with a copy of `templates/project/sbxenv.yaml`. A marker line on top says that `install.sh` owns the file. If you remove that line, the file is yours, and `install.sh` does not change it again.
+10. Links `githooks/` into `.git/hooks`, then runs `bb-plugins/install.sh`. That script installs each plugin in `bb-plugins/` that bb does not load from this checkout, and runs `nub install` first if the plugin has no `node_modules`. After each `git pull`, the hooks run the script again, and it also reloads each plugin that the pull changed. It does nothing in a linked worktree or on a machine without `bb`.
 
 It is idempotent, and it moves a conflicting real directory into `~/.agents/skills-backup-<timestamp>/` rather than deleting it. It backs `settings.json` up before it edits it.
 
@@ -471,18 +479,11 @@ bb runs a private copy of the script. After you change the file, run the refresh
 
 ### PR numbers in bb thread titles
 
-`host/bb/bb-plugin-pr-title` is a bb plugin. When a thread has a PR, the plugin changes the thread title to `#<number> - <title>`. For example, "Prepare user suspension tools" becomes "#1388 - Prepare user suspension tools". If the thread has no title, the plugin uses the PR title.
+`bb-plugins/bb-plugin-pr-title` is a bb plugin. When a thread has a PR, the plugin changes the thread title to `#<number> - <title>`. For example, "Prepare user suspension tools" becomes "#1388 - Prepare user suspension tools". If the thread has no title, the plugin uses the PR title.
 
 The plugin gets the PR of the thread environment from the built-in `bb--github-pr-status` plugin. That plugin runs `gh` for the current branch, so a thread that opens a PR gets the number at the end of that turn. The plugin examines a thread each time a turn ends, and examines all threads that are not archived when it loads. If you remove the prefix, the plugin adds it again at the end of the next turn.
 
-To install it, run this from the repository root on the Mac:
-
-```sh
-(cd host/bb/bb-plugin-pr-title && nub install)
-bb plugin install host/bb/bb-plugin-pr-title --yes
-```
-
-bb loads `server.ts` from this folder. After you change it, run `bb plugin reload pr-title`.
+`./install.sh` installs it, together with the other plugins in `bb-plugins/`. bb loads `server.ts` from this folder. After you change it, run `bb plugin reload pr-title`. A `git pull` reloads it for you.
 
 ### Other sandbox facts
 

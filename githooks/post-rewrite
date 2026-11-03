@@ -1,0 +1,8 @@
+#!/bin/sh
+# git runs this after a pull that rebases local commits, because that pull
+# does not run post-merge. An amend also runs it, and an amend pulls nothing.
+[ "$1" = rebase ] || exit 0
+script="$(git rev-parse --show-toplevel)/bb-plugins/install.sh"
+[ -x "$script" ] || exit 0
+echo "bb plugins"
+"$script" --since ORIG_HEAD
