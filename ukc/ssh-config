@@ -10,4 +10,3 @@ Host @ALIAS@
   HostKeyAlias @ALIAS@
   IdentityFile ~/.ssh/id_ed25519
   ServerAliveInterval 30
-  ForwardAgent yes

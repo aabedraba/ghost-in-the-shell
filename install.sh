@@ -449,6 +449,41 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 5b. bb plugins
+#
+# bb-plugins/install.sh installs each plugin folder into bb. The git hooks run
+# it again after each pull, so a plugin that arrives in a pull is in bb with no
+# other step. The hooks are links, so a change to githooks/ needs no new run.
+# ---------------------------------------------------------------------------
+step "bb plugins"
+hooks_dir="$(git -C "$REPO" rev-parse --git-common-dir)/hooks"
+[[ "$hooks_dir" == /* ]] || hooks_dir="$REPO/$hooks_dir"
+if [[ -n "$(git -C "$REPO" config --get core.hooksPath || true)" ]]; then
+  info "skip hooks: core.hooksPath is set, so git does not read $hooks_dir"
+else
+  for src in "$REPO"/githooks/*; do
+    name="$(basename "$src")"
+    link="$hooks_dir/$name"
+    if [[ -L "$link" && "$(readlink "$link")" == "$src" ]]; then
+      info "ok   .git/hooks/$name"
+    elif [[ -e "$link" || -L "$link" ]]; then
+      info "back up .git/hooks/$name -> ${BACKUP/#$HOME/~}/hook-$name"
+      run mkdir -p "$BACKUP"
+      run mv "$link" "$BACKUP/hook-$name"
+      run ln -s "$src" "$link"
+    else
+      info "link .git/hooks/$name"
+      run ln -s "$src" "$link"
+    fi
+  done
+fi
+if [[ $DRY -eq 1 ]]; then
+  "$REPO/bb-plugins/install.sh" --dry-run
+else
+  "$REPO/bb-plugins/install.sh"
+fi
+
+# ---------------------------------------------------------------------------
 # 6. Remote dev
 #
 # The Unikraft Cloud machine gets its home from the image on the first boot
