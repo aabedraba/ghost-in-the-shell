@@ -1,0 +1,36 @@
+ukc/README.md
+  s_5322213aa11cae::t_114e3c6f7db5f3 160-165,167-181
+  s_8f1a1ca8bf8549::t_62081fc4f32e9a 166
+ukc/ssh-config
+  s_8f1a1ca8bf8549::t_d1bb0a07ebd4d9 6,14-22
+ukc/up.sh
+  s_8f1a1ca8bf8549::t_9094b210b8fe71 75
+ukc/entrypoint.sh
+  s_8f1a1ca8bf8549::t_b36670f46131f5 95-109
+ukc/rex-forward.plist
+  s_8f1a1ca8bf8549::t_3618d9b6ffc132 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55577fd92e323b1ba73c6fef600e0ba84300384c",
+  "prompts": {},
+  "sessions": {
+    "s_5322213aa11cae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bdea40d2-cda0-4aec-80be-c8dd94d92c9f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    },
+    "s_8f1a1ca8bf8549": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ec5a5ec-556c-4624-a67e-2e321c0ff34c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
