@@ -13,8 +13,8 @@ bb_app_package=/Applications/bb.app/Contents/Resources/app.asar.unpacked/node_mo
 : "${UKC_METRO:=fra}"
 : "${UKC_NAME:=remote-dev}"
 : "${UKC_IMAGE:=$UKC_ORG/remote-dev:$BB_VERSION}"
-: "${UKC_MEMORY:=8192}"
-: "${UKC_VCPUS:=4}"
+: "${UKC_MEMORY:=16384}"
+: "${UKC_VCPUS:=8}"
 # The root volume holds the whole machine. The platform cannot resize or
 # rename a volume, so a new size or name needs a copy. The README tells how.
 : "${UKC_ROOT_VOLUME:=remote-dev}"

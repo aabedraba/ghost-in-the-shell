@@ -1,5 +1,6 @@
 #!/bin/sh
-# Keep the bb host daemon up, as agent, until the machine stops.
+# Keep the bb host daemon up, as agent, until the machine stops. When the
+# bb server lives on this machine, keep the server up too.
 #
 # The enrolment installs a copy of the host package under
 # ~/.bb-machines/<server>/npm, and --auto-update keeps that copy at the
@@ -24,11 +25,24 @@ export PATH="/opt/bb/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
 export BB_APP_NPM_PREFIX="$data_dir/npm"
 exec >> "$HOME/.ukc/daemon.log" 2>&1
 
+# After `bb server move` to this machine, the server runs here, and the full
+# app starts the server and its own host daemon. A separate host daemon then
+# fails on the daemon lock, and with no server the relay rejects all clients.
+# A machine that the server left keeps its old bb.db, so the move record, not
+# the database, tells which machine holds the server.
+holds_server() {
+  [ -f "$data_dir/last-server-move.json" ] && [ -f "$data_dir/host-id" ] &&
+    grep -q "\"toHostId\": *\"$(cat "$data_dir/host-id")\"" \
+      "$data_dir/last-server-move.json"
+}
+
 while :; do
   [ -r "$HOME/.ukc/env" ] && . "$HOME/.ukc/env"
   app="$data_dir/npm/bin/bb-app"
   [ -x "$app" ] || app=/opt/bb/bin/bb-app
-  if [ -f "$data_dir/auth.json" ]; then
+  if holds_server; then
+    "$app" --data-dir "$data_dir" --host-daemon-port 38888 || true
+  elif [ -f "$data_dir/auth.json" ]; then
     "$app" --data-dir "$data_dir" host-daemon --supervise --auto-update \
       --server-url "$server_url" --host-daemon-port 38888 || true
   fi

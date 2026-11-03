@@ -16,6 +16,12 @@ server_url=${BB_SERVER_URL:-https://abdallah-unikraft.getbb.app}
 
 log() { printf 'ukc: %s\n' "$*" >&2; }
 
+# The platform init starts the app with oom_score_adj -1000, and every child
+# inherits it. With all of the system and the agents protected, the OOM killer
+# kills only the Docker containers, then finds no victim, and the kernel
+# panics with "System is deadlocked on memory". The panic stops the instance.
+echo 0 > /proc/self/oom_score_adj
+
 # The instance boots with no hostname, so the prompt shows `(none)` and sudo
 # warns that it cannot resolve the host.
 hostname="${UKC_HOSTNAME:-remote-dev}"
@@ -77,6 +83,23 @@ install -d -o agent -g agent -m 0755 "$workspace" "$kit_dir"
 # The PATH of the image is for agent and holds no sbin directory, and dockerd
 # runs iptables from /usr/sbin.
 mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup
+
+# A Go build of console next to the agents and Docker can fill the memory of
+# the instance, and the instance has no swap. The swap file is on the root
+# volume. When
+# the root is in memory, a swap file would take memory, so the step needs a
+# root on a block device.
+swapfile=/swapfile
+case $(findmnt -no SOURCE /) in
+  /dev/*)
+    if [ ! -f "$swapfile" ]; then
+      fallocate -l "${UKC_SWAP_SIZE:-8G}" "$swapfile" && chmod 600 "$swapfile" &&
+        /usr/sbin/mkswap "$swapfile" >/dev/null || log "swap file setup failed"
+    fi
+    /usr/sbin/swapon "$swapfile" && log "swap on" || log "swapon failed"
+    ;;
+esac
+
 PATH="/usr/local/sbin:/usr/sbin:/sbin:$PATH" DOCKER_INSECURE_NO_IPTABLES_RAW=1 \
   dockerd >> "$state/dockerd.log" 2>&1 &
 log "dockerd started"
