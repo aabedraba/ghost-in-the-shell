@@ -45,9 +45,9 @@ apart. A read never waits for GitHub when the plugin has a result:
   the page, the page shows that repository again. The stored filter is the same
   on every device that opens this bb.
 - A click on a thread opens it. Command-click or Ctrl-click opens it in a split.
-- If a pull request has no thread, **New thread** opens the new-thread screen
-  with a draft prompt that names the pull request. The project is the bb project
-  for that repository. The thread starts only when the user sends the prompt.
+- On each pull request, **New thread** opens the new-thread screen, also when
+  threads for it exist. It shows a draft prompt that names the pull request.
+  The project is the bb project for that repository. The thread starts only when the user sends the prompt.
   The prompt names the pull request URL, so the new thread links as "Mentions
   it" after the next refresh.
 

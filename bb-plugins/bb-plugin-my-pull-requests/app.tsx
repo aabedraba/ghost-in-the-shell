@@ -155,22 +155,20 @@ function PullRequestItem({ pullRequest }: { pullRequest: PullRequestRow }) {
             <span>Updated {ago(Date.parse(pullRequest.updatedAt))}</span>
           </div>
         </div>
-        {pullRequest.threads.length === 0 ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              navigate.toCompose({
-                ...(pullRequest.projectId === null ? {} : { projectId: pullRequest.projectId }),
-                initialPrompt: newThreadPrompt(pullRequest),
-                focusPrompt: true,
-              })
-            }
-          >
-            <Icon name="Plus" className="size-4" />
-            New thread
-          </Button>
-        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            navigate.toCompose({
+              ...(pullRequest.projectId === null ? {} : { projectId: pullRequest.projectId }),
+              initialPrompt: newThreadPrompt(pullRequest),
+              focusPrompt: true,
+            })
+          }
+        >
+          <Icon name="Plus" className="size-4" />
+          New thread
+        </Button>
       </div>
       {pullRequest.threads.length === 0 ? null : (
         <ul className="mt-2 ml-7 space-y-0.5">
