@@ -1,0 +1,14 @@
+skills/rex/SKILL.md
+  h_633e979248a6ea 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "20427f0559b26af6383221d6db8bc89a54aea6a5",
+  "prompts": {},
+  "humans": {
+    "h_633e979248a6ea": {
+      "author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
