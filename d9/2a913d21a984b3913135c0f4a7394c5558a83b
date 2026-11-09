@@ -1,0 +1,27 @@
+bb-plugins/bb-plugin-snoozer/PLUGIN_OVERVIEW.md
+  s_068c7328e485b0::t_b78481f36cb36d 5
+bb-plugins/bb-plugin-snoozer/logic.ts
+  s_068c7328e485b0::t_b78481f36cb36d 7,33-36,38-40
+bb-plugins/bb-plugin-snoozer/server.ts
+  s_068c7328e485b0::t_b78481f36cb36d 103
+bb-plugins/bb-plugin-snoozer/skills/snoozer/SKILL.md
+  s_068c7328e485b0::t_b78481f36cb36d 9-10,30
+bb-plugins/bb-plugin-snoozer/logic.test.ts
+  s_068c7328e485b0::t_b78481f36cb36d 7-8,13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d92a913d21a984b3913135c0f4a7394c5558a83b",
+  "prompts": {},
+  "sessions": {
+    "s_068c7328e485b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09c4ca1f-3ac5-4a9b-b4d9-79270cc4d8ed",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <a@abedraba.com>"
+    }
+  }
+}
