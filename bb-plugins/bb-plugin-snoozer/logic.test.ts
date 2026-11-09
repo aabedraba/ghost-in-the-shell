@@ -4,17 +4,13 @@ import { parseUntil, presets } from './logic';
 const local = (y: number, mo: number, d: number, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
 
 describe('presets', () => {
-  it.each([
-    ['Tuesday morning', local(2026, 11, 3, 10), ['1h', '3h', 'evening', 'tomorrow', 'weekend', 'next-week']],
-    ['Tuesday after 17:00', local(2026, 11, 3, 17, 30), ['1h', '3h', 'tomorrow', 'weekend', 'next-week']],
-    ['Friday', local(2026, 11, 6, 10), ['1h', '3h', 'evening', 'tomorrow', 'next-week']],
-  ])('offers the right choices on %s', (_, now, ids) => {
-    expect(presets(now).map(preset => preset.id)).toEqual(ids);
+  it('offers the four choices in order', () => {
+    expect(presets(local(2026, 11, 3, 10)).map(preset => preset.id)).toEqual(['3h', 'tomorrow', 'in-3-days', 'next-week']);
   });
 
   it.each([
     ['tomorrow', local(2026, 11, 4, 9)],
-    ['weekend', local(2026, 11, 7, 9)],
+    ['in-3-days', local(2026, 11, 6, 9)],
     ['next-week', local(2026, 11, 9, 9)],
   ])('puts %s at 09:00 on the right day', (id, until) => {
     expect(presets(local(2026, 11, 3, 10)).find(preset => preset.id === id)?.until).toBe(until);

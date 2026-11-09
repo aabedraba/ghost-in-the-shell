@@ -3,9 +3,8 @@ export const CHANGED_CHANNEL = 'snoozes-changed';
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const MORNING = 9;
-const EVENING = 18;
 
-export type PresetId = '1h' | '3h' | 'evening' | 'tomorrow' | 'weekend' | 'next-week';
+export type PresetId = '3h' | 'tomorrow' | 'in-3-days' | 'next-week';
 
 export interface Preset {
   id: PresetId;
@@ -31,24 +30,15 @@ function weekday(ms: number): string {
 /** The snooze choices for the moment `now`, in the local time zone of the caller. */
 export function presets(now: number): Preset[] {
   const today = new Date(now);
-  const day = today.getDay();
-  const list: Preset[] = [
-    { id: '1h', label: 'In 1 hour', until: now + HOUR },
-    { id: '3h', label: 'In 3 hours', until: now + 3 * HOUR },
-  ];
-  const evening = at(today, 0, EVENING);
-  // An evening that starts in less than one hour is no better than "In 1 hour".
-  if (evening - now > HOUR) list.push({ id: 'evening', label: `This evening, ${time(evening)}`, until: evening });
   const tomorrow = at(today, 1, MORNING);
-  list.push({ id: 'tomorrow', label: `Tomorrow, ${time(tomorrow)}`, until: tomorrow });
-  // On Friday, Saturday and Sunday the weekend is now or tomorrow, so it adds nothing.
-  if (day >= 1 && day <= 4) {
-    const saturday = at(today, 6 - day, MORNING);
-    list.push({ id: 'weekend', label: `This weekend, ${weekday(saturday)} ${time(saturday)}`, until: saturday });
-  }
-  const monday = at(today, ((8 - day) % 7) || 7, MORNING);
-  list.push({ id: 'next-week', label: `Next week, ${weekday(monday)} ${time(monday)}`, until: monday });
-  return list;
+  const inThreeDays = at(today, 3, MORNING);
+  const monday = at(today, ((8 - today.getDay()) % 7) || 7, MORNING);
+  return [
+    { id: '3h', label: 'In 3 hours', until: now + 3 * HOUR },
+    { id: 'tomorrow', label: `Tomorrow, ${time(tomorrow)}`, until: tomorrow },
+    { id: 'in-3-days', label: `In 3 days, ${weekday(inThreeDays)} ${time(inThreeDays)}`, until: inThreeDays },
+    { id: 'next-week', label: `Next week, ${weekday(monday)} ${time(monday)}`, until: monday },
+  ];
 }
 
 export function presetUntil(id: string, now: number): number | null {

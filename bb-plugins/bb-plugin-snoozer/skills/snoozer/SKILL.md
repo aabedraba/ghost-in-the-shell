@@ -6,8 +6,8 @@ description: Snooze a bb thread until a time, list snoozed threads, or wake one 
 # Snoozer
 
 - The thread menu has a Snooze entry in the same group as Pin and Mark unread.
-  It offers In 1 hour, In 3 hours, This evening, Tomorrow, This weekend, and
-  Next week. The menu computes each time in the browser's time zone.
+  It offers In 3 hours, Tomorrow, In 3 days, and Next week. Tomorrow, In 3
+  days, and Next week wake the thread at 09:00. The menu computes each time in the browser's time zone.
 - A snooze sets the thread to `hidden`, so the thread leaves the sidebar. It
   does not archive the thread, because an archive can tear down a worktree
   environment. A running turn continues while the thread is hidden.
@@ -27,7 +27,7 @@ bb snoozer wake <thread-id>
 ```
 
 `<when>` is a duration (`45m`, `2h`, `1d`, `1w`), a preset id (`tomorrow`,
-`next-week`, `evening`, `weekend`), or an ISO date. CLI presets use the time
+`in-3-days`, `next-week`), or an ISO date. CLI presets use the time
 zone of the bb server, not the browser.
 
 ## Storage

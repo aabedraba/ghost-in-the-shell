@@ -100,7 +100,7 @@ export default async function snoozerPlugin(bb: BbPluginApi) {
   const usage = [
     'Usage:',
     '  bb snoozer list [--json]',
-    '  bb snoozer snooze <thread-id> <when>   when: 45m, 2h, 1d, 1w, tomorrow, next-week, or an ISO date',
+    '  bb snoozer snooze <thread-id> <when>   when: 45m, 2h, 1d, 1w, tomorrow, in-3-days, next-week, or an ISO date',
     '  bb snoozer wake <thread-id>',
   ].join('\n');
 
