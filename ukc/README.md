@@ -94,7 +94,9 @@ The Mac is alpha, so it wins a conflict. A worktree can be on the Mac, as `pr-re
    ssh remote-dev 'umask 077; printf "export CLAUDE_CODE_OAUTH_TOKEN=%s\n" "<token>" >> ~/.ukc/env'
    ```
 
-   Add `GH_TOKEN` the same way if a thread needs `gh`. The daemon loop reads `~/.ukc/env` before each start of the daemon, so a restart of the daemon is enough: `ssh remote-dev 'pkill -f "[h]ost-daemon"'`. The brackets keep `pkill` off the ssh session itself.
+   The daemon loop reads `~/.ukc/env` before each start of the daemon, so a restart of the daemon is enough: `ssh remote-dev 'pkill -f "[h]ost-daemon"'`. The brackets keep `pkill` off the ssh session itself.
+
+   For GitHub, run `ssh -t remote-dev gh auth login` once. git on the machine goes to GitHub over HTTPS with that token, because a bb thread has no ssh agent and the ssh key of the machine has a passphrase. `push-home.sh` sets the HTTPS rule, so run it after the login.
 
 4. Give the bb desktop a way in. `~/.bb/client.json` maps a host id to an ssh alias:
 
@@ -138,7 +140,7 @@ ukc/push-home.sh           # the machine only
 ukc/push-home.sh --dry-run
 ```
 
-`push-home.sh` runs `build-kit.sh`, then copies the kit home, `skills/`, `agents/`, and the git name and email of the Mac. In the work git config, it turns commit signing off, as [Known gaps](#known-gaps) tells. It replaces `~/.claude/rules`, `~/.claude/skills`, and `~/.claude/agents` as a whole, so a skill that `skills add` put only on the machine goes away. It also runs `aws.sh` and `settings.sh`, so a tool that the kit adds later gets to the machine too. `install.sh` skips the step when `ssh remote-dev` does not connect.
+`push-home.sh` runs `build-kit.sh`, then copies the kit home, `skills/`, `agents/`, and the git name and email of the Mac. In the work git config, it turns commit signing off, as [Known gaps](#known-gaps) tells. It replaces `~/.claude/rules`, `~/.claude/skills`, and `~/.claude/agents` as a whole, so a skill that `skills add` put only on the machine goes away. It also runs `aws.sh` and `settings.sh`, so a tool that the kit adds later gets to the machine too. It sets git to go to GitHub over HTTPS with the `gh` token, also for a remote URL `git@github.com:`. `install.sh` skips the step when `ssh remote-dev` does not connect.
 
 ### 7. Log in to AWS
 

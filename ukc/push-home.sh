@@ -16,8 +16,8 @@
 #   agents/  to ~/.claude/agents
 #   the git name and email of the Mac, which sbx writes in a sandbox and
 #   nothing writes here
-#   the github.com host keys from ~/.ssh/known_hosts, so that a push over
-#   ssh from a bb thread does not stop at the host key prompt
+#   the github.com host keys from ~/.ssh/known_hosts
+#   git over HTTPS to GitHub, with the gh token as the credential
 #
 # The repository is the source. ~/.claude/rules, ~/.claude/skills,
 # ~/.claude/agents, and ~/.local/share/ghost-in-the-shell are replaced as a
@@ -107,6 +107,18 @@ while IFS= read -r line; do
   grep -qxF "$line" ~/.ssh/known_hosts || printf '%s\n' "$line" >> ~/.ssh/known_hosts
 done < "$(dirname "$0")/github_known_hosts"
 
+# A bb thread has no ssh agent, and the ssh key of the machine has a
+# passphrase. So git goes to GitHub over HTTPS, and the gh credential helper
+# gives the token of `gh auth login`. Before that login, setup-git fails, and
+# a later push-home.sh adds the helper.
+if command -v gh >/dev/null; then
+  gh config set git_protocol https
+  gh auth setup-git 2>/dev/null || true
+fi
+git config --global --unset-all url.https://github.com/.insteadOf || true
+git config --global --add url.https://github.com/.insteadOf git@github.com:
+git config --global --add url.https://github.com/.insteadOf ssh://git@github.com/
+
 for path in ~/.gitconfig-ghost-in-the-shell ~/.gitconfig-identity; do
   git config --global --get-all include.path | grep -qxF "$path" ||
     git config --global --add include.path "$path"
@@ -119,7 +131,7 @@ COPYFILE_DISABLE=1 tar -C "$stage" --no-xattrs --no-mac-metadata -cf - . |
   ssh -o BatchMode=yes "$UKC_SSH_ALIAS" \
     'set -e; mkdir -p ~/.ukc; d=$(mktemp -d ~/.ukc/push-home.XXXXXX); trap "rm -rf $d" EXIT; tar -C "$d" -xf -; sh "$d/apply.sh" "$d/home"'
 
-printf 'pushed to %s: CLAUDE.md, %s rules, %s skills, %s agents, the kit files, the git identity, the github.com host keys\n' \
+printf 'pushed to %s: CLAUDE.md, %s rules, %s skills, %s agents, the kit files, the git identity, the github.com host keys, git over HTTPS\n' \
   "$UKC_SSH_ALIAS" \
   "$(find "$home/.claude/rules" -name '*.md' | wc -l | tr -d ' ')" \
   "$(find "$home/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" \
