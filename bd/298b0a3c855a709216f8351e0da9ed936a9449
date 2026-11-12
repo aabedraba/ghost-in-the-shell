@@ -1,0 +1,23 @@
+ukc/README.md
+  s_4256c741594b21::t_39ffca672dc655 97-99
+  s_4256c741594b21::t_fde7e120e2f23b 143
+ukc/push-home.sh
+  s_4256c741594b21::t_d0e0ee8e37bc7f 19-20,110-111,118-121,134
+  s_4256c741594b21::t_6bbf33f7da1d30 112-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd298b0a3c855a709216f8351e0da9ed936a9449",
+  "prompts": {},
+  "sessions": {
+    "s_4256c741594b21": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da3c542-7a51-437a-84ce-4c35d687985d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
