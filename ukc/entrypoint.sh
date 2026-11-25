@@ -1,5 +1,5 @@
 #!/bin/sh
-# The system of remote-dev: sshd, dockerd, tailscaled, and the bb host
+# The system of the machine: sshd, dockerd, tailscaled, and the bb host
 # daemon. ukc/boot.sh starts it inside the root volume, or in memory when the
 # root volume fails.
 #
@@ -10,8 +10,10 @@ set -eu
 home=/home/agent
 seed=/opt/ukc/home-seed
 state="$home/.ukc"
-workspace=${UKC_WORKSPACE:-/Users/abdallah_unikraft/github/unikraft-cloud}
-kit_dir=${UKC_KIT_DIR:-/Users/abdallah_unikraft/github/aabedraba}
+# up.sh sets UKC_DIRS, UKC_HOSTNAME, and BB_SERVER_URL in the environment of
+# the instance. An instance that is older than those variables gets the
+# values of remote-dev.
+sync_dirs=${UKC_DIRS:-/Users/abdallah_unikraft/github/unikraft-cloud:/Users/abdallah_unikraft/github/aabedraba}
 server_url=${BB_SERVER_URL:-https://abdallah-unikraft.getbb.app}
 
 log() { printf 'ukc: %s\n' "$*" >&2; }
@@ -70,9 +72,14 @@ if [ -n "${PUBKEY:-}" ]; then
   grep -qxF "$PUBKEY" "$keys" || printf '%s\n' "$PUBKEY" >> "$keys"
 fi
 
-# The workspace and this repository are at the Mac paths, so the git
-# worktree files keep their absolute paths on both sides.
-install -d -o agent -g agent -m 0755 "$workspace" "$kit_dir"
+# The folders that mutagen syncs are at the Mac paths, so the git worktree
+# files keep their absolute paths on both sides.
+old_ifs=$IFS
+IFS=:
+for dir in $sync_dirs; do
+  install -d -o agent -g agent -m 0755 "$dir"
+done
+IFS=$old_ifs
 
 # dockerd starts before the bb daemon, so that a thread finds Docker ready.
 # The platform init does not mount the cgroup file system, and dockerd needs

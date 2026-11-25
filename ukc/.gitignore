@@ -2,6 +2,9 @@
 home/
 # up.sh writes the ssh config with the hostname of the instance.
 ssh-config.local
+ssh-config.*.local
+# The machine of this Mac. common.sh reads it.
+machine.local
 # Never commit a bootstrap bundle or a secret.
 bootstrap.json
 env

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Start the mutagen sessions between the Mac and the trial machine:
-#   remote-dev                      ~/github/unikraft-cloud, from mutagen.yml
-#   remote-dev-ghost-in-the-shell   this repository, from
-#                                   mutagen-ghost-in-the-shell.yml
+# Start the mutagen sessions between the Mac and the machine. UKC_SYNC in the
+# file of the machine in ukc/machines/ lists the sessions.
 #
 #   ukc/sync.sh           create each session that does not exist
 #   ukc/sync.sh status    show the sessions
@@ -14,7 +12,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 if [[ "${1:-}" == status ]]; then
-  exec mutagen sync list "$UKC_NAME" "$UKC_KIT_SESSION"
+  names=()
+  for entry in "${UKC_SYNC[@]}"; do names+=("${entry%% *}"); done
+  exec mutagen sync list "${names[@]}"
 fi
 
 # session <name> <configuration file> <path>
@@ -33,5 +33,7 @@ session() {
     "$3" "agent@$UKC_SSH_ALIAS:$3"
 }
 
-session "$UKC_NAME" "$ukc_dir/mutagen.yml" "$UKC_WORKSPACE"
-session "$UKC_KIT_SESSION" "$ukc_dir/mutagen-ghost-in-the-shell.yml" "$UKC_KIT_REPO"
+for entry in "${UKC_SYNC[@]}"; do
+  read -r name config path <<<"$entry"
+  session "$name" "$ukc_dir/$config" "$path"
+done

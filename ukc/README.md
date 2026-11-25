@@ -12,7 +12,24 @@ The Unikraft Cloud bb plugin in `~/github/unikraft-labs/bb-plugin` is a differen
 | The way in | `ssh claude-unikraft-cloud.sbx` | `ssh remote-dev`, over a TLS port that `openssl s_client` unwraps |
 | bb | the host daemon dials `abdallah-unikraft.getbb.app` | the same |
 
-`ukc/common.sh` holds the names and the sizes. To change one for a single run, set it in the environment, for example `UKC_VCPUS=2 ukc/up.sh`.
+## The machines
+
+The scripts make and keep more than one machine. Each file in `ukc/machines/` holds the settings of one machine: the unikraft CLI profile, the organisation, the sizes, the bb server URL, and the mutagen sessions. `ukc/common.sh` holds the settings that all machines share. The rest of this README uses `remote-dev` in its examples.
+
+| Machine | Organisation and profile | Size | Folders in sync | bb server URL |
+| --- | --- | --- | --- | --- |
+| `remote-dev` | `abdallah_unikraft`, the active profile | 8 vCPUs, 16 GiB, 200 GiB volume | `~/github/unikraft-cloud`, this repository | `abdallah-unikraft.getbb.app` |
+| `personal-dev` | `aabedraba`, the profile `aabedraba` | 4 vCPUs, 8 GiB, 100 GiB volume | `~/github/aabedraba`, `~/github/tatreez-io` | `abedraba.getbb.app` |
+
+`UKC_MACHINE` selects the machine. If it is not set, the name in `ukc/machine.local` selects it. That file is not in git, so each Mac keeps its own machine. If the file is not there, the machine is `remote-dev`. For example, on the personal Mac:
+
+```sh
+echo personal-dev > ukc/machine.local
+```
+
+`install.sh` and the transcript backup use the machine of the Mac too. To change one setting for a single run, set it in the environment, for example `UKC_VCPUS=2 ukc/up.sh`.
+
+The scripts set `UNIKRAFT_PROFILE` from the machine file. A `unikraft` command that you type does not, so for `personal-dev`, add `--profile aabedraba` to the commands in this README.
 
 ## Set up
 
@@ -33,11 +50,13 @@ The tag is the version of the bb desktop app. [The image](#the-image) tells what
 ukc/up.sh
 ```
 
-It creates the volume `remote-dev` (200 GiB), the service group `remote-dev` with the port `2222:22/tls`, the instance, and the [watchdog](#restarts-and-the-watchdog). Then it writes `ukc/ssh-config.local` with the hostname. Each step checks for its resource first, so a second run is safe. Add this line to `~/.ssh/config` once:
+It creates the volume `remote-dev` (200 GiB), the service group `remote-dev` with the port `2222:22/tls`, the instance, and the [watchdog](#restarts-and-the-watchdog). Then it writes `ukc/ssh-config.remote-dev.local` with the hostname. Each step checks for its resource first, so a second run is safe. Add this line to `~/.ssh/config` once. It reads the file of each machine:
 
 ```
-Include ~/github/aabedraba/ghost-in-the-shell/ukc/ssh-config.local
+Include ~/github/aabedraba/ghost-in-the-shell/ukc/ssh-config.*.local
 ```
+
+An older `up.sh` wrote `ukc/ssh-config.local`. If your `Include` line names that file, change the line, then delete the old file.
 
 Then:
 
@@ -52,12 +71,16 @@ ukc/sync.sh
 mutagen sync monitor remote-dev
 ```
 
+`UKC_SYNC` in the file of the machine lists the sessions. `ukc/sync.sh status` shows them.
+
 | Session | Path | Configuration |
 | --- | --- | --- |
 | `remote-dev` | every repository in `~/github/unikraft-cloud` | `ukc/mutagen.yml` |
 | `remote-dev-ghost-in-the-shell` | this repository | `ukc/mutagen-ghost-in-the-shell.yml` |
+| `personal-dev-aabedraba` | `~/github/aabedraba`, with this repository | `ukc/mutagen.yml` |
+| `personal-dev-tatreez-io` | `~/github/tatreez-io` | `ukc/mutagen.yml` |
 
-bb loads the plugins in `bb-plugins/` from the path of this repository, so the machine needs the same path. `node_modules` holds native code for macOS and does not sync. The "bb plugins" step of `install.sh` runs `nub install` for each plugin on the machine, and it installs a plugin in `bb-plugins/` that the server does not have. `ukc/mutagen.yml` tells how to change an ignore rule.
+bb loads the plugins in `bb-plugins/` from the path of this repository, so the machine needs the same path. `ukc/mutagen.yml` ignores `dist`, except in `bb-plugins/`. `node_modules` holds native code for macOS and does not sync. The "bb plugins" step of `install.sh` runs `nub install` for each plugin on the machine, and it installs a plugin in `bb-plugins/` that the server does not have. `ukc/mutagen.yml` tells how to change an ignore rule.
 
 The first scan reads every `.git`, so it takes a while. Then:
 
@@ -266,7 +289,7 @@ mutagen sync pause remote-dev remote-dev-ghost-in-the-shell
 unikraft instances delete fra/remote-dev
 ```
 
-To rename the volume, clone it, then change `UKC_ROOT_VOLUME` in `ukc/common.sh`:
+To rename the volume, clone it, then set `UKC_ROOT_VOLUME` in the file of the machine in `ukc/machines/`:
 
 ```sh
 unikraft volumes clone fra/<old> --name <new>
@@ -298,7 +321,7 @@ To grow the volume, make a new one and copy the data with a temporary instance. 
    unikraft instances exec fra/volume-copy -- /bin/sh -c 'cat /tmp/copy.log; df -h /mnt/old /mnt/new'
    ```
 
-4. Delete the temporary instance, and change `UKC_ROOT_VOLUME` and `UKC_ROOT_SIZE` in `ukc/common.sh`:
+4. Delete the temporary instance, and set `UKC_ROOT_VOLUME` and `UKC_ROOT_SIZE` in the file of the machine in `ukc/machines/`:
 
    ```sh
    unikraft instances delete fra/volume-copy

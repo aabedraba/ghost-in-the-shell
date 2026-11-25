@@ -26,3 +26,6 @@ sync:
         - .turbo
         - "*.log"
         - .DS_Store
+        # personal-dev syncs ~/github/aabedraba, which holds this repository,
+        # and bb loads each plugin in bb-plugins/ from its build.
+        - "!ghost-in-the-shell/bb-plugins/*/dist"

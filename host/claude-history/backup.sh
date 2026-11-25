@@ -17,7 +17,8 @@ PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DATA="${CLAUDE_HISTORY_DIR:-$HOME/backups/claude}"
 ALWAYS="${CLAUDE_HISTORY_SANDBOX:-claude-unikraft-cloud}"
-SSH_HOSTS="${CLAUDE_HISTORY_SSH-remote-dev}"
+# The default is the ssh alias of the Unikraft Cloud machine of this Mac.
+SSH_HOSTS="${CLAUDE_HISTORY_SSH-$(source "$HERE/../../ukc/common.sh" >/dev/null 2>&1 && printf '%s' "$UKC_SSH_ALIAS")}"
 OUT="$DATA/live/extracted"
 mkdir -p "$OUT"
 echo "== $(date '+%F %T') backup"
@@ -52,8 +53,8 @@ for name in $names; do
   if [[ "$status" == stopped ]]; then sbx stop "$name" >/dev/null 2>&1 </dev/null; fi
 done
 
-# remote-dev keeps ~/.claude on its home volume. A new image keeps the
-# volume, but if someone deletes the volume, only this copy stays.
+# The Unikraft Cloud machine keeps ~/.claude on its root volume. A new image
+# keeps the volume, but if someone deletes the volume, only this copy stays.
 for host in $SSH_HOSTS; do
   mkdir -p "$OUT/$host"
   if ssh -o BatchMode=yes -o ConnectTimeout=20 -o Compression=yes "$host" sh -s <<<"$collect" 2>"$OUT/$host.log" |

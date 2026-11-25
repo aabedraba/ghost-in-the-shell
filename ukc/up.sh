@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Create the Unikraft Cloud trial machine: one volume, one service group,
-# one instance. Then write ukc/ssh-config.local with its hostname.
+# Create the Unikraft Cloud machine: one volume, one service group, one
+# instance. Then write ukc/ssh-config.<alias>.local with its hostname.
 #
 # The service group holds the public hostname. An instance that is deleted
 # and created again in the same group keeps the hostname, so the ssh config
@@ -40,6 +40,9 @@ digest=$(unikraft images list -o json | jq -r --arg ref "$UKC_IMAGE" '.[] | sele
 if exists instances "$UKC_NAME"; then
   echo "instance $UKC_NAME exists"
 else
+  # The entrypoint makes these folders for mutagen, with agent as the owner.
+  sync_dirs=()
+  for entry in "${UKC_SYNC[@]}"; do sync_dirs+=("${entry#* * }"); done
   unikraft instances create \
     --metro "$UKC_METRO" \
     --name "$UKC_NAME" \
@@ -51,6 +54,9 @@ else
     --restart on-failure \
     --volume "$UKC_ROOT_VOLUME:/mnt/root" \
     --env "PUBKEY=$(cat "$UKC_PUBKEY_FILE")" \
+    --env "UKC_HOSTNAME=$UKC_NAME" \
+    --env "BB_SERVER_URL=$UKC_BB_SERVER_URL" \
+    --env "UKC_DIRS=$(IFS=:; printf '%s' "${sync_dirs[*]}")" \
     --tag ukc-trial \
     --autostart
 fi
@@ -73,7 +79,7 @@ fqdn=$(unikraft services get "$UKC_METRO/$UKC_NAME" -o json | jq -r '.[0].domain
 
 sed -e "s|@HOSTNAME@|$fqdn|" -e "s|@PORT@|$UKC_SSH_PORT|" \
   -e "s|@ALIAS@|$UKC_SSH_ALIAS|g" \
-  "$ukc_dir/ssh-config" > "$ukc_dir/ssh-config.local"
+  "$ukc_dir/ssh-config" > "$ukc_dir/ssh-config.$UKC_SSH_ALIAS.local"
 
 cat <<EOF
 instance:  $UKC_NAME
@@ -81,5 +87,5 @@ hostname:  $fqdn
 ssh:       ssh $UKC_SSH_ALIAS
 
 Add this line to ~/.ssh/config once:
-  Include $ukc_dir/ssh-config.local
+  Include $ukc_dir/ssh-config.*.local
 EOF
