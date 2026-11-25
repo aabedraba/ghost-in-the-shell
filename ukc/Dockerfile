@@ -269,6 +269,30 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     gh --version
 
+# The unikraft CLI, from its GitHub release. `latest` is the tag that
+# releases/latest sends to. Each release has a checksums file.
+ARG UNIKRAFT_VERSION=latest
+RUN set -eux; \
+    repo=https://github.com/unikraft-cloud/cli; \
+    version=${UNIKRAFT_VERSION}; \
+    if [ "$version" = latest ]; then \
+      version=$(curl -fsSLo /dev/null -w '%{url_effective}' "$repo/releases/latest"); \
+      version=${version##*/}; \
+    fi; \
+    version=${version#v}; \
+    tarball="unikraft-cli_${version}_linux_$(dpkg --print-architecture).tar.gz"; \
+    install -d /tmp/unikraft; \
+    cd /tmp/unikraft; \
+    curl -fsSLO "$repo/releases/download/v${version}/$tarball"; \
+    curl -fsSL "$repo/releases/download/v${version}/cli_${version}_checksums.txt" | grep " ${tarball}\$" | sha256sum -c -; \
+    tar -xzf "$tarball"; \
+    install -m 0755 unikraft /usr/local/bin/unikraft; \
+    install -d /usr/local/share/man/man1; \
+    install -m 0644 docs/man/*.1.gz /usr/local/share/man/man1/; \
+    cd /; \
+    rm -rf /tmp/unikraft; \
+    unikraft version
+
 # zig, as a tool of its own. gcc from build-essential is the C and C++
 # compiler, so make, CMake, autoconf, and cgo find it under the usual names.
 # `latest` is the newest release in the index on ziglang.org, which also holds
