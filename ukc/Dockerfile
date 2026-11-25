@@ -256,6 +256,19 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     tailscale version
 
+# The GitHub CLI, from GitHub's own apt repository.
+RUN set -eux; \
+    install -d -m 0755 /etc/apt/keyrings; \
+    curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+      -o /etc/apt/keyrings/githubcli-archive-keyring.gpg; \
+    chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg; \
+    printf 'deb [arch=%s signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\n' \
+      "$(dpkg --print-architecture)" > /etc/apt/sources.list.d/github-cli.list; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gh; \
+    rm -rf /var/lib/apt/lists/*; \
+    gh --version
+
 # zig, as a tool of its own. gcc from build-essential is the C and C++
 # compiler, so make, CMake, autoconf, and cgo find it under the usual names.
 # `latest` is the newest release in the index on ziglang.org, which also holds

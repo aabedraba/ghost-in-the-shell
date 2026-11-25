@@ -215,7 +215,7 @@ The image is Ubuntu 24.04 as a full system, not the minimal container image. The
 
 `build.sh` runs `build-kit.sh` first and copies `sbx-kit/files/home` to `ukc/home`. So the image replays the sbx kit in the order of `sbx-kit/spec.yaml`: worktrunk, nub, Claude Code, the worktrunk plugin, the settings, the AWS CLI, zsh with oh-my-zsh, the dotfiles, the rules, and the terminfo.
 
-The other tools are Node.js 24, Go, Deno, zig, the DuckDB CLI with the `httpfs`, `iceberg`, and `avro` extensions, Codex, OpenCode, [ttt](https://tttedit.dev), Docker Engine with the compose and buildx plugins, and Tailscale. Each build takes the latest release of each, except where the Dockerfile pins a version. The **ttt** item of the Open on host bb plugin starts `ttt .` in the terminal of a thread.
+The other tools are Node.js 24, Go, Deno, zig, the DuckDB CLI with the `httpfs`, `iceberg`, and `avro` extensions, Codex, OpenCode, [ttt](https://tttedit.dev), the GitHub CLI, Docker Engine with the compose and buildx plugins, and Tailscale. Each build takes the latest release of each, except where the Dockerfile pins a version. The **ttt** item of the Open on host bb plugin starts `ttt .` in the terminal of a thread.
 
 The locale is `en_US.UTF-8`, because the Mac sends it over ssh. The time zone is `Europe/Madrid`, because bb runs the schedules of its automations in the time zone of the machine that runs the bb server, and that is the Mac.
 
