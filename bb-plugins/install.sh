@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install each bb plugin in this folder into the bb on this machine.
+# Install each bb plugin in this folder into the bb on this machine. On the
+# Mac, the script runs again on the Unikraft Cloud machine of the Mac.
 #
 #   bb-plugins/install.sh                 install each plugin that bb does not load from here
 #   bb-plugins/install.sh --since <rev>   also reload each plugin that changed after <rev>
@@ -45,8 +46,50 @@ if [[ -n "$git_dir" && "$(cd "$git_dir" && pwd -P)" != "$common_dir" ]]; then
   exit 0
 fi
 
+# On the Mac, `bb` outside a bb thread talks to the old local server, which
+# does not answer. The bb server of the Mac runs on its Unikraft Cloud machine,
+# and mutagen syncs this repository, with .git, to the same path there. So the
+# Mac runs this script on the machine, where `bb` answers.
+on_machine() {
+  local host="" session="" args=()
+  read -r host session < <(
+    source "$REPO/ukc/common.sh" >/dev/null 2>&1 || exit 0
+    for entry in "${UKC_SYNC[@]}"; do
+      read -r name _ path <<<"$entry"
+      if [[ "$REPO/" == "$path/"* ]]; then
+        printf '%s %s\n' "$UKC_SSH_ALIAS" "$name"
+        break
+      fi
+    done
+  )
+  if [[ -z "$host" ]]; then
+    info "skip: bb does not answer, and no Unikraft Cloud machine of this Mac syncs $REPO"
+    return
+  fi
+  if ! ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$host" true >/dev/null 2>&1; then
+    info "skip: bb does not answer, and 'ssh $host' does not connect"
+    return
+  fi
+  # A pull changes the files on the Mac first. The flush waits until the
+  # machine has them, so that a reload there loads the new code.
+  if [[ $DRY -eq 1 ]]; then
+    info "would run: mutagen sync flush $session"
+  elif ! mutagen sync flush "$session" >/dev/null 2>&1; then
+    info "skip: 'mutagen sync flush $session' failed, so $host can have old files"
+    return
+  fi
+  [[ $DRY -eq 1 ]] && args+=(--dry-run)
+  [[ -n "$SINCE" ]] && args+=(--since "$SINCE")
+  info "bb does not answer, so run on $host"
+  ssh -n -o BatchMode=yes "$host" "$(printf '%q ' "$DIR/install.sh" ${args[@]+"${args[@]}"})" 2>&1 | sed 's/^/  /'
+}
+
 if ! installed="$(bb plugin list --json 2>/dev/null)"; then
-  info "skip: bb does not answer, so start bb and run bb-plugins/install.sh"
+  if [[ "$(uname -s)" == Darwin ]]; then
+    on_machine
+  else
+    info "skip: bb does not answer, so start bb and run bb-plugins/install.sh"
+  fi
   exit 0
 fi
 
