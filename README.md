@@ -86,6 +86,8 @@ ghost-in-the-shell/
 │   ├── bb/
 │   │   └── pr-reviews     the bb automation that sends new review comments to one bb thread for each PR
 │   ├── claude-history/    daily transcript backup, the SQLite index, and the launchd template
+│   ├── rex/
+│   │   └── init.lua       the ~/.config/rex/init.lua of the Mac
 │   └── zsh/
 │       ├── zshrc          the ~/.zshrc of the Mac. It sources shell/common.zsh and sb.zsh
 │       └── sb.zsh         `sb <repo>` starts Claude, and `sbs <repo>` a shell, in the sandbox of that folder of repositories
@@ -405,6 +407,16 @@ ln -sf ~/github/aabedraba/ghost-in-the-shell/host/zsh/zshrc ~/.zshrc
 ```
 
 The file finds the repository from the target of the symlink, so the checkout can be in a different folder. It sources `shell/common.zsh` last, because `fzf` and `wt` must be on PATH before `shell/common.zsh` looks for them.
+
+### The Rex config
+
+`host/rex/init.lua` is the Rex config of the Mac. Link the file into place:
+
+```sh
+ln -sf ~/github/aabedraba/ghost-in-the-shell/host/rex/init.lua ~/.config/rex/init.lua
+```
+
+Then run `rex config check` to see what Rex loads, and `rex config reload` to apply a change. `rex hosts add` saves a new host on the home server, not in this file. To keep a host in the repository, declare it here with `rex.host{}`.
 
 ### Transcript backup
 
