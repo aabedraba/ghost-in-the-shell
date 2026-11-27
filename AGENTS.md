@@ -8,6 +8,8 @@
 
 **JavaScript and TypeScript.** Use `nub`, never `node`, `npm`, `npx`, `pnpm`, `yarn`, or `nvm`. Invoke `nub`.
 
+**Delegated work.** Assume that I read nothing after my order: no report from a thread or a subagent, and none of your answers to one. A progress report gets one line from you. When the last one ends, invoke `debrief` and send one message with each decision and each result.
+
 **When I say "wait, what".** That message did not land. Re-pitch it with the context I am missing, in Simplified Technical English, using the ubiquitous language from `CONTEXT.md`.
 
 Skill descriptions are already in your context, so this file does not list them. Read them and invoke the one that fits.

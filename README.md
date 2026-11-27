@@ -31,6 +31,7 @@ ghost-in-the-shell/
 │
 ├── skills/                every skill this repo distributes. The lock says which are upstream's
 │   ├── README.md          the two classes, and how a skill gets in and out
+│   ├── debrief/           MINE. One report to me after threads or subagents end
 │   ├── nub/               MINE. The command map for nub
 │   ├── writing-simplified-technical-english/
 │   ├── writing-code-comments/
