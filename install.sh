@@ -332,6 +332,38 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 4a. Claude Code plugins
+#
+# Each entry is "<plugin>@<marketplace> <marketplace source>". A third-party
+# plugin cannot live in skills/, because it brings subagents and skills that
+# call each other by the plugin prefix, such as /pstack:no-comments and the
+# comment-sicko subagent. So the plugin installs whole from its marketplace.
+# Claude Code turns off auto-update for a third-party marketplace, so the
+# version stays where the first install put it until
+# `claude plugin update <plugin>@<marketplace>`.
+# ---------------------------------------------------------------------------
+step "Claude Code plugins"
+plugins=(
+  "pstack@cursor-plugins cursor/plugins"
+)
+if ! command -v claude >/dev/null 2>&1; then
+  info "skip: claude is not on PATH"
+else
+  for entry in "${plugins[@]}"; do
+    id="${entry%% *}"
+    market="${entry#* }"
+    if [[ -f "$settings" ]] && jq -e --arg id "$id" '.enabledPlugins[$id] == true' "$settings" >/dev/null; then
+      info "ok   $id"
+    else
+      info "install $id from $market"
+      run claude plugin marketplace add "$market" >/dev/null \
+        && run claude plugin install "$id" --scope user --yes >/dev/null \
+        || info "warn: install of $id failed"
+    fi
+  done
+fi
+
+# ---------------------------------------------------------------------------
 # 4b. Commit signing
 #
 # The rule itself is not mine to write. Signing decides who is accountable for
