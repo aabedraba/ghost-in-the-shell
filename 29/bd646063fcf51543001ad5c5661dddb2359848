@@ -1,0 +1,51 @@
+skills/technical-writing/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-72
+skills-lock.json
+  s_718a6f8ac2a3b0::t_b87888f6572f1c 2,8-29,35,41,54,60,66-73,79,85-127,136-163,168,174-181
+skills/create-formal-verification-skill/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-45
+skills/create-verification-skill/references/feature-map-example/create-note.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-39
+skills/maintain-formal-verification-skill/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-60
+skills/ketchup-video/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-29
+skills/ketchup/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-43
+skills/recall/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-37
+skills/bro/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-7
+skills/how/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-23
+skills/unslop/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-40
+skills/create-verification-skill/references/feature-map-example/README.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-47
+skills/maintain-verification-skill/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-41
+skills/why/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-9
+skills/teach/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-23
+skills/create-verification-skill/references/feature-map-example/search.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-45
+skills/create-verification-skill/SKILL.md
+  s_718a6f8ac2a3b0::t_915778ba486e0b 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29bd646063fcf51543001ad5c5661dddb2359848",
+  "prompts": {},
+  "sessions": {
+    "s_718a6f8ac2a3b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "32edc97a-1984-4169-bbe8-7584cb34d086",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}

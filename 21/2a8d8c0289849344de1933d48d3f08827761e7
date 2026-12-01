@@ -1,0 +1,23 @@
+host/rex/init.lua
+  s_4a7ad7d45ea2ee::t_2e2d7b7f8c20a4 1-10
+README.md
+  s_4a7ad7d45ea2ee::t_b9828b83419268 89-90
+  s_4a7ad7d45ea2ee::t_95be837cf3692c 411-418,420
+  s_4a7ad7d45ea2ee::t_d59e62089b742d 419
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "212a8d8c0289849344de1933d48d3f08827761e7",
+  "prompts": {},
+  "sessions": {
+    "s_4a7ad7d45ea2ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "107dc718-c480-481f-8b06-60b040c1555f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
