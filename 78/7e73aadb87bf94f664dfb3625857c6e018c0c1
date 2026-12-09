@@ -1,0 +1,59 @@
+README.md
+  s_28b01009c6c147::t_075224c798457b 87
+bb-plugins/bb-plugin-excalidraw/.gitignore
+  s_6bc40f175f71e9::t_30cd103fb07c95 1-2
+bb-plugins/bb-plugin-excalidraw/assets/icon.svg
+  s_6bc40f175f71e9::t_9a52a9c49e3666 1
+bb-plugins/bb-plugin-excalidraw/components.json
+  s_6bc40f175f71e9::t_2d689d37cfa95f 1-21
+bb-plugins/bb-plugin-excalidraw/components/ui/button.tsx
+  s_6bc40f175f71e9::t_b6485e385453cd 1-59
+bb-plugins/bb-plugin-excalidraw/components/ui/icon.tsx
+  s_6bc40f175f71e9::t_f5fd3511af1a57 1-8
+bb-plugins/bb-plugin-excalidraw/components/ui/motion.ts
+  s_6bc40f175f71e9::t_1c853a9a1cedac 1-4
+bb-plugins/bb-plugin-excalidraw/lib/utils.ts
+  s_6bc40f175f71e9::t_899cbe2ffe2e91 1-17
+bb-plugins/bb-plugin-excalidraw/logic.test.ts
+  s_6bc40f175f71e9::t_f6277c94088382 1-17
+bb-plugins/bb-plugin-excalidraw/logic.ts
+  s_28b01009c6c147::t_437071bb9190e2 1-105
+bb-plugins/bb-plugin-excalidraw/nub.lock
+  s_6bc40f175f71e9::t_95dbc31bb8142f 1-1294
+bb-plugins/bb-plugin-excalidraw/package.json
+  s_6bc40f175f71e9::t_47cd240ed408f5 1-51
+bb-plugins/bb-plugin-excalidraw/server.ts
+  s_6bc40f175f71e9::t_5813cd59f648b1 1-238
+bb-plugins/bb-plugin-excalidraw/tsconfig.json
+  s_6bc40f175f71e9::t_a1bbf08776203f 1-15
+bb-plugins/bb-plugin-excalidraw/urls.ts
+  s_6bc40f175f71e9::t_02ef386e251583 1-2
+bb-plugins/bb-plugin-excalidraw/app.tsx
+  s_6bc40f175f71e9::t_fd309476501e80 1-432
+bb-plugins/bb-plugin-excalidraw/skills/excalidraw/SKILL.md
+  s_6bc40f175f71e9::t_a43787e4fcb3b2 1-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "787e73aadb87bf94f664dfb3625857c6e018c0c1",
+  "prompts": {},
+  "sessions": {
+    "s_28b01009c6c147": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44e94cc1-9854-4a13-84aa-37ec8cd40e28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    },
+    "s_6bc40f175f71e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ed7f4c1d-7f8f-4b69-ab74-b2ff1f81d0e0",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
