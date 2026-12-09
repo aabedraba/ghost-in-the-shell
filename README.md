@@ -84,6 +84,7 @@ Give each rule `paths:` frontmatter. A rule with no `paths` loads in every sessi
 | --- | --- |
 | `claude-artifacts` | Lists my claude.ai artifacts and opens them in bb. |
 | `copilot-reviews` | Asks GitHub Copilot to review the pull request of a thread. The thread then answers the review. |
+| `excalidraw` | Lists the scenes of my Excalidraw+ workspace and opens them in bb. |
 | `files-editor` | A file tree and an editor for the workspace of a thread. A fork, see [its README](bb-plugins/bb-plugin-files-editor/README.md). |
 | `grafana` | Lists the Grafana dashboards that I watch and opens them in bb. |
 | `html-in-browser` | Opens a local HTML file in the bb Browser, with no server. |
