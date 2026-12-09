@@ -1,0 +1,53 @@
+bb-plugins/bb-plugin-copilot-reviews/contract.ts
+  s_89f4e861833abb::t_79ba36d0071929 1-77
+bb-plugins/bb-plugin-copilot-reviews/tsconfig.json
+  s_89f4e861833abb::t_e98edd31021c7a 10-11,21,23-26
+  s_89f4e861833abb::t_034114df3ba46a 1-9,12-20,22,27-28
+bb-plugins/bb-plugin-copilot-reviews/server.ts
+  s_89f4e861833abb::t_034114df3ba46a 50,60-61,68-69,71,88,120,127,136,161,164,171-172,179,200,313,316
+  s_89f4e861833abb::t_63022168d02f24 1-49,51-59,62-67,70,72-87,89-119,121-126,128-135,137-160,162-163,165-170,173-178,180-199,201-312,314-315
+bb-plugins/bb-plugin-copilot-reviews/package.json
+  s_89f4e861833abb::t_034114df3ba46a 1-4,6-11,13,15-16,22,28-36,38,48-49
+  s_89f4e861833abb::t_73a5e8cf6c42ca 5,12,14,17-21,23-27,37,39-47
+bb-plugins/bb-plugin-copilot-reviews/skills/copilot-reviews/SKILL.md
+  s_89f4e861833abb::t_309a4d292be905 12-13
+  s_89f4e861833abb::t_2d93e8cca0b10d 1-11,14-54
+bb-plugins/bb-plugin-copilot-reviews/host.ts
+  s_89f4e861833abb::t_cb575959a4c020 1-60,63-69
+  s_89f4e861833abb::t_f99c0947d9b465 61-62
+bb-plugins/bb-plugin-copilot-reviews/.gitignore
+  s_89f4e861833abb::t_034114df3ba46a 1-2
+bb-plugins/bb-plugin-copilot-reviews/loop.ts
+  s_89f4e861833abb::t_091842d1b4ad6d 52-56,118-130,141,149-156,158-161,175-177,202
+  s_89f4e861833abb::t_581bfaf1e6c415 1-51,57-117,131-140,142-148,157,162-174,178-201,203-207
+bb-plugins/bb-plugin-copilot-reviews/app.tsx
+  s_89f4e861833abb::t_2ca6f090f9a80f 9,13,93-98,120,128-136,138-152,154-157,161-164,171-175,177-205,216-229
+  s_89f4e861833abb::t_034114df3ba46a 18,55,63,65,68-69,91-92,101,104,115,127,137,168,206-208,230-231
+  s_89f4e861833abb::t_7d919592cfa419 1-8,10-12,14-17,19-54,56-62,64,66-67,70-90,99-100,102-103,105-114,116-119,121-126,153,158-160,165-167,169-170,176,209-215
+bb-plugins/bb-plugin-copilot-reviews/logic.ts
+  s_89f4e861833abb::t_309a4d292be905 85-86
+  s_89f4e861833abb::t_4984423f03e928 1-84,87-97
+bb-plugins/bb-plugin-copilot-reviews/PLUGIN_OVERVIEW.md
+  s_89f4e861833abb::t_034114df3ba46a 2-12
+  s_89f4e861833abb::t_0df98c3c5f0b8b 1,13
+bb-plugins/bb-plugin-copilot-reviews/loop.test.ts
+  s_89f4e861833abb::t_4d67f17f0da978 1-163
+bb-plugins/bb-plugin-copilot-reviews/nub.lock
+  s_89f4e861833abb::t_907faaa090097b 1-1239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8b770a1d264de83c3812ec1008766387d5ca385",
+  "prompts": {},
+  "sessions": {
+    "s_89f4e861833abb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b35f1c35-3df7-4ec8-abc6-8b273927906b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
