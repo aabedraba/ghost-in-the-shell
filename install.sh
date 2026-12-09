@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Link this repository into the places agent tools look, then push the skills
-# into the Docker Sandboxes store and the config to the remote dev machine.
+# Link this repository into the places agent tools look, then push the config
+# to the remote dev machine.
 #
 #   ./install.sh            apply
 #   ./install.sh --dry-run  print what would change, touch nothing
 #
-# Idempotent. Run it again after you add a skill or a rule.
+# The script is idempotent. Run it again after you add a skill or a rule.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,24 +29,14 @@ if [[ $DRY -eq 1 ]]; then
   printf '\033[1mDRY RUN\033[0m nothing is written\n'
 fi
 
-# ---------------------------------------------------------------------------
-# 1. Skills
+# `skills/` holds every skill that this repository distributes. skills-lock.json
+# pins the third-party skills, and it is the only boundary between them and
+# mine. `.claude/skills/` holds the skills about this repository. Claude Code
+# loads them only in this directory, so nothing links them out.
 #
-# `skills/` holds every skill this repository distributes: the ones I wrote or
-# vendored, and the third-party ones that skills-lock.json pins. The lock is
-# the only boundary between the two. `.claude/skills/` holds the skills about
-# this repository itself. Claude Code loads that path when it opens this
-# directory, and nothing links it out.
-#
-# Every skill in `skills/` links into ~/.agents/skills, because that is the
-# first directory `sbx skills import` scans, and it follows a top-level symlink
-# to a directory. ~/.claude/skills then mirrors it the way the skills CLI does,
-# so Claude Code picks the skills up in every project.
-#
-# The link always lives in the global store and points here. The repository is
-# the source. That keeps ~/.agents/skills and ~/.claude/skills in the place the
-# skills CLI expects, so `skills add` still works.
-# ---------------------------------------------------------------------------
+# Each skill links into ~/.agents/skills, the store of the skills CLI, and
+# ~/.claude/skills mirrors that store. The link lives in the global store and
+# points here, so `skills add` still finds the paths it expects.
 step "Skills"
 run mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
 
@@ -65,14 +55,12 @@ in_list() { # in_list <name> <items...>
   return 1
 }
 
-# Land: the CLI-to-repository direction.
-#
-# A project-scoped `skills add` writes the pin into skills-lock.json and the
-# files into .claude/skills/<name>. Without an agent flag it writes them into
-# .agents/skills/<name> and links .claude/skills/<name> to that. The CLI has no
-# flag for another path. So a name the repository lock holds moves from either
-# path into skills/, and it replaces the copy there. An update arrives the same
-# way, and `git diff` then shows what changed upstream.
+# Land: a project-scoped `skills add` writes the files into
+# .claude/skills/<name>. Without an agent flag, it writes them into
+# .agents/skills/<name> and links .claude/skills/<name> to that path. The CLI
+# has no flag for another path. So each name in the repository lock moves into
+# skills/ and replaces the copy there. `git diff` then shows what changed
+# upstream.
 for root in "$REPO/.claude/skills" "$REPO/.agents/skills"; do
   [[ -d "$root" ]] || continue
   for dir in "$root"/*/; do
@@ -94,20 +82,17 @@ if [[ $DRY -eq 0 && -d "$REPO/.agents" ]]; then
   find "$REPO/.agents" -type d -empty -delete 2>/dev/null || true
 fi
 
-# Adopt: the machine-to-repository direction.
-#
-# A global `skills add` writes a new skill as a real directory in the global
-# store, and nothing carried it back here, so it lived on one machine only.
-# This step moves such a directory into skills/. The link step below then links
-# it back, so the round trip closes and a second machine gets the skill from a
-# clone. A name the machine lock holds came from upstream, so its pin joins
-# skills-lock.json below.
+# Adopt: a global `skills add` writes a real directory into the global store,
+# and only this machine has it. The directory moves into skills/, and the link
+# step below links it back, so a clone on a second machine gets the skill too.
+# If the machine lock holds the name, the skill came from upstream, and its pin
+# joins skills-lock.json below.
 declare -a ADOPTED=()
 for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
   [[ -d "$store" ]] || continue
   for dir in "$store"/*/; do
     dir="${dir%/}"
-    # A symlink already resolves into this repository. Only a real directory is new.
+    # A link already points into this repository. Only a real directory is new.
     [[ -L "$dir" ]] && continue
     [[ -f "$dir/SKILL.md" ]] || continue
     name="$(basename "$dir")"
@@ -118,12 +103,11 @@ for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
   done
 done
 
-# Carry the pin forward. A global `skills add` records a third-party skill in
-# the machine lock only, and skills-lock.json is what a fresh clone restores
-# from. So every pinned skill, and every adopted skill the machine lock knows,
-# takes its entry from the machine lock. An entry the machine lock has never
-# seen survives untouched. A skill the repository lock does not name is mine,
-# whatever the machine lock says, because a vendored skill keeps its old name.
+# A global `skills add` records a third-party skill in the machine lock only,
+# but a fresh clone restores from skills-lock.json. So each pinned or adopted
+# skill takes its entry from the machine lock. A skill that the repository lock
+# does not name is mine, whatever the machine lock says, because a vendored
+# skill keeps its upstream name.
 declare -a THEIRS=()
 for dir in "$REPO"/skills/*/; do
   [[ -f "${dir}SKILL.md" ]] || continue
@@ -160,11 +144,9 @@ if [[ ${#THEIRS[@]} -gt 0 ]]; then
   fi
 fi
 
-# Upstream skills ship a manifest per agent under <skill>/agents/. I use Claude
-# only, and Claude reads the SKILL.md frontmatter instead, so those files are
-# inert here. A new install restores them, so prune on every run.
-# This targets the yaml manifests by name. It never touches SKILL.md or a
-# reference file.
+# Upstream skills ship a manifest for each agent under <skill>/agents/. Claude
+# reads the SKILL.md frontmatter instead, so these files are inert here. A new
+# install restores them, so the prune runs each time.
 for stale in $(find "$REPO/skills" "$REPO/.claude/skills" -path '*/agents/*' -name '*.yaml' 2>/dev/null); do
   info "prune ${stale#$REPO/}"
   run rm -f "$stale"
@@ -173,9 +155,9 @@ if [[ $DRY -eq 0 ]]; then
   find "$REPO/skills" "$REPO/.claude/skills" -type d -name agents -empty -delete 2>/dev/null || true
 fi
 
-# A skill under .claude/skills is about this repository. Its location is the
-# whole rule: it loads here and never enters the global store. A name the lock
-# holds is a landing that a dry run did not move, so it is not reported here.
+# A skill under .claude/skills loads here only and never enters the global
+# store. A name in the lock is a landing that a dry run did not move, so this
+# report skips it.
 for dir in "$REPO"/.claude/skills/*/; do
   [[ -f "${dir}SKILL.md" ]] || continue
   name="$(basename "${dir%/}")"
@@ -199,8 +181,8 @@ for src in "$REPO"/skills/*/; do
       run ln -s "$src" "$target"
     fi
   elif [[ -e "$target" ]]; then
-    # A real directory somebody installed globally. Never delete it outright,
-    # because it is the only copy. Move it aside, then link.
+    # A real directory here can be the only copy of a global install, so move
+    # it aside and never delete it.
     info "back up $name -> ${BACKUP/#$HOME/~}/$name"
     run mkdir -p "$BACKUP"
     run mv "$target" "$BACKUP/$name"
@@ -210,7 +192,7 @@ for src in "$REPO"/skills/*/; do
     run ln -s "$src" "$target"
   fi
 
-  # Mirror into ~/.claude/skills as a relative link, matching the skills CLI.
+  # The skills CLI makes the mirror a relative link, so this step does too.
   mirror="$HOME/.claude/skills/$name"
   if [[ -L "$mirror" ]]; then
     [[ "$(readlink "$mirror")" == "../../.agents/skills/$name" ]] || {
@@ -227,12 +209,11 @@ for src in "$REPO"/skills/*/; do
   fi
 done
 
-# Sweep: a link into this repository whose skill no longer exists is dead. A
-# deleted skill would otherwise stay listed in /skills and in the sbx store.
-# Only a link this script or the skills CLI made is touched. ~/.agents comes
-# first, because the ~/.claude mirror points at it and dies with it. A name
-# that skills/ still holds is not dead, because the link step above re-points
-# it, and a dry run has to read the same way as the apply.
+# Sweep: a dead link into this repository keeps a deleted skill listed in
+# /skills. Only a link that this script or the skills CLI made goes. ~/.agents
+# comes first, because the ~/.claude mirror points at it. A name that skills/
+# still holds is not dead, because the link step above re-points it. That check
+# also makes a dry run report the same result as the apply.
 for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
   for link in "$store"/*; do
     [[ -L "$link" && ! -e "$link" ]] || continue
@@ -244,13 +225,9 @@ for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
   done
 done
 
-# ---------------------------------------------------------------------------
-# 2. Rules
-#
 # A plugin cannot carry rules, so a symlink is the only way to share them.
-# ~/.claude/rules loads in every project, and a rule with `paths:` frontmatter
+# ~/.claude/rules loads in every project. A rule with `paths:` frontmatter
 # loads only when Claude reads a matching file.
-# ---------------------------------------------------------------------------
 step "Rules"
 run mkdir -p "$HOME/.claude/rules"
 rules_link="$HOME/.claude/rules/ghost-in-the-shell"
@@ -265,52 +242,15 @@ else
   run ln -s "$REPO/rules" "$rules_link"
 fi
 
-# ---------------------------------------------------------------------------
-# 3. Subagents
-#
-# ~/.claude/agents holds user-level subagents, available in every project.
-# sbx carries no agents at all, so a subagent never reaches a sandbox.
-# ---------------------------------------------------------------------------
-step "Subagents"
-run mkdir -p "$HOME/.claude/agents"
-for src in "$REPO"/agents/*.md; do
-  [[ -f "$src" ]] || continue
-  name="$(basename "$src")"
-  link="$HOME/.claude/agents/$name"
-  if [[ -L "$link" && "$(readlink "$link")" == "$src" ]]; then
-    info "ok   $name"
-  elif [[ -L "$link" ]]; then
-    info "move $name (was a link to $(readlink "$link"))"
-    run rm -f "$link"
-    run ln -s "$src" "$link"
-  elif [[ -e "$link" ]]; then
-    info "back up ~/.claude/agents/$name"
-    run mkdir -p "$BACKUP"
-    run mv "$link" "$BACKUP/agent-$name"
-    run ln -s "$src" "$link"
-  else
-    info "link $name"
-    run ln -s "$src" "$link"
-  fi
-done
-
-# ---------------------------------------------------------------------------
-# 4. Commit attribution and transcript retention
-#
-# The settings switch stops Claude Code adding its own trailer. AGENTS.md
-# covers the agents that do not read this setting.
+# AGENTS.md covers the agents that do not read the attribution setting.
 #
 # `commit` and `pr` must be the empty string, not `false`. Claude Code types
-# them as the attribution text, and an empty string means "no text". A boolean
-# is off-schema: a user settings file passes it through and it happens to read
-# as falsy, but /etc/claude-code/managed-settings.json rejects the whole block
-# ("Failed schema validation"), and the internal check for "the user turned
-# this off" tests `commit === ""`. `sessionUrl` is a real boolean.
+# them as the attribution text, and its "turned off" check is `commit === ""`.
+# /etc/claude-code/managed-settings.json rejects the whole block if it holds a
+# boolean there. `sessionUrl` is a real boolean.
 #
 # Claude Code deletes transcripts after 30 days by default, with no message.
-# The minimum value of cleanupPeriodDays is 1 and `0` fails validation, so
-# 36500 days is the way to keep them.
-# ---------------------------------------------------------------------------
+# The minimum of cleanupPeriodDays is 1, so 36500 days is the way to keep them.
 step "Commit attribution and transcript retention"
 settings="$HOME/.claude/settings.json"
 want='{"attribution":{"commit":"","pr":"","sessionUrl":false},"cleanupPeriodDays":36500}'
@@ -331,17 +271,12 @@ else
   fi
 fi
 
-# ---------------------------------------------------------------------------
-# 4a. Claude Code plugins
-#
 # Each entry is "<plugin>@<marketplace> <marketplace source>". A third-party
-# plugin cannot live in skills/, because it brings subagents and skills that
-# call each other by the plugin prefix, such as /pstack:no-comments and the
-# comment-sicko subagent. So the plugin installs whole from its marketplace.
-# Claude Code turns off auto-update for a third-party marketplace, so the
-# version stays where the first install put it until
+# plugin cannot live in skills/, because its subagents and skills call each
+# other by the plugin prefix. So the plugin installs whole from its
+# marketplace. Claude Code turns off auto-update for a third-party
+# marketplace, so the version stays where the first install put it until
 # `claude plugin update <plugin>@<marketplace>`.
-# ---------------------------------------------------------------------------
 step "Claude Code plugins"
 plugins=(
   "pstack@cursor-plugins cursor/plugins"
@@ -363,19 +298,14 @@ else
   done
 fi
 
-# ---------------------------------------------------------------------------
-# 4b. Commit signing
-#
-# The rule itself is not mine to write. Signing decides who is accountable for
-# a commit, and `user.signingkey` is git identity, so this step only reports
-# what the resolved configuration says. build-kit.sh carries the same rule into
-# a sandbox, and it reads this configuration to do it, so a missing piece here
-# is a missing signature there.
-# ---------------------------------------------------------------------------
+# Signing decides who is accountable for a commit, and `user.signingkey` is
+# git identity. So this step only reports the resolved configuration and never
+# writes it. ukc/build-home.sh reads the same configuration to give the remote
+# dev machine the work includeIf and the signers file.
 step "Commit signing"
 work_config="$HOME/.gitconfig-unikraft"
 if [[ ! -f "$work_config" ]]; then
-  info "none $work_config does not exist, so a sandbox signs nothing"
+  info "none $work_config does not exist"
 else
   for key in commit.gpgsign tag.gpgsign; do
     if [[ "$(git config --file "$work_config" --get "$key" 2>/dev/null)" == "true" ]]; then
@@ -397,96 +327,9 @@ else
   fi
 fi
 
-# ---------------------------------------------------------------------------
-# 5. Docker Sandboxes
-#
-# sbx carries skills only. It cannot carry rules, AGENTS.md, or settings, so
-# anything a sandbox must obey belongs in a skill, or in the project's own
-# committed CLAUDE.md. See templates/project/CLAUDE.md.
-# ---------------------------------------------------------------------------
-step "Docker Sandboxes"
-
-# `sbx skills import` has no quiet flag, and two of its messages are true on
-# every run. `--force` replaces each skill that the store holds, and
-# ~/.claude/skills mirrors ~/.agents/skills, so sbx finds each name a second
-# time. A message about a dead link stays, because it names a link to remove.
-# sed does the filter because grep exits 1 when it prints no line, and that
-# would read as an import failure.
-sbx_import_output() {
-  sed -E \
-    -e '/^ *Warning: skill "[^"]*" already exists in the store and will be overwritten\.$/d' \
-    -e '/^ *Replacing skill "[^"]*"$/d' \
-    -e '/^ *Warning: skipping skill "[^"]*" from .*: already imported from an earlier source$/d' \
-    -e 's/^/  /'
-}
-
-if command -v sbx >/dev/null 2>&1; then
-  if [[ $DRY -eq 1 ]]; then
-    info "would rebuild sbx-kit/ from AGENTS.md and rules/"
-    sbx skills import --dry-run 2>&1 | sbx_import_output || true
-  else
-    # The kit carries what the skills store cannot: CLAUDE.md and the rules.
-    # Rebuild it here so it cannot drift from AGENTS.md or rules/.
-    "$REPO/build-kit.sh" 2>&1 | sed 's/^/  /' || info "kit build failed"
-    sbx skills import --force 2>&1 | sbx_import_output || info "sbx import failed; run 'sbx skills import' by hand"
-  fi
-
-  # `sbx env create` and `sbx env run` with no PATH merge ~/.sbxenv.yaml under
-  # every project, so the kit reaches each sandbox with no --kit flag. sbx
-  # resolves a relative kit path against this file, so the path is absolute.
-  #
-  # The file declares no `workspace:`. sbx rejects that key in a user-level
-  # file, because the file merges under every project and a workspace names one
-  # directory. So a sandbox from this layer alone mounts nothing, and the
-  # project declares its own workspace: copy templates/project/sbxenv.yaml into
-  # the project root.
-  #
-  # The marker line says install.sh owns the file. A file without it is yours,
-  # and install.sh leaves it alone.
-  sbxenv="$HOME/.sbxenv.yaml"
-  marker="# Written by ghost-in-the-shell/install.sh. Remove this line to keep your own edits."
-  # The repository had the name agent-memory before. A file with that marker
-  # holds a kit path that does not exist now, so install.sh must rewrite it.
-  old_marker="# Written by agent-memory/install.sh. Remove this line to keep your own edits."
-  want="$(printf '%s\n' "$marker" \
-    'schemaVersion: "1"' \
-    'agent: claude' \
-    'kits:' \
-    "  - $REPO/sbx-kit")"
-  if [[ -f "$sbxenv" ]] && ! grep -qxF -e "$marker" -e "$old_marker" "$sbxenv"; then
-    info "keep ~/.sbxenv.yaml: it is not ours. Add this entry under kits: to get the kit:"
-    info "  - $REPO/sbx-kit"
-  elif [[ -f "$sbxenv" && "$(cat "$sbxenv")" == "$want" ]]; then
-    info "ok   ~/.sbxenv.yaml"
-  else
-    info "write ~/.sbxenv.yaml, so that 'sbx env run' adds the kit in every project"
-    if [[ $DRY -eq 1 ]]; then
-      printf '%s\n' "$want" | sed 's/^/    /'
-    else
-      [[ -f "$sbxenv" ]] && cp "$sbxenv" "$sbxenv.bak-$STAMP"
-      printf '%s\n' "$want" > "$sbxenv"
-    fi
-  fi
-
-  info ""
-  info "For a sandbox that also gets CLAUDE.md and the rules, give the project a"
-  info "workspace file, then run 'sbx env run' in it with no PATH:"
-  info "  cp $REPO/templates/project/sbxenv.yaml <project>/sbxenv.yaml"
-  info "Or name the kit on one sandbox:"
-  info "  sbx run --kit $REPO/sbx-kit claude ."
-  info "Or add the kit to an existing sandbox (it recreates the container):"
-  info "  sbx kit add <sandbox> $REPO/sbx-kit"
-else
-  info "sbx not installed, skipping"
-fi
-
-# ---------------------------------------------------------------------------
-# 5b. bb plugins
-#
-# bb-plugins/install.sh installs each plugin folder into bb. The git hooks run
-# it again after each pull, so a plugin that arrives in a pull is in bb with no
-# other step. The hooks are links, so a change to githooks/ needs no new run.
-# ---------------------------------------------------------------------------
+# The git hooks run bb-plugins/install.sh after each pull, so a plugin that
+# arrives in a pull gets into bb with no other step. The hooks are links, so a
+# change to githooks/ needs no new run of this script.
 step "bb plugins"
 hooks_dir="$(git -C "$REPO" rev-parse --git-common-dir)/hooks"
 [[ "$hooks_dir" == /* ]] || hooks_dir="$REPO/$hooks_dir"
@@ -515,13 +358,9 @@ else
   "$REPO/bb-plugins/install.sh"
 fi
 
-# ---------------------------------------------------------------------------
-# 6. Remote dev
-#
-# The Unikraft Cloud machine gets its home from the image on the first boot
-# only, so each later change must be pushed. ukc/README.md tells how the
-# machine is made. A Mac without the ssh alias skips this step.
-# ---------------------------------------------------------------------------
+# The Unikraft Cloud machine copies its home from the image on the first boot
+# only, so each later change needs a push. ukc/README.md tells how to make the
+# machine.
 step "Remote dev"
 remote_alias="$(source "$REPO/ukc/common.sh" && printf '%s' "$UKC_SSH_ALIAS")"
 remote_ok=0
@@ -535,22 +374,13 @@ else
   "$REPO/ukc/push-home.sh" 2>&1 | sed 's/^/  /' || info "push failed; run ukc/push-home.sh by hand"
 fi
 
-# ---------------------------------------------------------------------------
-# 7. bb plugins
-#
-# The bb server runs on the remote dev machine, so every plugin runs there.
-# Each `bb` command here runs on the machine over ssh. Outside a bb thread,
-# `bb` on the Mac talks to the old local server, which answers 410. A `path:`
-# plugin loads from the same path on the machine, and mutagen syncs this
-# repository to it.
-# Mutagen does not sync node_modules, because it holds native code for macOS.
-# Without node_modules, the server cannot rebuild the UI of the plugin.
-#
-# So for each plugin in bb-plugins/, and for each `path:` plugin the server
-# already has, this step runs `nub install` on the machine. A plugin that had
-# no node_modules gets a reload. A plugin in bb-plugins/ that the server does
-# not have gets installed.
-# ---------------------------------------------------------------------------
+# The bb server runs on the remote dev machine, so each `bb` command here runs
+# there over ssh. Outside a bb thread, `bb` on the Mac talks to the retired
+# local server, which answers 410. A `path:` plugin loads from the same path on
+# the machine, because mutagen syncs this repository there. Mutagen does not
+# sync node_modules, because it holds native code for macOS. Without
+# node_modules, the server cannot rebuild the plugin UI, so this step runs
+# `nub install` on the machine.
 step "bb plugins"
 remote_bb() { ssh -n -o BatchMode=yes "$remote_alias" bb "$(printf '%q ' "$@")"; }
 if [[ $remote_ok -eq 0 ]]; then
@@ -601,7 +431,7 @@ else
 fi
 
 step "Done"
-info "Verify with: /context and /skills inside Claude Code, and 'sbx skills ls'."
+info "Verify with: /context and /skills inside Claude Code."
 if [[ -d "$BACKUP" ]]; then
   info "Backups: ${BACKUP/#$HOME/~}"
 fi

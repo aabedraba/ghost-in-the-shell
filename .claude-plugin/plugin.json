@@ -2,7 +2,7 @@
   "name": "ghost-in-the-shell",
   "displayName": "Ghost in the shell",
   "version": "0.1.0",
-  "description": "Writing and testing skills held to ASD-STE100 Simplified Technical English, plus a test-writer subagent.",
+  "description": "Writing and testing skills held to ASD-STE100 Simplified Technical English.",
   "author": {
     "name": "Abdallah Abedraba"
   },
@@ -20,6 +20,5 @@
     "./skills/writing-simplified-technical-english",
     "./skills/writing-tests",
     "./skills/writing-user-facing-copy"
-  ],
-  "agents": ["./agents/test-writer.md"]
+  ]
 }

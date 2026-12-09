@@ -1,7 +1,5 @@
-# ~/.bashrc sources this file. It replaces an interactive bash with zsh.
-#
-# The sbx SSH server starts /bin/bash and ignores the login shell in
-# /etc/passwd, so `ssh <name>.sbx` never reaches zsh on its own.
+# ~/.bashrc sources this file. It replaces an interactive bash with zsh, so
+# that a terminal that starts bash still gets the zsh setup.
 #
 # The hand-over needs a terminal on stdin and stdout, no `bash -c` command,
 # and no CLAUDECODE, because Claude Code and remote editors also start bash,

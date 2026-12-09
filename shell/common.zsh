@@ -1,6 +1,6 @@
-# The part of ~/.zshrc that works on the Mac and in a sandbox. The host
-# ~/.zshrc and the sandbox ~/.zshrc both source this file, so a change here
-# reaches both. Keep macOS paths and host-only tools out of it.
+# The part of ~/.zshrc that works on the Mac and on the remote dev machine.
+# The ~/.zshrc of each one sources this file, so a change here reaches both.
+# Keep macOS paths and host-only tools out of it.
 
 alias hg='history | grep'
 alias ll='ls -alF'

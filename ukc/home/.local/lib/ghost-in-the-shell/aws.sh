@@ -5,7 +5,7 @@
 #
 # The install needs no root, so it works as agent, and on Unikraft Cloud it
 # lands on the home volume and stays after a reboot. ~/.aws/config comes from
-# build-kit.sh. The SSO token does not: log in on each machine with
+# ukc/build-home.sh. The SSO token does not: log in on each machine with
 # `aws sso login --sso-session unikraft --use-device-code`.
 #
 # Every failure exits 0, for the reason that nub.sh gives.

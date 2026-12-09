@@ -5,15 +5,12 @@
 #   ukc/build.sh --local    build with docker only, to check the image size
 #                           and run the entrypoint on the Mac
 #
-# build-kit.sh writes the generated half of the sbx kit. The kit's home
-# directory is then copied to ukc/home, because the Docker build context is
-# ukc/ and a COPY cannot reach outside it.
+# build-home.sh writes the generated half of ukc/home first, because the
+# Dockerfile copies ukc/home into the image.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-"$repo_dir/build-kit.sh"
-rm -rf "$ukc_dir/home"
-cp -R "$repo_dir/sbx-kit/files/home" "$ukc_dir/home"
+"$ukc_dir/build-home.sh"
 
 if [[ "${1:-}" == --local ]]; then
   docker build --build-arg "BB_VERSION=$BB_VERSION" -t "remote-dev:$BB_VERSION" "$ukc_dir"

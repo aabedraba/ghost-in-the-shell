@@ -2,7 +2,7 @@
 name: syncing-skills
 description: >
   Syncs the skills on this machine with this repository, which is the source. Covers the round trip: land what `skills add` wrote into `.claude/skills`, adopt a stray it left in the global store, link the repository back out, refresh the pin, and prove no stray remains.
-  Use after `skills add`, after you delete a skill, when `/skills` or `sbx skills ls` lists something this checkout does not hold, when a skill exists in one place but not the other, or when asked to sync, adopt, capture, update, or remove a skill.
+  Use after `skills add`, after you delete a skill, when `/skills` lists something this checkout does not hold, when a skill exists in one place but not the other, or when asked to sync, adopt, capture, update, or remove a skill.
   For the rules a `SKILL.md` must obey use `/writing-for-agents`.
 ---
 
@@ -11,7 +11,7 @@ description: >
 Four words carry the model. `install.sh` prints all four, so the same words name what you read on screen.
 
 - The **source** is this repository. Every skill keeps its real directory in `skills/`, and `skills-lock.json` names the ones that come from upstream.
-- A **link** lives in the global store and points here. Never the reverse. `skills add` and `sbx skills import` both need a real directory tree at `~/.agents/skills`, so that path must hold what they expect to find.
+- A **link** lives in the global store and points here. Never the reverse. `skills add` needs a real directory tree at `~/.agents/skills`, so that path must hold what it expects to find.
 - A **stray** is a real directory in a global store that the source does not hold. A global `skills add` creates one. `install.sh` **adopts** it into `skills/`.
 - A **landing** is a directory the `skills` CLI wrote into `.claude/skills/` in this checkout. A project-scoped `skills add` creates one, because the CLI has no flag for another path. `install.sh` **lands** it in `skills/` when the lock names it, and it replaces the copy there.
 
@@ -27,7 +27,7 @@ Four words carry the model. `install.sh` prints all four, so the same words name
 
 ## Done when
 
-Every entry in `~/.claude/skills` resolves inside this repository, neither global store holds a real directory, `.claude/skills/` holds no directory that the lock names, and the sbx store lists the same names as `skills/`.
+Every entry in `~/.claude/skills` resolves inside this repository, neither global store holds a real directory, and `.claude/skills/` holds no directory that the lock names.
 
 ```sh
 for d in ~/.claude/skills/*; do
@@ -38,22 +38,13 @@ find ~/.agents/skills ~/.claude/skills -maxdepth 1 -mindepth 1 -type d
 for d in .claude/skills/*/; do
   jq -e --arg n "$(basename "$d")" '.skills | has($n)' skills-lock.json >/dev/null && echo "landing not moved: $d"
 done
-diff <(ls -d skills/*/ | xargs -n1 basename | sort) <(sbx skills ls --quiet | sort)
 ```
 
-Silence from all four is the pass. The first prints a skill the source does not own. The second prints a stray. The third prints a landing. The fourth prints a name the sbx store and `skills/` disagree on.
+Silence from all three is the pass. The first prints a skill the source does not own. The second prints a stray. The third prints a landing.
 
 ## Deleting a skill
 
-`sbx skills import` adds and replaces. It never removes. So a deleted skill stays in the sbx store until you remove it by name:
-
-```sh
-sbx skills rm --force <name>
-```
-
-`--force` is required, because the command asks for confirmation and stdin is not a terminal here. `install.sh` sweeps the dead links in the global stores on its own.
-
-The store holds a full copy of every imported skill, under `~/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills/<name>`. An untracked skill that vanished from `skills/` can come back from there, as long as nobody ran `sbx skills rm` on it.
+Delete `skills/<name>`, then run `./install.sh`. It sweeps the dead links in the global stores on its own, and `ukc/push-home.sh` removes the skill from the remote dev machine.
 
 A `hold` line in the output is correct and needs no action. It names a skill under `.claude/skills/`, such as this one, which loads here and never enters the global store.
 

@@ -93,7 +93,7 @@ if ! installed="$(bb plugin list --json 2>/dev/null)"; then
   exit 0
 fi
 
-changed() { # changed <path>: true if <path> changed between $SINCE and HEAD
+changed() {
   [[ -n "$SINCE" ]] || return 1
   ! git -C "$REPO" diff --quiet "$SINCE" HEAD -- "$1" 2>/dev/null
 }

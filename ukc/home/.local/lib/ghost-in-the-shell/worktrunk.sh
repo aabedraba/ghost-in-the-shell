@@ -3,12 +3,11 @@
 #
 #   sh worktrunk.sh [latest|<release tag>]
 #
-# The sandbox image holds no xz, no apt, and no cargo, so worktrunk's own
-# installer fails: it unpacks a .tar.xz. python3 holds the lzma module, which
-# unpacks the asset here instead. The upstream .sha256 file checks the asset.
+# The home stage of ukc/Dockerfile installs no xz and no cargo, so worktrunk's
+# own installer fails, because it unpacks a .tar.xz. The lzma module of python3
+# unpacks the asset here instead.
 #
-# Every failure exits 0 on purpose. A network problem must not fail the
-# sandbox create, because the rules and the settings still have value alone.
+# Every failure exits 0, for the reason that nub.sh gives.
 set -e
 version=${1:-latest}
 

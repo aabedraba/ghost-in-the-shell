@@ -5,7 +5,7 @@
 # Four stages:
 #   node    Node.js from nodejs.org, for bb and for the final image
 #   bb      the bb host package, pinned to the version of the bb desktop app
-#   home    /home/agent as the sbx kit makes it, with the same scripts
+#   home    /home/agent from ukc/home, with the scripts in ukc/home/.local/lib
 #   final   Ubuntu 24.04 as a full system, as in boldsoftware/exeuntu, with
 #           sshd, the tools, Docker, the bb package, and the home as a seed
 #
@@ -14,7 +14,7 @@
 # entrypoint copies it to /home/agent.
 #
 # npm runs here because the image build has no nub. The rule for nub is
-# about the Mac and the sandbox shell, not about a Dockerfile.
+# about the Mac and the machine shell, not about a Dockerfile.
 
 ARG BB_VERSION
 # The major version only. The node stage takes the newest release of this
@@ -22,9 +22,8 @@ ARG BB_VERSION
 # `engines` field of the bb-app package.json gives the majors that bb accepts.
 ARG NODE_VERSION=24
 
-# ----------------------------------------------------------------------------
 # node: the official Node.js binaries need glibc 2.28 or later, so they run
-# on Ubuntu 24.04. SHASUMS256.txt next to each release holds the checksums.
+# on Ubuntu 24.04.
 FROM ubuntu:24.04 AS node
 ARG NODE_VERSION
 RUN set -eux; \
@@ -43,7 +42,6 @@ RUN set -eux; \
     rm "$file"; \
     node --version
 
-# ----------------------------------------------------------------------------
 # bb: the host package and its native modules. Copied from the ROM Dockerfile
 # in unikraft-labs/bb-sandbox-bastion, which runs the same daemon.
 FROM node AS bb
@@ -75,11 +73,10 @@ RUN set -eux; \
            "${tree}/node_modules/npm" \
            "${tree}/node_modules/better-sqlite3"
 
-# ----------------------------------------------------------------------------
-# home: replay the sbx kit into /home/agent. build.sh copies
-# sbx-kit/files/home to ukc/home first. The install order is the one in
-# sbx-kit/spec.yaml. Each kit script exits 0 on a failure, so the stage checks
-# the binaries at the end and fails the build when one is absent.
+# home: build /home/agent from ukc/home. build.sh runs build-home.sh first,
+# which fills the generated half. Each script under .local/lib exits 0 on a
+# failure, so the stage checks the binaries at the end and fails the build
+# when one is absent.
 FROM ubuntu:24.04 AS home
 
 ARG WORKTRUNK_VERSION=latest
@@ -94,15 +91,15 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 # The Ubuntu image holds an `ubuntu` user with uid 1000. The agent must be
-# uid 1000 too, the same as in the sbx container, so mutagen keeps one owner.
+# uid 1000 too, so mutagen keeps one owner.
 RUN set -eux; \
     usermod --login agent --home /home/agent --move-home --shell /usr/bin/zsh ubuntu; \
     groupmod --new-name agent ubuntu
 
 COPY --chown=agent:agent home/ /home/agent/
 
-# shell.sh compiles the host terminfo and sets the login shell. It runs as
-# root. The packages it installs are already here.
+# shell.sh runs before USER agent, because it must run as root. The packages
+# that it installs are already in this stage.
 RUN sh /home/agent/.local/lib/ghost-in-the-shell/shell.sh
 
 USER agent
@@ -111,7 +108,6 @@ ENV HOME=/home/agent
 ENV PATH=/home/agent/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 # Claude Code comes before worktrunk-plugin.sh, which needs `claude` on PATH.
-# In the sbx container the image holds it already.
 RUN set -eux; \
     lib=/home/agent/.local/lib/ghost-in-the-shell; \
     sh "$lib/worktrunk.sh" "${WORKTRUNK_VERSION}"; \
@@ -120,8 +116,6 @@ RUN set -eux; \
     sh "$lib/worktrunk-plugin.sh"; \
     sh "$lib/settings.sh"; \
     sh "$lib/aws.sh"; \
-    mkdir -p /home/agent/.local/bin; \
-    install -m 0755 /home/agent/.local/share/ghost-in-the-shell/bin/* /home/agent/.local/bin/; \
     sh "$lib/zsh.sh"; \
     git config --global include.path /home/agent/.gitconfig-ghost-in-the-shell; \
     test -x /home/agent/.local/bin/wt; \
@@ -131,7 +125,6 @@ RUN set -eux; \
     test -d /home/agent/.oh-my-zsh; \
     rm -rf /home/agent/.oh-my-zsh/.git /home/agent/.npm /home/agent/.cache
 
-# ----------------------------------------------------------------------------
 # final: what boots on Unikraft Cloud.
 FROM ubuntu:24.04
 
@@ -140,7 +133,7 @@ ARG BB_VERSION
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 # A full Ubuntu system, not the minimal container image. From
-# boldsoftware/exeuntu, with zsh, fzf, tmux, and xz-utils added for the kit,
+# boldsoftware/exeuntu, with zsh, fzf, tmux, and xz-utils added for ukc/home,
 # and without Ubuntu's Docker packages, which are older than Docker's own:
 #   - dist-upgrade takes the security fixes that came after the base image.
 #   - unminimize and the reinstall of each package put back the man pages and
@@ -193,8 +186,8 @@ RUN set -eux; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*
 
-# Docker Engine, from Docker's own apt repository, for the latest release.
-# The kernel has no nftables, so iptables uses the legacy back end.
+# Docker comes from Docker's own apt repository, because Ubuntu's packages are
+# older. The kernel has no nftables, so iptables uses the legacy back end.
 #
 # docker-daemon.json turns ip6tables off, because the kernel has no nat table
 # for IPv6. The entrypoint starts dockerd.
@@ -243,8 +236,7 @@ RUN set -eux; \
 # daemon-loop.sh gives it one of its own.
 RUN install -d /usr/local/etc && printf 'prefix=/home/agent/.local\n' > /usr/local/etc/npmrc
 
-# Tailscale, from Tailscale's own apt repository. The entrypoint starts
-# tailscaled.
+# The entrypoint starts tailscaled.
 RUN set -eux; \
     . /etc/os-release; \
     curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.noarmor.gpg" \
@@ -256,7 +248,6 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     tailscale version
 
-# The GitHub CLI, from GitHub's own apt repository.
 RUN set -eux; \
     install -d -m 0755 /etc/apt/keyrings; \
     curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
@@ -269,8 +260,6 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     gh --version
 
-# The unikraft CLI, from its GitHub release. `latest` is the tag that
-# releases/latest sends to. Each release has a checksums file.
 ARG UNIKRAFT_VERSION=latest
 RUN set -eux; \
     repo=https://github.com/unikraft-cloud/cli; \
@@ -293,10 +282,9 @@ RUN set -eux; \
     rm -rf /tmp/unikraft; \
     unikraft version
 
-# zig, as a tool of its own. gcc from build-essential is the C and C++
-# compiler, so make, CMake, autoconf, and cgo find it under the usual names.
-# `latest` is the newest release in the index on ziglang.org, which also holds
-# the checksum of each tarball.
+# zig installs as a tool of its own, not as cc. gcc from build-essential stays
+# the C and C++ compiler, so make, CMake, autoconf, and cgo find it under the
+# usual names.
 ARG ZIG_VERSION=latest
 RUN set -eux; \
     index=$(curl -fsSL https://ziglang.org/download/index.json); \
@@ -313,8 +301,6 @@ RUN set -eux; \
     ln -s /opt/zig/zig /usr/local/bin/zig; \
     zig version
 
-# Go, from go.dev. `latest` is the newest stable release in the list on
-# go.dev, which also holds the checksum of each archive.
 ARG GO_VERSION=latest
 RUN set -eux; \
     archive=$(curl -fsSL 'https://go.dev/dl/?mode=json&include=all' | \
@@ -326,8 +312,6 @@ RUN set -eux; \
     rm /tmp/go.tar.gz; \
     /usr/local/go/bin/go version
 
-# Deno, from its GitHub release. `latest` is the version in release-latest.txt
-# on dl.deno.land. Each zip in the release has a .sha256sum file next to it.
 ARG DENO_VERSION=latest
 RUN set -eux; \
     version=${DENO_VERSION}; \
@@ -341,10 +325,10 @@ RUN set -eux; \
     rm "$zip"; \
     deno --version
 
-# ttt, the terminal editor, from its GitHub release. The release has no
-# checksum file, so the checksums come from the Homebrew formula in
-# eugenioenko/homebrew-ttt. Change the version and the checksums together.
-# The Open on host bb plugin starts `ttt .` in the terminal of a thread.
+# The ttt release has no checksum file, so the checksums come from the Homebrew
+# formula in eugenioenko/homebrew-ttt. Change the version and the checksums
+# together. The Open on host bb plugin starts `ttt .` in the terminal of a
+# thread.
 ARG TTT_VERSION=1.9.0
 RUN set -eux; \
     arch=$(dpkg --print-architecture); \
@@ -358,7 +342,6 @@ RUN set -eux; \
     rm /tmp/ttt; \
     ttt --version
 
-# The DuckDB CLI, a single static binary. From boldsoftware/exeuntu.
 ARG DUCKDB_VERSION=1.5.5
 RUN set -eux; \
     arch=$(dpkg --print-architecture); \
@@ -369,13 +352,9 @@ RUN set -eux; \
     duckdb --version
 
 # The `ubuntu` user of the image becomes `agent`, with uid 1000, as in the
-# home stage. The entrypoint seeds the home.
-# The password `*` means no password and not a locked account. The image
-# writes `!`, which is a lock, and sshd with UsePAM off refuses a locked
-# account. The docker group gives agent the Docker socket with no sudo.
-#
-# sudo needs no password, the same as in the sbx container. verifypw=any lets
-# `sudo -v` pass for a user with no password.
+# home stage. The password `*` means no password and not a locked account. The
+# image writes `!`, which is a lock, and sshd with UsePAM off refuses a locked
+# account. verifypw=any lets `sudo -v` pass for a user with no password.
 RUN set -eux; \
     usermod --login agent --comment agent --home /home/agent --shell /usr/bin/zsh --password '*' ubuntu; \
     groupmod --new-name agent ubuntu; \
@@ -415,7 +394,7 @@ RUN set -eux; \
 
 # A non-interactive ssh command reads /etc/zsh/zshenv only, and a bash from
 # a tool reads /etc/profile.d. Both must find claude, wt, nub, bb, go, and
-# the tools in ~/go/bin, and the prompt in the kit .zshrc reads MACHINE_KIND.
+# the tools in ~/go/bin, and the prompt in ukc/home/.zshrc reads MACHINE_KIND.
 #
 # image-id changes when this layer or a layer above it builds again, and so
 # with each change to the image. The boot log shows it next to the image that

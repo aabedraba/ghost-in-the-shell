@@ -8,8 +8,8 @@
 # `mutagen sync terminate remote-dev`, then `ukc/sync.sh`. The new session has
 # no common history, so a file on one side only goes to the other side.
 #
-# `.git` stays in the sync on purpose. pr-reviews makes a worktree on the Mac
-# with `wt switch pr:N`, and the machine must see it.
+# `.git` stays in the sync on purpose. A worktree made on the Mac with
+# `wt switch` must show on the machine.
 sync:
   defaults:
     mode: two-way-resolved

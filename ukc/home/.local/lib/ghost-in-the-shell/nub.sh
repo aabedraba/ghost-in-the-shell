@@ -5,11 +5,11 @@
 #
 # The layout is the one the upstream installer writes, so `nub upgrade` still
 # works in place. The upstream installer is not used, because it edits a shell
-# profile, and ~/.local/bin is already on the sandbox PATH. nub finds its
+# profile, and ~/.local/bin is already on the PATH of the machine. nub finds its
 # launcher next to the real binary, so the links point into ~/.nub/bin.
 #
-# Every failure exits 0 on purpose. A network problem must not fail the
-# sandbox create, because the rules and the settings still have value alone.
+# Every failure exits 0 on purpose, so that one network problem does not stop
+# the other scripts. The Dockerfile checks each binary at the end.
 set -e
 version=${1:-latest}
 

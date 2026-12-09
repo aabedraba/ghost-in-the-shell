@@ -2,13 +2,12 @@
 #
 #   ln -sf ~/github/aabedraba/ghost-in-the-shell/host/zsh/zshrc ~/.zshrc
 #
-# The aliases and functions live in shell/common.zsh, because a sandbox
-# sources that file too. Put only macOS paths and host-only tools here.
+# The aliases and functions live in shell/common.zsh, because the remote dev
+# machine sources that file too. Put only macOS paths and host-only tools here.
 
 # :A resolves the ~/.zshrc symlink, so the path is the repository, not $HOME.
 GHOST_IN_THE_SHELL_REPO=${${(%):-%x}:A:h:h:h}
 
-## oh my zsh
 if type brew &>/dev/null; then
 	FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
 
@@ -19,20 +18,11 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="robbyrussell"
 plugins=(httpie stripe deno brew git docker)
 source $ZSH/oh-my-zsh.sh
-# DISABLE_MAGIC_FUNCTIONS="true"
 
-## Misc
 bindkey "\M-B\M- " magic-space # https://relativkreativ.at/articles/why-chaining-commands-with-pipes-in-mac-os-x-does-not-always-work
 
-source "$GHOST_IN_THE_SHELL_REPO/host/zsh/sb.zsh"
-source "$GHOST_IN_THE_SHELL_REPO/host/zsh/ucwatch.zsh"
-
-## Aplication specific config
-
-# Go
 export PATH="$PATH:$(go env GOPATH)/bin"
 
-# Flutter
 export CHROME_EXECUTABLE="/Applications/Chromium.app/Contents/MacOS/Chromium"
 
 export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
@@ -47,36 +37,22 @@ alias ap='pbpaste | xargs adb shell input text'
 alias eap='adb shell input text "a@abedraba.com"'
 alias eas="pnpm dlx eas-cli@latest"
 
-# Flutter End
-
-# THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
-
-# unikraft
 export KRAFTKIT_NO_CHECK_UPDATES=true
 export KRAFTKIT_COLLECT_ANONYMOUS_TELEMETRY=true
 source <(unikraft completion -c zsh)
 # fra0-bench starts zsh only for an ssh login that sends this variable, because
-# other people use the same account. The Ghostty ssh wrapper puts a SetEnv on
-# the command line, and ssh then ignores each SetEnv in ~/.ssh/config. So
-# ~/.ssh/config sends this variable with SendEnv.
+# other people use the same account. ~/.ssh/config sends it with SendEnv,
+# because the Ghostty ssh wrapper puts a SetEnv on the command line, and ssh
+# then ignores each SetEnv in ~/.ssh/config.
 export LC_GITS_ZSH=1
 
-# bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# nub
 export PATH="$HOME/.nub/bin:$PATH"
-
-# nub shims
 export PATH="$HOME/.nub/shims:$PATH"
-
-# nub node shim
 export PATH="$HOME/.nub/node-shim:$PATH"
 
-# Added by git-ai installer on Tue Sep 15 10:48:12 2026
 export PATH="$HOME/.git-ai/bin:$PATH"
 
 [[ -s "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
@@ -85,5 +61,9 @@ export PATH="$HOME/.git-ai/bin:$PATH"
 source "$GHOST_IN_THE_SHELL_REPO/shell/common.zsh"
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
-# Added by the Hunk installer (https://hunk.dev)
 export PATH='/Users/abdallah_unikraft/.hunk/bin':"$PATH"
+export PATH="/Users/abdallah_unikraft/.git-ai/bin:$PATH"
+
+# The SDKMAN installer needs this block at the end of the file.
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"

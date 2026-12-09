@@ -1,5 +1,11 @@
-# build.sh copies sbx-kit/files/home here for the Docker build context.
-home/
+# build-home.sh generates these from AGENTS.md, rules/, shell/, and the git
+# config and terminfo of the Mac. The scripts under home/.local/lib and the
+# dotfiles are written by hand and committed.
+home/.claude/
+home/.gitconfig-*
+home/.config/ghost-in-the-shell/
+home/.local/share/ghost-in-the-shell/
+home/.aws/
 # up.sh writes the ssh config with the hostname of the instance.
 ssh-config.local
 ssh-config.*.local
