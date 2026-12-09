@@ -1,0 +1,54 @@
+bb-plugins/bb-plugin-claude-artifacts/nub.lock
+  s_29919705c296da::t_8fdb1753151da6 1-1294
+bb-plugins/bb-plugin-claude-artifacts/contract.ts
+  s_29919705c296da::t_f371db68b8c52c 1-30
+bb-plugins/bb-plugin-claude-artifacts/lib/utils.ts
+  s_29919705c296da::t_07ba7efc61c8b6 1-17
+bb-plugins/bb-plugin-claude-artifacts/components/ui/icon.tsx
+  s_29919705c296da::t_07ba7efc61c8b6 1-8
+bb-plugins/bb-plugin-claude-artifacts/components/ui/motion.ts
+  s_29919705c296da::t_07ba7efc61c8b6 1-4
+bb-plugins/bb-plugin-claude-artifacts/logic.ts
+  s_29919705c296da::t_24a1671fd6bd0e 1-186
+bb-plugins/bb-plugin-claude-artifacts/assets/icon.svg
+  s_29919705c296da::t_cdbb7c243b52d7 1
+bb-plugins/bb-plugin-claude-artifacts/skills/claude-artifacts/SKILL.md
+  s_29919705c296da::t_8f02e70adbe0c9 1-52
+bb-plugins/bb-plugin-claude-artifacts/tsconfig.json
+  s_29919705c296da::t_2a06f3d6e087d4 1-15
+bb-plugins/bb-plugin-claude-artifacts/components/ui/button.tsx
+  s_29919705c296da::t_07ba7efc61c8b6 1-59
+bb-plugins/bb-plugin-claude-artifacts/host.ts
+  s_29919705c296da::t_4a21d8d49ea738 1-123
+bb-plugins/bb-plugin-claude-artifacts/.gitignore
+  s_29919705c296da::t_07ba7efc61c8b6 1-10
+bb-plugins/bb-plugin-claude-artifacts/server.ts
+  s_29919705c296da::t_58055868e8acdc 183-186
+  s_29919705c296da::t_0630bc5d2dfecb 1-182,187-191
+bb-plugins/bb-plugin-claude-artifacts/components.json
+  s_29919705c296da::t_07ba7efc61c8b6 1-21
+bb-plugins/bb-plugin-claude-artifacts/app.tsx
+  s_29919705c296da::t_6bb464689e4a57 96
+  s_29919705c296da::t_7a2efbc3f782f5 1-95,97-179,181-250,252-324,326-329
+  s_29919705c296da::t_f0044c0fe3811b 180,251,325
+bb-plugins/bb-plugin-claude-artifacts/logic.test.ts
+  s_29919705c296da::t_b47a1a411824ff 1-60
+bb-plugins/bb-plugin-claude-artifacts/package.json
+  s_29919705c296da::t_412f2a8016d458 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3e49e0ba4a95813f8bc330b54e129c021e468f5f",
+  "prompts": {},
+  "sessions": {
+    "s_29919705c296da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7c6bdf4-f2de-4554-960e-a27b721cd1ec",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
