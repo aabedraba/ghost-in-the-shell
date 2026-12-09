@@ -1,0 +1,116 @@
+shell/common.zsh
+  s_1416eb5958e73a::t_2454ebe91f42c5 1
+  s_28b01009c6c147::t_d43ebcab8a3cda 2-3
+ukc/home/.local/lib/ghost-in-the-shell/zsh.sh
+  s_28b01009c6c147::t_77d092f41c5912 20-22
+  s_1416eb5958e73a::t_d17cd6365207f0 1-19,23-26
+ukc/home/.zshrc
+  s_1416eb5958e73a::t_d17cd6365207f0 1-29
+ukc/mutagen.yml
+  s_1416eb5958e73a::t_f693f355765c91 11-12
+ukc/.gitignore
+  s_1416eb5958e73a::t_2b1dd2dde2b072 1-8
+ukc/Dockerfile
+  s_28b01009c6c147::t_7b9526c7e1591d 101-102
+  s_1416eb5958e73a::t_0c84177ef2f16b 136,397
+  s_28b01009c6c147::t_6da53c8b8d3941 26
+  s_28b01009c6c147::t_7a35e374f1c3e4 189-190
+  s_28b01009c6c147::t_7f35b0971559be 239
+  s_28b01009c6c147::t_e46a2ab5357ebd 285-287
+  s_28b01009c6c147::t_743703fac6872b 355-357
+  s_1416eb5958e73a::t_2c6d0105079b7b 8,17,76-79,94
+  s_28b01009c6c147::t_fc52dc4439b56a 328-331
+ukc/push-home.sh
+  s_28b01009c6c147::t_4e53ae2fda61db 20-23
+  s_28b01009c6c147::t_9d39e37916f26c 9-10
+  s_1416eb5958e73a::t_0c84177ef2f16b 30,42,65
+  s_1416eb5958e73a::t_2c6d0105079b7b 13,16,34,57,89,97,130,133
+ukc/home/.zshenv
+  s_1416eb5958e73a::t_d17cd6365207f0 1-5
+ukc/home/.tmux.conf
+  s_1416eb5958e73a::t_d17cd6365207f0 1-10
+.claude-plugin/plugin.json
+  s_1416eb5958e73a::t_0011182cf8cc26 5,23
+ukc/home/.local/lib/ghost-in-the-shell/settings.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-14,17-21,23-24
+  s_28b01009c6c147::t_77d092f41c5912 15-16
+  s_1416eb5958e73a::t_0011182cf8cc26 22
+ukc/home/.local/lib/ghost-in-the-shell/worktrunk-plugin.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-16
+ukc/home/.local/lib/ghost-in-the-shell/aws.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-38
+host/claude-history/backup.sh
+  s_1416eb5958e73a::t_0011182cf8cc26 2,5,7-8,11,13
+.claude/skills/syncing-skills/SKILL.md
+  s_1416eb5958e73a::t_f693f355765c91 5,14,30,43,47
+ukc/home/.local/lib/ghost-in-the-shell/worktrunk.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-6,9-40
+  s_28b01009c6c147::t_77d092f41c5912 7-8
+ukc/build.sh
+  s_1416eb5958e73a::t_2c6d0105079b7b 8-9,13
+install.sh
+  s_28b01009c6c147::t_c68fab64b77998 377-383
+  s_28b01009c6c147::t_60f365aa10e7d9 184-185
+  s_28b01009c6c147::t_b9f45955a238a4 330-332
+  s_28b01009c6c147::t_3637ca17990d62 301-304
+  s_28b01009c6c147::t_63122f4ece91b0 361-363
+  s_28b01009c6c147::t_0268a109a0a653 195
+  s_28b01009c6c147::t_4a142a7cccdaa5 8
+  s_28b01009c6c147::t_3548f52a3e0338 245,248-250,253
+  s_28b01009c6c147::t_183e83b729b6f1 229
+  s_28b01009c6c147::t_2498771dbfca54 95
+  s_28b01009c6c147::t_596ffabfbae757 85-89
+  s_28b01009c6c147::t_0135572acabc5d 106-110
+  s_28b01009c6c147::t_fbf2124fdfd560 32-35,37-39
+  s_1416eb5958e73a::t_503236d7a38457 2-3,308,434
+  s_28b01009c6c147::t_9c56fd84496303 147-149
+  s_28b01009c6c147::t_7f429e09364d13 58-63
+  s_28b01009c6c147::t_1e278b32a3bc79 275-278
+  s_28b01009c6c147::t_9df158ebb20cd8 212-216
+  s_28b01009c6c147::t_b263977e74b0ed 158-160
+ukc/home/.local/lib/ghost-in-the-shell/bash-to-zsh.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-12
+ukc/home/.local/lib/ghost-in-the-shell/nub.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-47
+ukc/home/.local/lib/ghost-in-the-shell/shell.sh
+  s_1416eb5958e73a::t_d17cd6365207f0 1-3,5,10-29
+  s_28b01009c6c147::t_77d092f41c5912 4,6-9
+ukc/build-home.sh
+  s_28b01009c6c147::t_a68d2d176aff2b 34-36
+  s_28b01009c6c147::t_dabba66709ec45 95
+  s_1416eb5958e73a::t_88a0af374ba43f 1-24,26-28,33,37-44,46,49-60,64,66-70,72-77,79-84,87-88,91-94,96-98,102-113,115-117,121,124-125
+  s_1416eb5958e73a::t_fa4d7836ded9b9 25,29-32,45,61-63,65,71,78,85-86,89-90,99-101,114,120,122-123,126-127
+  s_28b01009c6c147::t_dc8558c601a926 47-48
+  s_28b01009c6c147::t_4ce100f3049124 118-119
+host/zsh/zshrc
+  s_28b01009c6c147::t_d43ebcab8a3cda 44-46
+  s_1416eb5958e73a::t_0011182cf8cc26 65
+  s_1416eb5958e73a::t_2454ebe91f42c5 5-6
+  s_28b01009c6c147::t_12f732859dd827 66-69
+bb-plugins/install.sh
+  s_28b01009c6c147::t_2fa0f55682a2da 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e1695e0078297dc9b63c9f40fb4a0686805be57",
+  "prompts": {},
+  "sessions": {
+    "s_1416eb5958e73a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ead1765-a923-4b78-8ae0-9711fd88c91f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    },
+    "s_28b01009c6c147": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44e94cc1-9854-4a13-84aa-37ec8cd40e28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
