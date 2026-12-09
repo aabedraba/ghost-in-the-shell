@@ -1,0 +1,93 @@
+bb-plugins/bb-plugin-grafana/logic.ts
+  s_94584370f00746::t_fe7a833f1721e7 1-98
+bb-plugins/bb-plugin-claude-artifacts/assets/icon.svg
+  s_29919705c296da::t_cdbb7c243b52d7 1
+bb-plugins/bb-plugin-claude-artifacts/contract.ts
+  s_29919705c296da::t_f371db68b8c52c 1-30
+bb-plugins/bb-plugin-grafana/assets/icon.svg
+  s_94584370f00746::t_3836ddaca0517e 1
+bb-plugins/bb-plugin-claude-artifacts/skills/claude-artifacts/SKILL.md
+  s_29919705c296da::t_8f02e70adbe0c9 1-52
+bb-plugins/bb-plugin-grafana/package.json
+  s_94584370f00746::t_3836ddaca0517e 1-51
+bb-plugins/bb-plugin-claude-artifacts/app.tsx
+  s_29919705c296da::t_7a2efbc3f782f5 1-95,97-179,181-250,252-324,326-329
+  s_29919705c296da::t_6bb464689e4a57 96
+  s_29919705c296da::t_f0044c0fe3811b 180,251,325
+bb-plugins/bb-plugin-grafana/lib/utils.ts
+  s_94584370f00746::t_3836ddaca0517e 1-17
+bb-plugins/bb-plugin-claude-artifacts/logic.test.ts
+  s_29919705c296da::t_b47a1a411824ff 1-60
+bb-plugins/bb-plugin-grafana/components/ui/icon.tsx
+  s_94584370f00746::t_3836ddaca0517e 1-8
+bb-plugins/bb-plugin-grafana/tsconfig.json
+  s_94584370f00746::t_3836ddaca0517e 1-15
+bb-plugins/bb-plugin-grafana/components/ui/button.tsx
+  s_94584370f00746::t_3836ddaca0517e 1-59
+bb-plugins/bb-plugin-claude-artifacts/.gitignore
+  s_29919705c296da::t_07ba7efc61c8b6 1-10
+bb-plugins/bb-plugin-grafana/app.tsx
+  s_94584370f00746::t_8c7dc60d73617f 1-503
+bb-plugins/bb-plugin-grafana/components.json
+  s_94584370f00746::t_3836ddaca0517e 1-21
+bb-plugins/bb-plugin-claude-artifacts/host.ts
+  s_29919705c296da::t_4a21d8d49ea738 1-123
+bb-plugins/bb-plugin-claude-artifacts/components/ui/motion.ts
+  s_29919705c296da::t_07ba7efc61c8b6 1-4
+bb-plugins/bb-plugin-claude-artifacts/package.json
+  s_29919705c296da::t_412f2a8016d458 1-52
+bb-plugins/bb-plugin-claude-artifacts/components.json
+  s_29919705c296da::t_07ba7efc61c8b6 1-21
+bb-plugins/bb-plugin-claude-artifacts/tsconfig.json
+  s_29919705c296da::t_2a06f3d6e087d4 1-15
+bb-plugins/bb-plugin-claude-artifacts/logic.ts
+  s_29919705c296da::t_24a1671fd6bd0e 1-186
+bb-plugins/bb-plugin-claude-artifacts/lib/utils.ts
+  s_29919705c296da::t_07ba7efc61c8b6 1-17
+bb-plugins/bb-plugin-grafana/components/ui/motion.ts
+  s_94584370f00746::t_3836ddaca0517e 1-4
+bb-plugins/bb-plugin-grafana/skills/grafana/SKILL.md
+  s_94584370f00746::t_8c7dc60d73617f 1-62
+bb-plugins/bb-plugin-claude-artifacts/components/ui/icon.tsx
+  s_29919705c296da::t_07ba7efc61c8b6 1-8
+bb-plugins/bb-plugin-claude-artifacts/server.ts
+  s_29919705c296da::t_0630bc5d2dfecb 1-182,187-191
+  s_29919705c296da::t_58055868e8acdc 183-186
+bb-plugins/bb-plugin-grafana/.gitignore
+  s_94584370f00746::t_3836ddaca0517e 1-2
+bb-plugins/bb-plugin-grafana/logic.test.ts
+  s_94584370f00746::t_fe7a833f1721e7 1-50,52-80
+  s_94584370f00746::t_71754d9aecfb22 51
+bb-plugins/bb-plugin-claude-artifacts/components/ui/button.tsx
+  s_29919705c296da::t_07ba7efc61c8b6 1-59
+bb-plugins/bb-plugin-claude-artifacts/nub.lock
+  s_29919705c296da::t_8fdb1753151da6 1-1294
+bb-plugins/bb-plugin-grafana/nub.lock
+  s_94584370f00746::t_c7aa874958081e 1-1294
+bb-plugins/bb-plugin-grafana/server.ts
+  s_94584370f00746::t_85bcc99a311a94 1-302
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "629537168983ce55cabd8ce3e2c7eedcd66a9dc8",
+  "prompts": {},
+  "sessions": {
+    "s_29919705c296da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7c6bdf4-f2de-4554-960e-a27b721cd1ec",
+        "model": "unknown"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    },
+    "s_94584370f00746": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c30e5dc-0a1f-4a92-bba6-2855304b2fd0",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
