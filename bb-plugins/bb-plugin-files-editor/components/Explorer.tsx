@@ -27,7 +27,6 @@ export interface ExplorerProps {
   includeHidden: boolean;
   onToggleHidden: (next: boolean) => void;
   onOpenFile: (path: string) => void;
-  /** A hit from the text search: open the file on that line. */
   onOpenMatch: (path: string, line: number) => void;
   onRefresh: () => void;
   onQuickOpen: () => void;
@@ -83,7 +82,6 @@ export function Explorer({
 
   const tree = useMemo(() => buildTree(entries), [entries]);
 
-  // Reveal the active file by opening every directory above it.
   useEffect(() => {
     if (activePath === null) return;
     setExpanded((current) => {

@@ -36,7 +36,6 @@ export type FileViewMode = "preview" | "read" | "edit";
  */
 export const MARKDOWN_PREVIEW_MAX_CHARS = 1024 * 1024;
 
-/** Whether `text`, as the contents of `path`, is rendered in Preview. */
 export function canPreviewMarkdown(path: string, text: string): boolean {
   return isMarkdownPath(path) && text.length <= MARKDOWN_PREVIEW_MAX_CHARS;
 }

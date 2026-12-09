@@ -1,57 +1,23 @@
-# skills/ holds every skill this repository distributes
+# skills
 
-Two classes of skill live here, and `skills-lock.json` in the repository root
-is the only boundary between them.
+Each skill that this repository distributes. `skills-lock.json` in the repository root tells which skills are mine and which come from upstream.
 
-**A skill the lock names is upstream's.** The `skills` CLI fetched it, and the
-lock records where from and which version. Treat its `SKILL.md` as read-only,
-because the next install of that skill replaces the directory. To make it
-yours, delete its entry from `skills-lock.json`. After that, nothing overwrites
-it, and no automatic update can reach it.
+- **A skill that the lock names comes from upstream.** The next `skills add` of that skill replaces its folder, so do not edit it. To make it mine, remove its entry from the lock.
+- **A skill that the lock does not name is mine.** Edit it. The writing skills came from PostHog, but my changes cut them off from upstream.
 
-**A skill the lock does not name is mine.** This repository is its upstream.
-Edit it freely. Some arrived from another project, such as the writing skills
-from PostHog. A vendored skill still counts as mine, because the edit cut its
-link to upstream.
+## Add one of mine
 
-## How a skill here reaches an agent
+Make `<name>/SKILL.md`, then run `./install.sh`. Invoke `/writing-for-agents` for the rules that a `SKILL.md` must obey.
 
-Claude Code does not read this directory. Two routes carry a skill out of it:
+Add the path to the `skills` array in `.claude-plugin/plugin.json` only if another person would want the skill. A skill that is not in the array still gets to my machines.
 
-- `install.sh` links it into `~/.agents/skills` and `~/.claude/skills`, which
-  makes it available in every project on my machines. This is also the only
-  route that reaches a `sbx` sandbox.
-- `.claude-plugin/plugin.json` ships it to anybody who installs the plugin.
-
-## To add one of mine
-
-Create `<name>/SKILL.md`, then run `./install.sh`.
-
-The `skills` array in `plugin.json` is a separate decision. Add the path only if
-somebody else would want the skill. A skill that serves one project stays out
-of the array and still reaches my machines through the link.
-
-For the rules a `SKILL.md` must obey, invoke `/writing-for-agents`.
-
-## To add or update an upstream one
+## Add or update an upstream one
 
 ```sh
 nub dlx skills add <owner>/<repo> -s <skill> -a claude-code -y
 ./install.sh
 ```
 
-Repeat `-s` once per skill, because a comma-separated list is rejected. The agent
-id is `claude-code`, not `claude`. The CLI writes the pin into `skills-lock.json`
-and the files into `../.claude/skills/<name>`, because it has no flag for
-another path. `install.sh` then moves the directory here. The same two commands
-update a skill, and `git diff` shows what changed upstream before you commit it.
+The CLI writes the files into `.claude/skills/<name>`, because it has no flag for another path. `install.sh` moves them here. `git diff` shows what changed upstream before you commit it.
 
-Upstream skills also ship a manifest per agent under `<skill>/agents/*.yaml`.
-Claude reads the `SKILL.md` frontmatter instead, so `install.sh` prunes those
-files on every run.
-
-## The other directory
-
-`../.claude/skills/` holds the skills about this repository itself. Claude Code
-loads that path when it opens this checkout, and `install.sh` never links it
-out. A skill in there is useless in any other project.
+Upstream skills also ship a manifest for each agent under `<skill>/agents/*.yaml`. Claude reads the `SKILL.md` frontmatter, so `install.sh` deletes those files on each run.

@@ -1,178 +1,64 @@
-# bb-plugin-files-editor
+# files-editor
 
-> This folder is a fork of
-> [abdoutelb/bb-plugin-files-editor](https://github.com/abdoutelb/bb-plugin-files-editor)
-> at v0.1.6 (`10657ef`). It adds *Add to chat*, git colors in the tree, and
-> change bars beside the code. It reloads open files when an agent changes
-> them, and moves the plugin to Plugin SDK 0.6.79.
+A file tree and an editor for the workspace of a bb thread. You get a tree on the left, tabs across the top, and the full file in the middle, with syntax colors, edit, and search in all files.
 
-A VS Code-style file explorer and editor for the workspace behind a bb thread,
-laid out the way an editor is: a file tree on the left, editor tabs across the
-top, and the whole file in the middle — syntax highlighted, editable, and
-searchable across every file in the project.
+This folder is a fork of [abdoutelb/bb-plugin-files-editor](https://github.com/abdoutelb/bb-plugin-files-editor) at v0.1.6 (`10657ef`). The fork adds **Add to chat**, git colors in the tree, and change bars next to the code. It reloads an open file when an agent changes it, and it uses Plugin SDK 0.6.79.
 
-![Search in files: results grouped by file with each hit highlighted, and the file opened on the chosen line](https://raw.githubusercontent.com/abdoutelb/bb-plugin-files-editor/main/docs/preview.png)
+![Search in files, with the results grouped by file](https://raw.githubusercontent.com/abdoutelb/bb-plugin-files-editor/main/docs/preview.png)
 
-![The file tree, editor tabs, and find in the open file](https://raw.githubusercontent.com/abdoutelb/bb-plugin-files-editor/main/docs/find-in-file.png)
+## Where it shows
 
-![A markdown file opened in Preview: the README rendered as a document, with the Preview / Read / Edit toggle](https://raw.githubusercontent.com/abdoutelb/bb-plugin-files-editor/main/docs/md-preview.png)
+- **The Files page** in the sidebar. A picker selects the project, then its checkout or one of its worktrees.
+- **The Files tab next to a thread.** Open the right panel, add a tab, and pick **Project files**. The tab shows the workspace of that thread.
 
-*Illustrations of the layout, not screenshots — drawn from `docs/preview.html`,
-`docs/find-in-file.html` and `docs/md-preview.html` with invented project data, so
-no real repository or thread titles appear in them.*
+## Keys
 
-## What it gives you
+| Key | What it does |
+| --- | --- |
+| `⌘⇧F` | Search the text of each file in the workspace. |
+| `⌘P` | Go to a file by name. |
+| `⌘F` | Find in the open file. `Enter` and `⇧Enter` go to the next and the previous hit. |
+| `⌘S` | Save. |
+| `⌥C`, `⌥W`, `⌥R` | In search, match case, match whole words, or use a regular expression. |
 
-- **A Files page** in the sidebar (`/plugins/files-editor/files`) with a
-  workspace picker covering every project checkout and every thread worktree.
-- **A Files tab beside a thread** — right panel → new tab → *Project files*.
-  Pinned to that thread's workspace, so it shows the files the agent in that
-  conversation is editing.
-- **Search in files.** The field at the top of the tree searches the *text* of
-  every file in the workspace (<kbd>⌘⇧F</kbd>). Results are grouped by file with
-  each hit highlighted; click one and the file opens on that line. It is smart
-  case — lowercase finds any case, a capital makes it exact — with VS Code's
-  toggles beside it: `Aa` match case (<kbd>⌥C</kbd>), `ab` whole word
-  (<kbd>⌥W</kbd>), `.*` regex (<kbd>⌥R</kbd>). File contents are kept in memory
-  between searches, so refining a query re-runs in tens of milliseconds.
-- **Go to file by name.** The magnifier beside the field (<kbd>⌘P</kbd>) is the
-  ranked file-name palette, with arrow keys and Enter.
-- **Find in file.** Inside the open file, the magnifier in the toolbar (or
-  <kbd>⌘F</kbd>): match count, <kbd>Enter</kbd> / <kbd>⇧Enter</kbd> to step, `Aa`
-  for case, and the hit is revealed whether you are reading or editing.
-- **Project, then workspace.** Two dependent pickers — choose the project, then
-  its checkout or one of its worktrees by branch name. Picking a project lands
-  on its checkout.
-- **Click a file and it opens in full** — its own tab, the complete contents,
-  syntax-highlighted by BB's own source renderer, in your BB code theme. A
-  markdown file opens rendered instead, the way BB renders a chat message.
-- **Edit and save.** A Read / Edit toggle switches the pane to an editor — with
-  a third *Preview* segment on a markdown file; <kbd>⌘S</kbd> writes. Saves are
-  guarded by the hash the file had when you opened it, so if an agent edited it
-  underneath you the save stops and offers *Reload* or *Overwrite* rather than
-  clobbering the change.
-- **Add to chat.** In the Files tab beside a thread, select text in a file. An
-  *Add to chat* button shows above the selection. A click adds the selected
-  lines to the draft of that thread as a quote, in the same form as BB's own
-  file preview: `path:start-end`, then the lines. In Edit, the button is in the
-  top-right corner. In Preview, the quote holds the path and the rendered text,
-  with no line numbers. The Files page has no button, because its chat box is
-  the new-thread draft.
-- **Git colors in the tree.** A changed file has the VS Code color and letter
-  for its git status: `M` modified, `A` added, `U` untracked, `R` renamed,
-  `C` copied, `!` conflict. A folder above a change has the color of its most
-  urgent change and a dot. The colors are VS Code's Dark+ and Light+ defaults,
-  and follow the bb code theme. They update with the agent, as the open files
-  do, at most once every 2 seconds. A project checkout without an environment
-  has no colors, because bb reports git status per environment.
-- **Change bars beside the code.** In Read, a changed file shows VS Code's
-  quick diff bars at the left edge of the code: blue for a modified line,
-  green for an added line, and a red tick between two lines where lines were
-  deleted. The bars compare the file on disk with HEAD, from bb's uncommitted
-  patch, and use VS Code's Dark+ and Light+ gutter colors. An untracked file
-  has no bars, as in VS Code. A tab with unsaved edits has no bars, because
-  its line numbers do not match the file on disk. BB's source viewer has no
-  API for this, so the plugin adds a stylesheet to the viewer's shadow root.
-  An update of BB that changes the `[data-line]` elements of the viewer can
-  remove the bars, but cannot break the view.
-- **Open files follow the agent.** While an agent works in the workspace, the
-  file in front reloads within about a second of a change. When the agent
-  stops, every open file and the tree reload. A tab also checks its file when
-  it comes to the front, and when the bb window gets focus again. The check
-  compares a hash on the server, so a file downloads again only when it
-  changed. A tab with unsaved edits does not reload; its save stops on the
-  conflict as before. A change from a terminal or from git shows only at
-  one of these checks.
-- **Images render**, other binaries say so instead of dumping bytes.
-- **`bb files`** gives an agent the same listing from the CLI.
+Search is smart case. `discount` finds each case. `Discount` finds only that case.
 
-## Search in files
+## Features
 
-Type in the field at the top of the tree — or press <kbd>⌘⇧F</kbd> — and the tree
-gives way to every line in the project that contains it, grouped by file with a
-hit count per file. Click a hit and the file opens on that line, highlighted a
-third of the way down so there is context above it. <kbd>Esc</kbd> brings the
-tree back. Finding a file by *name* is the magnifier beside the field
-(<kbd>⌘P</kbd>).
+- **Edit and save.** The **Read**, **Edit**, and **Preview** toggle sets the mode. **Preview** is for Markdown only. A save checks the hash that the file had when you opened it. If an agent changed the file, the save stops and asks you to reload or to overwrite.
+- **Add to chat.** Select lines in the Files tab of a thread, then click **Add to chat**. The draft of that thread gets a quote as `path:start-end`, then the lines. The Files page has no button, because its chat box is for a new thread.
+- **Git colors in the tree.** A changed file gets the VS Code color and letter: `M` modified, `A` added, `U` untracked, `R` renamed, `C` copied, `!` conflict. A folder gets the color of its most urgent change. A checkout with no bb environment has no colors, because bb reports git status for each environment.
+- **Change bars.** In **Read**, blue marks a modified line, green an added line, and a red tick a deleted line. The bars compare the file with HEAD. bb's source viewer has no API for this, so the plugin adds a stylesheet to the shadow root of the viewer. A bb update can remove the bars, but it cannot break the view.
+- **Files follow the agent.** The file in front reloads about one second after an agent changes it. When the agent stops, each open file and the tree reload. A tab with unsaved edits does not reload.
+- **Dotfiles.** bb's own listing hides each name that starts with `.`. For a workspace on the bb server machine, the plugin reads the folder itself and shows them. The eye toggle hides them. A workspace on a connected machine goes through bb's listing, so it shows no dotfiles.
+- **Images** render. Other binary files show a message.
 
-**Smart case.** `discount` finds any case; `Discount` — with a capital — finds
-only that. `Aa` (<kbd>⌥C</kbd>) makes any query exact, `ab` (<kbd>⌥W</kbd>)
-matches whole words using Unicode word boundaries, and `.*` (<kbd>⌥R</kbd>) takes
-a regular expression.
+## Search speed
 
-### How it stays fast
+There is no ripgrep, so the plugin has its own search. It keeps file contents in memory between searches and checks each file's size and modification time. Each new search cancels the last one. It skips binary files and files over 2 MB.
 
-There is no ripgrep to call, so the search engine is the plugin's own, and it is
-built around the fact that you refine a query while you type it:
+On a project with 6,176 files, the first search took about 600 ms on the server, and the same search again took about 65 ms.
 
-- **File contents stay in memory between searches**, checked against each file's
-  size and modification time. The first search reads the workspace from disk;
-  every search after that re-runs the pattern over text already in memory.
-- **The file list is reused while you type**, instead of walking the workspace
-  again for every keystroke.
-- **Every search cancels the one it replaces**, on the server as well as in the
-  view, so a fast typist never queues a backlog.
-- **Files are read in parallel**, binaries are skipped by extension before they
-  are opened and by content after, and anything over 2 MB is left out.
-- **It stops early.** A very common word stops at 2,000 hits rather than
-  scanning the rest of the project for results nobody will scroll to.
+A regular expression runs in a worker thread with a 3-second limit. The plugin runs inside the bb server, so a pattern with catastrophic backtracking, such as `(a+)+$`, would otherwise stop all of bb.
 
-Measured on a 6,176-file Laravel project:
+## CLI
 
-| search | time on the server |
-|---|---|
-| first search after the plugin loads | ~600 ms |
-| the same search again | **~65 ms** |
-| refining `discount` → `discount_percentage` | ~62 ms |
-| a regular expression | ~107 ms |
-| a very common word, stopping at the cap | ~8 ms |
-
-**A regex cannot freeze BB.** This plugin runs inside BB's own server process.
-A pattern that backtracks catastrophically — `(a+)+$` against a long run of `a`s —
-would block that process for minutes. So a regex runs in its own worker thread
-with a 3-second deadline, and one that overruns is stopped and reported as too
-slow. Plain-text and whole-word searches are escaped before they run, which
-makes them linear, so they stay on the fast path.
-
-## Dotfiles
-
-BB's own recursive listing drops every name starting with `.`, which is why
-`.github`, `.env.example`, and `.gitignore` are missing from other file trees in
-the app. For a workspace on the machine BB's server runs on, this plugin walks
-the directory itself and shows them; the eye toggle in the explorer turns them
-off.
-
-A workspace on a *connected* machine has to go through BB's listing, so dotfiles
-are not available there and the toggle is hidden. The explorer says which mode
-it is in.
-
-## The CLI
-
-```
-bb files root                 # where the workspace is, and on which machine
-bb files tree [--depth n] [--all] [--limit n]
-bb files find <query> [--limit n]
-bb files read <path>
+```bash
+bb files root                                    # the workspace path and its machine
+bb files tree [--depth n] [--all] [--limit n]    # list the files
+bb files find <query> [--limit n]                # find a file by name
+bb files read <path>                             # print a file
 ```
 
-Everything resolves against the thread the command runs in: its worktree when it
-has one, otherwise the project's default checkout. It reads through BB, so it
-returns the right bytes even when that workspace lives on another machine —
-which is exactly when `ls` and `cat` would quietly read the wrong disk.
+Each command uses the workspace of the thread that runs it: its worktree, or else the default checkout of the project. It reads through bb, so it reads the right disk when the workspace is on another machine.
 
 ## Settings
 
-**Excluded directories** — one name per line, matched against any path segment.
-Defaults to `.git`, `node_modules`, and `vendor` — the three dependency trees
-big enough to truncate a listing on their own. Remove one to browse it, or add
-`dist`, `.venv`, `target`. Applies to the tree, the palette, and the CLI.
+**Excluded directories** holds one name per line. The default is `.git`, `node_modules`, and `vendor`. It applies to the tree, the name search, and the CLI.
 
 ## Install
 
-This fork installs from its path. The bb server builds the frontend from the
-source, so this folder needs its `node_modules` on the bb server computer. The
-repository sync does not copy `node_modules`, so run `nub install` on the Mac
-first:
+The bb server builds the frontend from the source, so this folder needs `node_modules`. The sync does not copy `node_modules`, so run `nub install` first.
 
 ```sh
 cd ~/github/aabedraba/ghost-in-the-shell/bb-plugins/bb-plugin-files-editor
@@ -181,59 +67,24 @@ bb plugin remove files-editor   # only when the marketplace copy is installed
 bb plugin install . --yes
 ```
 
-bb does not replace a git install with a path install, so the marketplace copy
-must go first. `bb plugin remove` deletes the settings of the plugin, so set
-**Excluded directories** again if you changed it.
+bb does not replace a git install with a path install, so remove the marketplace copy first. `bb plugin remove` deletes the settings, so set **Excluded directories** again if you changed it.
 
 ## Development
 
 ```sh
 nub install
-nub run test                          # pure logic: trees, ranking, find, paths
+nub run test
 nub run typecheck
-bb plugin dev                         # rebuild + reload on save
+bb plugin dev   # rebuild and reload on save
 ```
 
-`lib/` holds the logic worth testing on its own — tree assembly, the fuzzy
-ranker, in-file find, project-wide text search and its content cache, workspace
-grouping, workspace-relative path resolution, route encoding, what counts as
-previewable markdown. `server.ts` is mostly wiring; the components are the view.
+`lib/` holds the logic and its tests. `server.ts` connects it to bb. `components/` is the view.
 
-## Limits
+## Not included
 
-- The local walk stops at 40,000 entries and BB's remote listing at 10,000, and
-  the explorer mounts at most 600 rows at a time. The footer says when either
-  limit is in play; widening *Excluded directories* is the fix for a truncated
-  listing.
-- Every `bb files` command is capped by BB's 1 MB limit on a command's output.
-  Past that it prints what fits — whole lines, for a listing — and says how much
-  it cut. BB discards an oversize result rather than truncating it, so the
-  clipping is the difference between a partial answer and none.
-- The editor is a textarea with a gutter, not a code editor: no completion and
-  no multiple cursors, and find in the open file is literal text — no regex,
-  no replace (Search in files does take a regex). For
-  those, BB's builtin **File Editor** (Monaco) plugin claims the file-preview
-  surface; the ↗ button in the toolbar hands it the current file.
-- Reading, a find hit highlights its whole line, because line ranges are what
-  BB's source viewer accepts. Editing selects the exact match. Previewing there
-  is nothing to highlight — the offsets point into the markdown source, not into
-  what is on screen — so <kbd>⌘F</kbd> switches the pane to *Read* first, and a
-  search hit in a markdown file opens it in *Read* on that line, unless you are
-  editing it.
-- *Preview* is BB's chat-message renderer, which knows nothing about where the
-  file lives, so relative image and link paths do not resolve against the
-  workspace. What it makes of raw HTML is its own business, not this plugin's.
-- Search in files stops at 2,000 hits, 500 files or 10 seconds, and says so.
-  It honours *Excluded directories*, skips binaries and files over 2 MB, and
-  searches dotfiles only when the eye toggle shows them.
-- A regex runs in its own worker thread with a 3-second deadline. The plugin
-  lives inside BB's server, so a pattern that backtracks catastrophically would
-  otherwise freeze all of BB; instead it is stopped and reported. Patterns use
-  JavaScript syntax.
-- On a connected machine, search goes through BB's file API one file at a time:
-  it covers the first 3,000 files, keeps them for a minute, and cannot see
-  dotfiles.
-- Files over 4 MB open read-only, and markdown over 1,048,576 characters opens
-  as source — rendering is one pass over the whole document, with nothing
-  virtualized.
-- The tree does not create, rename, or delete files.
+- **A code editor.** The editor is a text area with line numbers. It has no completion and no multiple cursors. Find in the open file takes plain text only, with no replace. The ↗ button opens the file in bb's built-in **File Editor** (Monaco).
+- **File operations.** The tree does not create, rename, or delete files.
+- **Large workspaces.** The local listing stops at 40,000 entries, bb's remote listing at 10,000, and the tree shows 600 rows at a time. Search stops at 2,000 hits, 500 files, or 10 seconds. On a connected machine, search reads the first 3,000 files. The footer tells you when a limit applies.
+- **Large files.** A file over 4 MB opens read-only. Markdown over 1,048,576 characters opens as source.
+- **Relative links in Preview.** Preview uses bb's chat renderer, so relative image and link paths do not resolve.
+- **Large CLI output.** bb limits a command's output to 1 MB. `bb files` prints what fits and tells you how much it cut.

@@ -8,9 +8,9 @@ the same call as `bb thread stop <id>`.
 bb shows its **Stop run** button only while a turn runs. On a running thread,
 `threads.stop` interrupts the turn, and the host then releases the runtime. On
 an idle or failed thread there is no button, and the runtime stays loaded until
-bb releases it after 30 idle minutes. This plugin closes that gap.
+bb releases it after 30 idle minutes. This plugin adds a button for that case.
 
-## Release
+## Use
 
 When the thread is idle or failed, a Power button shows in the composer, before
 the voice and send buttons. Click it, or press Escape twice in 400 ms. The

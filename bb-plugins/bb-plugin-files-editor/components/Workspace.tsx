@@ -79,8 +79,6 @@ export function Workspace({
   const git = useGitMarks(tree.scope?.environmentId ?? null);
   const [includeHidden, setIncludeHidden] = useState(readStoredHidden);
   const [explorerWidth, setExplorerWidth] = useState(readStoredWidth);
-  // Both surfaces open on the tree — that is what you came for. The narrow
-  // panel then collapses it once you pick a file, to give the editor the width.
   const [isExplorerOpen, setIsExplorerOpen] = useState(true);
   const [isQuickOpen, setIsQuickOpen] = useState(false);
   // A counter, not a flag: pressing ⌘F again with the bar already open has to
@@ -255,9 +253,8 @@ export function Workspace({
       tabs.open(path);
       onOpenPath(path);
       setFindRequest(0);
-      // The explorer deliberately stays open: it used to collapse itself on the
-      // narrow panel to give the editor width, which meant the tree vanished
-      // under you every time you opened a file. Closing it is the toggle's job.
+      // The explorer stays open, also on the narrow panel. If it closed when a
+      // file opens, the tree would disappear each time. Only the toggle closes it.
       //
       // The element that held focus is routinely the one the open destroys —
       // the empty state's button, or the previous file's textarea. Recover it,

@@ -32,7 +32,6 @@ export interface LinkedThread extends ThreadSummary {
   link: LinkKind;
 }
 
-/** Returns `owner/repo` in lowercase for a GitHub remote, or null for any other host. */
 export function repositoryFromRemote(remoteUrl: string | null): string | null {
   const match = remoteUrl?.trim().match(/github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/i);
   return match ? `${match[1]}/${match[2]}`.toLowerCase() : null;

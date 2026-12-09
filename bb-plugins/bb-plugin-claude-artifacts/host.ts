@@ -25,7 +25,7 @@ const ARGS = [
   "--verbose",
   "--no-session-persistence",
   // An empty setting source list keeps the user's plugins, skills and hooks out
-  // of the child. Without it the run loads every tool and costs about 100 times more.
+  // of the child. Without it the run loads every tool, and the run costs much more.
   "--setting-sources",
   "",
   "--disable-slash-commands",

@@ -14,7 +14,6 @@ const TONE_CLASS: Readonly<Record<GlyphTone, string>> = {
   plain: "text-muted-foreground",
 };
 
-/** The coloured file/folder mark on an explorer row. */
 export function FileGlyph({
   path,
   kind,

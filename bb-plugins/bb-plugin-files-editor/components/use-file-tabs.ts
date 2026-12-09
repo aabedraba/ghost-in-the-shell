@@ -73,7 +73,6 @@ export interface FileTabsApi {
   close(path: string): string | null;
   /** Closes every other tab; returns the path left active. */
   closeOthers(path: string): string | null;
-  /** Closes every tab. */
   closeAll(): void;
   activate(path: string): void;
   setDraft(path: string, draft: string): void;

@@ -7,8 +7,8 @@ necessary.
 ## Why
 
 The bb Browser takes HTTP addresses only, so a `file://` path does not open.
-The usual fix is a small server in the thread and a `bb connect` address. That
-server stops when the thread stops. The bb server already sends workspace and
+The usual fix is a small server in the thread and a `bb connect` address, but
+that server stops when the thread stops. The bb server already sends workspace and
 thread-storage files through its own API, and it can make a short-lived preview
 of any folder on a host. This plugin uses those routes.
 

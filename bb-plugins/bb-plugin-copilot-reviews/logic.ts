@@ -53,7 +53,6 @@ export function hasTimedOut(request: Pick<ReviewRequest, 'requestedAt'>, waitHou
 
 type PromptRequest = Pick<ReviewRequest, 'host' | 'repository' | 'number' | 'url' | 'round' | 'rounds'>;
 
-/** The message that tells the thread to answer the review of one round. */
 export function reviewPrompt(request: PromptRequest, review: Review): string {
   const { repository, number, url, round, rounds } = request;
   const hostFlag = request.host === 'github.com' ? '' : ` --hostname ${request.host}`;

@@ -2,7 +2,7 @@
 # The first process of remote-dev. It makes the volume at /mnt/root the root
 # of the machine, so that the system, the home, and the Docker data stay after
 # a restart and after a new image. The section "The root volume" in
-# ukc/README.md tells how.
+# ukc/reference.md tells how.
 set -u
 
 root=/mnt/root

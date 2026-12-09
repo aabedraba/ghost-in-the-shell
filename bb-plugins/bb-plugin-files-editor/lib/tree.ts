@@ -12,7 +12,6 @@ export interface TreeNode {
   children: TreeNode[];
 }
 
-/** One rendered line of the explorer: a node plus its indentation depth. */
 export interface TreeRow {
   node: TreeNode;
   depth: number;
@@ -56,9 +55,8 @@ export function ancestorsOf(path: string): string[] {
 }
 
 /**
- * Fold a flat listing into a tree. Directories implied by a file path are
- * created even when the listing omitted them, so a files-only listing still
- * produces the full shape.
+ * Directories implied by a file path are created even when the listing
+ * omitted them, so a files-only listing still produces the full shape.
  */
 export function buildTree(entries: readonly FlatEntry[]): TreeNode[] {
   const root: TreeNode = { path: "", name: "", kind: "directory", children: [] };
@@ -194,7 +192,6 @@ export interface RankedEntry extends FlatEntry {
   positions: number[];
 }
 
-/** Rank a flat listing against a quick-open query, best first. */
 export function rankEntries(
   entries: readonly FlatEntry[],
   query: string,
@@ -228,7 +225,6 @@ export interface FilteredTree {
   matchCount: number;
 }
 
-/** Prune the tree to the files whose path matches `query`. */
 export function filterTree(
   nodes: readonly TreeNode[],
   query: string,

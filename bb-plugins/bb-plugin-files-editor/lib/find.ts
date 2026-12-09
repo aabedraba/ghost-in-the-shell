@@ -18,7 +18,6 @@ export interface FindMatch {
 
 export interface FindResult {
   matches: FindMatch[];
-  /** True when the file has more matches than {@link MAX_MATCHES}. */
   truncated: boolean;
 }
 
@@ -87,7 +86,6 @@ export function matchIndexAt(matches: readonly FindMatch[], caret: number): numb
   return found === -1 ? 0 : found;
 }
 
-/** Step through matches with wrap-around in either direction. */
 export function stepMatch(
   current: number,
   total: number,

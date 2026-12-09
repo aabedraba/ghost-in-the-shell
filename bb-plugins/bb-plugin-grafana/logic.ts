@@ -56,7 +56,6 @@ function timeRange(from: string | null, to: string | null): string | null {
   return `${from ?? "…"} to ${to ?? "now"}`;
 }
 
-/** The facts on a card: the time range, then each dashboard variable. */
 export function summaryChips(params: URLSearchParams): Chip[] {
   const chips: Chip[] = [];
   const range = timeRange(params.get("from"), params.get("to"));

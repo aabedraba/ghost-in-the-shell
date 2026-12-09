@@ -315,7 +315,6 @@ export default function plugin(bb: BbPluginApi) {
     return { root: source.path, hostId: source.hostId, name: found.name };
   }
 
-  /** Turn whatever the caller pointed at into one browsable directory. */
   async function resolveScope(
     scope: Scope,
   ): Promise<{ ok: true; scope: ResolvedScope } | { ok: false; reason: string }> {
@@ -507,8 +506,6 @@ export default function plugin(bb: BbPluginApi) {
     return previewCache;
   }
 
-  // --- project-wide text search -------------------------------------------
-  //
   // Held for the life of this load, so contents read by one search are there
   // for the next. A reload builds fresh ones.
   const localTexts = new LocalTextCache();
@@ -707,7 +704,6 @@ export default function plugin(bb: BbPluginApi) {
         rootPath: resolved.scope.root,
         content,
         contentEncoding: "utf8",
-        // Present = compare-and-swap; absent = unconditional.
         ...(expectedSha256 === undefined ? {} : { expectedSha256 }),
       });
 

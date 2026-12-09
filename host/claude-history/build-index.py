@@ -2,10 +2,10 @@
 """Build claude-history.db, a SQLite full-text index of every backed-up Claude Code session.
 
 <root> is the first argument, then $CLAUDE_HISTORY_DIR, then ~/backups/claude.
-Reads <root>/<dir>/extracted/<source>/.claude/projects/**/*.jsonl, where <dir> is
-a dated snapshot such as 2026-09-30, or live/ from the daily backup. The script
-rebuilds the index from scratch on each run, because the JSONL files are the
-source of truth.
+The script reads <root>/<dir>/extracted/<source>/.claude/projects/**/*.jsonl,
+where <dir> is a dated snapshot such as 2026-09-30, or live/ from the daily
+backup. It rebuilds the index from scratch on each run, because the JSONL files
+are the source of truth.
 """
 import json
 import os
@@ -21,12 +21,12 @@ TOOL_INPUT_LIMIT = 20000
 
 
 def latest_files():
-    # One session can sit in several copies: a dated snapshot, the sandbox it
-    # moved into, and live/. The path holds the session UUID, so it identifies
-    # the session on its own. A transcript only grows at the end, so the
-    # largest copy is the most complete one. Of two equal copies the older wins,
-    # which keeps the name of the sandbox that did the work. An older backup
-    # still supplies a session that cleanup removed before a later backup ran.
+    # One session can have several copies: in dated snapshots, under more than
+    # one source, and in live/. The relative path holds the session UUID, so it
+    # identifies the session. A transcript grows only at the end, so the largest
+    # copy is the most complete. On a tie, the older snapshot wins, which keeps
+    # the name of the source that did the work. An older snapshot also keeps a
+    # session that cleanup removed before a later backup.
     files = {}
     for snapshot in sorted(p for p in ROOT.iterdir() if (p / "extracted").is_dir()):
         for source_dir in (snapshot / "extracted").iterdir():

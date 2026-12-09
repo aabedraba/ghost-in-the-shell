@@ -21,7 +21,6 @@ export type Target =
   | { ok: true; projectId: string; hostId: string; url: string; state: 'draft' | 'open' | 'merged' | 'closed' }
   | { ok: false; reason: string };
 
-/** The parts of bb and GitHub that the review loop uses. */
 export interface LoopDeps {
   store: {
     get(threadId: string): Promise<ReviewRequest | null>;

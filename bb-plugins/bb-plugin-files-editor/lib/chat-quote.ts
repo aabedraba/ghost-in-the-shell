@@ -38,7 +38,6 @@ export function appendQuote(draft: string, quote: string): string {
   return draft === "" ? `${quote}\n` : `${draft}\n${quote}\n`;
 }
 
-/** The lines that a text selection between two string offsets touches. */
 export function lineRangeAt(
   content: string,
   startOffset: number,

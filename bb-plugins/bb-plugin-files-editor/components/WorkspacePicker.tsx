@@ -9,9 +9,8 @@ import type { ResolvedScope, WorkspaceOption, rpcContract } from "../server.js";
 
 /**
  * Picks what the explorer shows, as two dependent controls: the project, then
- * the checkout or worktree inside it. One flat list mixed both together and
- * repeated the project's name on every row, which got unreadable once a
- * project had more than a couple of worktrees.
+ * the checkout or worktree inside it. One flat list would repeat the project's
+ * name on every row, which is hard to read when a project has many worktrees.
  *
  * Kept to native `<select>`s: two controls in a narrow sidebar, and the host's
  * overlay stack is better spent on the quick-open palette.

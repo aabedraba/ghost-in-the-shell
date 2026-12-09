@@ -5,7 +5,6 @@ export interface ThreadActivity {
   threadId: string;
   environmentId: string | null;
   projectId: string;
-  /** True when the agent stopped, false while it works. */
   idle: boolean;
 }
 

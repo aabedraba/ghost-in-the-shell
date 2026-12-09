@@ -178,7 +178,6 @@ export function filterArtifacts(artifacts: Artifact[], filter: Filter): Artifact
   );
 }
 
-/** The kinds in the list, the most common first, for the filter tabs. */
 export function kindsOf(artifacts: Artifact[]): string[] {
   const counts = new Map<string, number>();
   for (const artifact of artifacts) counts.set(artifact.kind, (counts.get(artifact.kind) ?? 0) + 1);

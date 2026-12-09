@@ -54,8 +54,8 @@ setpriv --reuid=agent --regid=agent --init-groups --reset-env \
   bash /usr/local/lib/ukc/distrust-emudhra.sh >/dev/null 2>&1 ||
   log "eMudhra distrust failed"
 
-# The host key is on the volume, so a new instance on the same
-# volume keeps the key and the Mac sees no host key change.
+# The host key is on the volume, so a new instance on the same volume keeps
+# the key and the Mac sees no host key change.
 hostkeys="$state/ssh-host"
 install -d -o root -g root -m 0700 "$hostkeys"
 if [ ! -f "$hostkeys/ssh_host_ed25519_key" ]; then
@@ -81,21 +81,13 @@ for dir in $sync_dirs; do
 done
 IFS=$old_ifs
 
-# dockerd starts before the bb daemon, so that a thread finds Docker ready.
 # The platform init does not mount the cgroup file system, and dockerd needs
 # it.
-# The kernel has no `raw` table in iptables, so dockerd must skip the rules
-# that it puts there. Without those rules, a host on the same network can get
-# to a container port that is not published.
-# The PATH of the image is for agent and holds no sbin directory, and dockerd
-# runs iptables from /usr/sbin.
 mountpoint -q /sys/fs/cgroup || mount -t cgroup2 none /sys/fs/cgroup
 
 # A Go build of console next to the agents and Docker can fill the memory of
-# the instance, and the instance has no swap. The swap file is on the root
-# volume. When
-# the root is in memory, a swap file would take memory, so the step needs a
-# root on a block device.
+# the instance, and the instance has no swap. When the root is in memory, a
+# swap file takes memory too, so the swap file needs a root on a block device.
 swapfile=/swapfile
 case $(findmnt -no SOURCE /) in
   /dev/*)
@@ -107,6 +99,11 @@ case $(findmnt -no SOURCE /) in
     ;;
 esac
 
+# dockerd starts before the bb daemon, so that a thread finds Docker ready.
+# The kernel has no `raw` table in iptables, so dockerd must skip the rules
+# that it puts there. Without those rules, a host on the same network can get
+# to a container port that is not published. The PATH of the image holds no
+# sbin directory, and dockerd runs iptables from /usr/sbin.
 PATH="/usr/local/sbin:/usr/sbin:/sbin:$PATH" DOCKER_INSECURE_NO_IPTABLES_RAW=1 \
   dockerd >> "$state/dockerd.log" 2>&1 &
 log "dockerd started"

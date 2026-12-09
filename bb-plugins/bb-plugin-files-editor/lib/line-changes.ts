@@ -3,7 +3,6 @@ export type LineChange = "added" | "modified";
 /** Line numbers are 1-based, in the file as it is on disk. */
 export interface LineChanges {
   lines: ReadonlyMap<number, LineChange>;
-  /** Lines with deleted lines just above them. */
   deletedAbove: ReadonlySet<number>;
 }
 

@@ -30,7 +30,7 @@ source "$machine_file"
 : "${UKC_NAME:=$UKC_MACHINE}"
 : "${UKC_IMAGE:=$UKC_ORG/remote-dev:$BB_VERSION}"
 # The root volume holds the whole machine. The platform cannot resize or
-# rename a volume, so a new size or name needs a copy. The README tells how.
+# rename a volume, so a new size or name needs a copy. ukc/reference.md tells how.
 : "${UKC_ROOT_VOLUME:=$UKC_NAME}"
 : "${UKC_SSH_PORT:=2222}"
 : "${UKC_SSH_ALIAS:=$UKC_NAME}"
