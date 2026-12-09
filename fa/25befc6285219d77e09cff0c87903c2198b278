@@ -1,0 +1,64 @@
+bb-plugins/bb-plugin-files-editor/components/WorkspacePicker.tsx
+  s_28b01009c6c147::t_52b8743268acbc 12-13
+bb-plugins/bb-plugin-files-editor/components/Workspace.tsx
+  s_28b01009c6c147::t_63be502d6bf195 256-257
+ukc/reference.md
+  s_28b01009c6c147::t_ab48014ff60fc1 1-123
+ukc/entrypoint.sh
+  s_28b01009c6c147::t_be21f892185ede 102-106
+  s_28b01009c6c147::t_7d4d0a4704dd60 89-90
+  s_28b01009c6c147::t_175b72fea68ba4 57-58
+ukc/sshd_config
+  s_28b01009c6c147::t_87b1621e6a90ac 2
+README.md
+  s_1416eb5958e73a::t_c6f3644f39d2ea 103
+  s_28b01009c6c147::t_df1f7abc2c43b4 3,5,7,9-18,23-24,27-32,34-36,38-41,43,45,51,53,55,58,62,64,66,69-70,73,75,77,79,81,83,85-95,97,99,101,105,112,114,116,118,131,140,144
+ukc/common.sh
+  s_28b01009c6c147::t_59ce6df973a508 33
+bb-plugins/bb-plugin-files-editor/README.md
+  s_28b01009c6c147::t_a03c9328ee4611 1,3-50,53,57,61,70,76,78,81-90
+ukc/ssh-config
+  s_28b01009c6c147::t_87b1621e6a90ac 1
+host/claude-history/build-index.py
+  s_28b01009c6c147::t_8cbc29d3d484a3 5-8,24-29
+ukc/boot.sh
+  s_28b01009c6c147::t_78f1e29c5f4052 5
+bb-plugins/bb-plugin-release-runtime/README.md
+  s_28b01009c6c147::t_fd62ac16628723 11,13
+bb-plugins/bb-plugin-html-in-browser/README.md
+  s_28b01009c6c147::t_fd62ac16628723 10-11
+ukc/README.md
+  s_28b01009c6c147::t_a07de1bf72eb0b 1,3,5,7,9,11,16,22,24,28,30,32,34-37,39,41-43,45,47-49,51,53-55,57,64,66,68,70,76,87,90,92,94-99,106,116,123,129,135,137,139,142-144,147,149,158,160,162,165-166,168-169,174,176-179,188,192-197,199,201
+.claude/skills/README.md
+  s_28b01009c6c147::t_03e50e521e06b4 1,3,5,7
+bb-plugins/bb-plugin-claude-artifacts/host.ts
+  s_28b01009c6c147::t_0ae62f8f90cef7 28
+bb-plugins/bb-plugin-files-editor/lib/tree.ts
+  s_1416eb5958e73a::t_2997cbafc3ecab 58-59
+skills/README.md
+  s_28b01009c6c147::t_44916d36d36a15 1,3,5-6,8,10,12,14,21,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fa25befc6285219d77e09cff0c87903c2198b278",
+  "prompts": {},
+  "sessions": {
+    "s_1416eb5958e73a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ead1765-a923-4b78-8ae0-9711fd88c91f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    },
+    "s_28b01009c6c147": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44e94cc1-9854-4a13-84aa-37ec8cd40e28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
