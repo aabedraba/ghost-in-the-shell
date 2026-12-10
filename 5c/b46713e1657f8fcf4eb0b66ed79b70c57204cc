@@ -1,0 +1,44 @@
+skills-lock.json
+  h_4e6eaebc850750 4,6-7,11,13-14,18,20-21,25,27-28,31,33-34,37-38,40-43,45-47,50-51,54,57,59-60,63,65-66,69,71-72,83,85-86,89,91-92,95,97-98,102,104-105,109,111-112,116,118-119,123,125-174,177-178,181,185,187-188,191-192,195,199,201-208,212,214-215,219,221-222,226,228-229,232,234-235,238,240-241,245,247-248,251-252,255,257-258
+skills/composio-cli/.composio-release-tag
+  h_4e6eaebc850750 1
+skills/composio-cli/SKILL.md
+  h_4e6eaebc850750 1-149
+skills/composio-cli/references/composio-dev.md
+  h_4e6eaebc850750 1-83
+skills/composio-cli/references/power-user-examples.md
+  h_4e6eaebc850750 1-115
+skills/composio-cli/references/troubleshooting.md
+  h_4e6eaebc850750 1-157
+skills/find-skills/SKILL.md
+  h_4e6eaebc850750 1-141
+skills/metronome-best-practices/SKILL.md
+  h_4e6eaebc850750 1-67
+skills/metronome-create-contract/SKILL.md
+  h_4e6eaebc850750 1-411
+skills/metronome-create-customer/SKILL.md
+  h_4e6eaebc850750 1-81
+skills/metronome-csm-reviews/SKILL.md
+  h_4e6eaebc850750 1-83
+skills/metronome-group-keys/SKILL.md
+  h_4e6eaebc850750 1-320
+skills/metronome-plg-billing/SKILL.md
+  h_4e6eaebc850750 1-251
+skills/metronome-setup-catalog/SKILL.md
+  h_4e6eaebc850750 1-245
+skills/metronome-token-billing/SKILL.md
+  h_4e6eaebc850750 1-391
+skills/stripe-to-metronome-migration/SKILL.md
+  h_4e6eaebc850750 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5cb46713e1657f8fcf4eb0b66ed79b70c57204cc",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
