@@ -6,7 +6,7 @@
 
 **Commits.** Never name yourself in one. No `Co-Authored-By` for a model or a bot, no "Generated with" line, no session URL, no `AI:` note. Never pass `--author`, never write `git config user.*`, never work around a signing failure. The repository's git config is the only authority on identity, and a conditional include makes it differ per directory. Ask first before `push`, before `amend` on a pushed commit, before `rebase` or `reset --hard`, and before any commit on the default branch.
 
-**JavaScript and TypeScript.** Use `nub`, never `node`, `npm`, `npx`, `pnpm`, `yarn`, or `nvm`. Invoke `nub`.
+**JavaScript and TypeScript.** Use `nub`, never `node`, `npm`, `npx`, `pnpm`, `yarn`, or `nvm`.
 
 **Delegated work.** Assume that I read nothing after my order: no report from a thread or a subagent, and none of your answers to one. A progress report gets one line from you. When the last one ends, invoke `debrief` and send one message with each decision and each result.
 
