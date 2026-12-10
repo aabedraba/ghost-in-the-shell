@@ -1,191 +1,252 @@
 {
-  "version": 2,
   "skills": {
     "big-pics-little-words": {
-      "source": "plannotator/effective-html",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/big-pics-little-words/SKILL.md",
-      "computedHash": ""
+      "source": "plannotator/effective-html",
+      "sourceType": "github"
     },
     "bro": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "f20a76d629ff552e85205507bcab051cc33667943f2c5bb5879b0475f26c7429",
       "skillPath": "harness/pstack/claude-code/skills/bro/SKILL.md",
-      "computedHash": "f20a76d629ff552e85205507bcab051cc33667943f2c5bb5879b0475f26c7429"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "create-formal-verification-skill": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "24ff958480cc5852a2738b6dc49ad1709294fc566372c96c5101618ffb8b16cf",
       "skillPath": "harness/pstack/claude-code/skills/create-formal-verification-skill/SKILL.md",
-      "computedHash": "24ff958480cc5852a2738b6dc49ad1709294fc566372c96c5101618ffb8b16cf"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "create-verification-skill": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "31c6b5b22baa59f8963c21acef73ff225d557dc76b01465ea41abc870607c9de",
       "skillPath": "harness/pstack/claude-code/skills/create-verification-skill/SKILL.md",
-      "computedHash": "31c6b5b22baa59f8963c21acef73ff225d557dc76b01465ea41abc870607c9de"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "design-artifact": {
-      "source": "plannotator/effective-html",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/design-artifact/SKILL.md",
-      "computedHash": ""
+      "source": "plannotator/effective-html",
+      "sourceType": "github"
     },
     "domain-modeling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b"
     },
     "gh-stack": {
+      "skillFolderHash": "6bfe555e89a6b264e09d5ece7c4040226458c8e5",
+      "skillPath": "skills/gh-stack/SKILL.md",
       "source": "github/gh-stack",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/github/gh-stack.git",
-      "skillPath": "skills/gh-stack/SKILL.md",
-      "skillFolderHash": "6bfe555e89a6b264e09d5ece7c4040226458c8e5"
+      "sourceUrl": "https://github.com/github/gh-stack.git"
     },
     "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "how": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "fab130770d271c14ca5d47504b2083f7ab2d1f5c25540310db9b58eff81cd997",
       "skillPath": "harness/pstack/claude-code/skills/how/SKILL.md",
-      "computedHash": "fab130770d271c14ca5d47504b2083f7ab2d1f5c25540310db9b58eff81cd997"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "html-prototype": {
-      "source": "plannotator/effective-html",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/html-prototype/SKILL.md",
-      "computedHash": ""
+      "source": "plannotator/effective-html",
+      "sourceType": "github"
     },
     "html-wireframe": {
-      "source": "plannotator/effective-html",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/html-wireframe/SKILL.md",
-      "computedHash": ""
+      "source": "plannotator/effective-html",
+      "sourceType": "github"
     },
     "ketchup": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "f2f883bf6e1e1e9de3936d21faa3c64da9f8e9c103499f6dee8c3eb6d455083e",
       "skillPath": "harness/pstack/claude-code/skills/ketchup/SKILL.md",
-      "computedHash": "f2f883bf6e1e1e9de3936d21faa3c64da9f8e9c103499f6dee8c3eb6d455083e"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "ketchup-video": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "2cf5134c32cd8dd4d76f4c69bc0fc2036254cd77f6de1b6ec440ce8653fdd6be",
       "skillPath": "harness/pstack/claude-code/skills/ketchup-video/SKILL.md",
-      "computedHash": "2cf5134c32cd8dd4d76f4c69bc0fc2036254cd77f6de1b6ec440ce8653fdd6be"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "maintain-formal-verification-skill": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "c383b2f2322065c1c2b3adf9ae4532a846af1d5cedb49e3c6d1b8b2432e7910d",
       "skillPath": "harness/pstack/claude-code/skills/maintain-formal-verification-skill/SKILL.md",
-      "computedHash": "c383b2f2322065c1c2b3adf9ae4532a846af1d5cedb49e3c6d1b8b2432e7910d"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "maintain-verification-skill": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "faab042b93816a301022006190fea0bc74f3f0d531c679fcce51c34329f00ce3",
       "skillPath": "harness/pstack/claude-code/skills/maintain-verification-skill/SKILL.md",
-      "computedHash": "faab042b93816a301022006190fea0bc74f3f0d531c679fcce51c34329f00ce3"
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "metronome-best-practices": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-best-practices/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-create-contract": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-create-contract/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-create-customer": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-create-customer/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-csm-reviews": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-csm-reviews/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-group-keys": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-group-keys/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-plg-billing": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-plg-billing/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-setup-catalog": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-setup-catalog/skill.md",
+      "skillFolderHash": ""
+    },
+    "metronome-token-billing": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/metronome-token-billing/skill.md",
+      "skillFolderHash": ""
     },
     "no-comments": {
+      "skillFolderHash": "165b06ad43311429a06bcfacd77bbb86b7091e0f",
+      "skillPath": "harness/pstack/claude-code/skills/no-comments/SKILL.md",
       "source": "cursor/plugins",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/cursor/plugins.git",
-      "skillPath": "harness/pstack/claude-code/skills/no-comments/SKILL.md",
-      "skillFolderHash": "165b06ad43311429a06bcfacd77bbb86b7091e0f"
+      "sourceUrl": "https://github.com/cursor/plugins.git"
     },
     "recall": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "a91c25543e63dfdb47054558feaa317edfc39d35e1ceeb9bffa56ebd2afbae38",
       "skillPath": "harness/pstack/claude-code/skills/recall/SKILL.md",
-      "computedHash": "a91c25543e63dfdb47054558feaa317edfc39d35e1ceeb9bffa56ebd2afbae38"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "receiving-code-review": {
+      "skillFolderHash": "9acb1eaabeb897511e16a2f3ff66313a24534df8",
+      "skillPath": ".opencode/skills/receiving-code-review/SKILL.md",
       "source": "cloudflare/workerd",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/cloudflare/workerd.git",
-      "skillPath": ".opencode/skills/receiving-code-review/SKILL.md",
-      "skillFolderHash": "9acb1eaabeb897511e16a2f3ff66313a24534df8"
+      "sourceUrl": "https://github.com/cloudflare/workerd.git"
     },
     "statechart": {
-      "source": "cursor/plugins",
       "commit": "41e400932eca14f289e7db717a70455256b6d388",
-      "sourceType": "github",
+      "computedHash": "d690e6c30285a4ac01e3660c7b3d973593ab82ccbfd04b8307ffec66d9b600af",
       "skillPath": "harness/pstack/claude-code/skills/statechart/SKILL.md",
-      "computedHash": "d690e6c30285a4ac01e3660c7b3d973593ab82ccbfd04b8307ffec66d9b600af"
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
+    "stripe-to-metronome-migration": {
+      "source": "docs.metronome.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.metronome.com/.well-known/agent-skills/stripe-to-metronome-migration/skill.md",
+      "skillFolderHash": ""
     },
     "teach": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "3c3934fa3bb690ffe9c7f9ba5c939253eb25bad117a65c930d70f137f77af0ec",
       "skillPath": "harness/pstack/claude-code/skills/teach/SKILL.md",
-      "computedHash": "3c3934fa3bb690ffe9c7f9ba5c939253eb25bad117a65c930d70f137f77af0ec"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "technical-writing": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "4a8b50628c064dc9cd1c6e7d4e7325c21ffd3572f52775d3a0381fd8a69259f7",
       "skillPath": "harness/pstack/claude-code/skills/technical-writing/SKILL.md",
-      "computedHash": "4a8b50628c064dc9cd1c6e7d4e7325c21ffd3572f52775d3a0381fd8a69259f7"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "unslop": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c",
       "skillPath": "harness/pstack/claude-code/skills/unslop/SKILL.md",
-      "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "voice": {
-      "source": "jedevc/voice.md",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/voice/SKILL.md",
-      "computedHash": ""
+      "source": "jedevc/voice.md",
+      "sourceType": "github"
     },
     "wait-what": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/productivity/wait-what/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "why": {
-      "source": "cursor/plugins",
       "commit": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
-      "sourceType": "github",
+      "computedHash": "2050d10fff1d0fa6e19c0a96552a641af6a24f012614955a6dcf3763bf54ac3c",
       "skillPath": "harness/pstack/claude-code/skills/why/SKILL.md",
-      "computedHash": "2050d10fff1d0fa6e19c0a96552a641af6a24f012614955a6dcf3763bf54ac3c"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "writing-for-agents": {
+      "skillFolderHash": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "skillFolderHash": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b"
+      "sourceUrl": "https://github.com/mattpocock/skills.git"
     }
-  }
+  },
+  "version": 2
 }
