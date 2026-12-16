@@ -53,19 +53,25 @@ export function hasTimedOut(request: Pick<ReviewRequest, 'requestedAt'>, waitHou
 
 type PromptRequest = Pick<ReviewRequest, 'host' | 'repository' | 'number' | 'url' | 'round' | 'rounds'>;
 
+const THREADS_QUERY =
+  'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(last: 100) { nodes { id isResolved comments(first: 1) { nodes { pullRequestReview { databaseId } } } } } } } }';
+const RESOLVE_MUTATION = 'mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }';
+
 export function reviewPrompt(request: PromptRequest, review: Review): string {
   const { repository, number, url, round, rounds } = request;
   const hostFlag = request.host === 'github.com' ? '' : ` --hostname ${request.host}`;
   const api = `gh api${hostFlag}`;
   const pull = `repos/${repository}/pulls/${number}`;
+  const [owner, name] = repository.split('/');
+  const openThreads = `.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | select(.comments.nodes[0].pullRequestReview.databaseId == ${review.id}) | .id`;
   const last = round >= rounds;
   const lastStep = last
     ? [
-        '5. Do not ask for a new review, because this is the last round. Tell me that the Copilot review loop is done.',
+        '6. Do not ask for a new review, because this is the last round. Tell me that the Copilot review loop is done.',
         '   Give one line for each comment of this round: the URL of the comment, then your change or your pushback.',
       ]
     : [
-        `5. Run \`bb copilot-reviews request\`. This command asks Copilot for review round ${round + 1}. This thread gets that review when Copilot answers.`,
+        `6. Run \`bb copilot-reviews request\`. This command asks Copilot for review round ${round + 1}. This thread gets that review when Copilot answers.`,
         '   If the review has no comments and you changed nothing, do not run the command. Tell me that Copilot has no more comments.',
       ];
   return [
@@ -86,6 +92,15 @@ export function reviewPrompt(request: PromptRequest, review: Review): string {
     '4. Reply to each comment in its thread on GitHub. Say what you changed, or why you changed nothing:',
     '',
     `    ${api} ${pull}/comments/<comment-id>/replies -f body='<your reply>'`,
+    '',
+    '5. Resolve each thread of this review on GitHub. Do this also for a thread where you pushed back.',
+    '   This command gives the IDs of the open threads of this review:',
+    '',
+    `    ${api} graphql -f owner=${owner} -f name=${name} -F number=${number} -f query='${THREADS_QUERY}' --jq '${openThreads}'`,
+    '',
+    '   Resolve each thread with this command:',
+    '',
+    `    ${api} graphql -f id=<thread-id> -f query='${RESOLVE_MUTATION}'`,
     '',
     ...lastStep,
   ].join('\n');

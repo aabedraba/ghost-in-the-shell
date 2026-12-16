@@ -13,9 +13,9 @@ loop has a fixed number of rounds. The default is 2.
    of N)`. The automation runs `bb copilot-reviews check` each minute.
 2. When Copilot answers, the thread gets a `/receiving-code-review` message
    with the review, and the plugin deletes the automation.
-3. The thread answers the review, pushes, and runs `bb copilot-reviews request`
-   for the next round. After the last round, the thread tells the user that
-   the loop is done.
+3. The thread answers the review, pushes, replies on GitHub, resolves each
+   review thread, and runs `bb copilot-reviews request` for the next round.
+   After the last round, the thread tells the user that the loop is done.
 
 The message of each round carries the steps. Follow that message.
 
