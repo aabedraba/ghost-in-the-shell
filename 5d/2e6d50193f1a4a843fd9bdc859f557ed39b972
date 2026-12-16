@@ -1,0 +1,14 @@
+skills/explain-pr/SKILL.md
+  h_4e6eaebc850750 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5d2e6d50193f1a4a843fd9bdc859f557ed39b972",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
