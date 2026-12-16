@@ -1,0 +1,36 @@
+README.md
+  h_4e6eaebc850750 91
+bb-plugins/bb-plugin-link-preview/.gitignore
+  h_4e6eaebc850750 1-2
+bb-plugins/bb-plugin-link-preview/README.md
+  h_4e6eaebc850750 1-48
+bb-plugins/bb-plugin-link-preview/app.tsx
+  h_4e6eaebc850750 1-329
+bb-plugins/bb-plugin-link-preview/link.ts
+  h_4e6eaebc850750 1-69
+bb-plugins/bb-plugin-link-preview/logic.test.ts
+  h_4e6eaebc850750 1-107
+bb-plugins/bb-plugin-link-preview/logic.ts
+  h_4e6eaebc850750 1-113
+bb-plugins/bb-plugin-link-preview/nub.lock
+  h_4e6eaebc850750 1-1223
+bb-plugins/bb-plugin-link-preview/package.json
+  h_4e6eaebc850750 1-46
+bb-plugins/bb-plugin-link-preview/portal-scope.ts
+  h_4e6eaebc850750 1-15
+bb-plugins/bb-plugin-link-preview/server.ts
+  h_4e6eaebc850750 1-307
+bb-plugins/bb-plugin-link-preview/tsconfig.json
+  h_4e6eaebc850750 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fc30d1c65cd7ce05ec46e61eb7fbe5dd9462fe67",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
