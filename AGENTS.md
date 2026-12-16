@@ -8,7 +8,11 @@
 
 **JavaScript and TypeScript.** Use `nub`, never `node`, `npm`, `npx`, `pnpm`, `yarn`, or `nvm`.
 
+**Comments, tests, and copy.** If your change adds or edits a code comment, run `no-comments` on the diff before you finish. The Skill tool cannot load `no-comments` because its frontmatter sets `disable-model-invocation`, so follow `~/.agents/skills/no-comments/SKILL.md` by hand. Before you write or edit a test, invoke `writing-tests`. Before you write or edit product text, such as a UI label, CLI output, or an error message, invoke `writing-user-facing-copy`.
+
 **Delegated work.** Assume that I read nothing after my order: no report from a thread or a subagent, and none of your answers to one. A progress report gets one line from you. When the last one ends, invoke `debrief` and send one message with each decision and each result.
+
+**bb threads.** Every bb thread you spawn runs on Opus. Pass `--model` with the newest Opus ID from `bb provider models`. Pass `--reasoning-level high` for a typical task. Pass `--reasoning-level xhigh` for a complex task. A complex task changes many files, needs a design decision, or looks for a bug with no known cause.
 
 **When I say "wait, what".** That message did not land. Re-pitch it with the context I am missing, in Simplified Technical English, using the ubiquitous language from `CONTEXT.md`.
 
