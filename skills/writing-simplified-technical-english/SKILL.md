@@ -24,7 +24,7 @@ Every rule below carries a **cue**: the mechanical thing you search for, or coun
 | Commit messages, PR bodies | Yes |
 | READMEs, docs, ADRs | Yes |
 | Error and log strings a person reads | Yes |
-| Identifiers: variable, function, type, file names | **No.** Naming follows the language convention |
+| Identifiers: variable, function, type, file names | **No.** Naming follows the language convention, but rule 16 applies |
 | Code itself, test names, fixture data | **No** |
 
 The dictionary is licensed, so the approved-word list is not reproduced here. Vocabulary stays a judgment call. The rules below are not.
@@ -151,6 +151,12 @@ Skip this only for a technical name the reader certainly knows in this repo.
 
 **Cue:** find the first use of each short capitalized form.
 
+### 16. Use American spelling
+
+Write `catalog`, not `catalogue`, in prose and in new names, as the ASD-STE100 dictionary does. If the repository already spells the word, match it.
+
+**Cue:** search for `our`, `ogue`, and `ise`.
+
 ## What does not transfer
 
 Be honest about the edges, so nobody applies the standard where it does not belong.
@@ -162,11 +168,11 @@ Be honest about the edges, so nobody applies the standard where it does not belo
 
 ## The check
 
-Run the 15 cues over the draft before you send it. This is faster than a re-read for feel, and it finds what a re-read misses.
+Run the 16 cues over the draft before you send it. This is faster than a re-read for feel, and it finds what a re-read misses.
 
 Start with the five cues that are a plain text search, because they cost one pass each and need no judgment: `ing`, `—`, `should`, `has`, `you will`.
 
-The draft is done when every one of the 15 cues comes back clean. A draft that reads well is not done.
+The draft is done when every one of the 16 cues comes back clean. A draft that reads well is not done.
 
 ## Why it holds
 
