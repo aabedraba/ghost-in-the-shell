@@ -1,0 +1,14 @@
+AGENTS.md
+  h_4e6eaebc850750 11-12,15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1e1b20d16620287c70bdb13580c23e57dba4f953",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
