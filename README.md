@@ -88,6 +88,7 @@ Give each rule `paths:` frontmatter. A rule with no `paths` loads in every sessi
 | `files-editor` | A file tree and an editor for the workspace of a thread. A fork, see [its README](bb-plugins/bb-plugin-files-editor/README.md). |
 | `grafana` | Lists the Grafana dashboards that I watch and opens them in bb. |
 | `html-in-browser` | Opens a local HTML file in the bb Browser, with no server. |
+| `link-preview` | Shows where a link goes when the pointer is on it: the page title, the redirects, and the GitHub pull request state. |
 | `my-pull-requests` | Shows my open pull requests next to the threads that work on them. |
 | `pr-title` | Puts the PR number in front of the thread title, as in `#1388 - Prepare user suspension tools`. |
 | `project-tree` | Shows the files of a thread in its side panel. |
