@@ -1,0 +1,20 @@
+bb-plugins/bb-plugin-copilot-reviews/PLUGIN_OVERVIEW.md
+  h_4e6eaebc850750 7
+bb-plugins/bb-plugin-copilot-reviews/logic.ts
+  h_4e6eaebc850750 56-59,65-66,70,74,96-104
+bb-plugins/bb-plugin-copilot-reviews/loop.test.ts
+  h_4e6eaebc850750 74-75
+bb-plugins/bb-plugin-copilot-reviews/skills/copilot-reviews/SKILL.md
+  h_4e6eaebc850750 16-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a782f0555f83270d0494dfc857063515ef96b56f",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
