@@ -1,0 +1,20 @@
+ukc/home/.local/lib/ghost-in-the-shell/hooks/artifact-pool-note.sh
+  h_4e6eaebc850750 1-10
+ukc/home/.local/lib/ghost-in-the-shell/hooks/plan-ref-gate.py
+  h_4e6eaebc850750 1-157
+ukc/home/.local/lib/ghost-in-the-shell/settings.sh
+  h_4e6eaebc850750 20-29
+ukc/reference.md
+  h_4e6eaebc850750 30-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b3661814b2e6e6b4a433a187a3c9b4acd0b87211",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
