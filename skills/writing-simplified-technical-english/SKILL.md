@@ -149,7 +149,9 @@ Reserve `can` for ability and `may` for genuine permission. `Should` does not te
 
 Skip this only for a technical name the reader certainly knows in this repo.
 
-**Cue:** find the first use of each short capitalized form.
+A reference ID from a plan or a list (`U6`, `Q9`, `C3`) gets its short meaning each time, not only on first use.
+
+**Cue:** find the first use of each short capitalized form. Then find each reference ID, and check that its meaning is next to it.
 
 ### 16. Use American spelling
 

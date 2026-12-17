@@ -14,6 +14,8 @@ The user gave an order, and you started threads or subagents for it. They report
 
 A report from a thread or a subagent is for you. Record it and act on it.
 
+A "completed" notice means that the turn ended, not the task. Read the last message of the thread before you count the part as ended.
+
 Write one line to the user: the part that ended, and the number of parts that continue. Keep the content of the report for the debrief.
 
 Write more only if the user must act now:
@@ -31,12 +33,14 @@ Send one message, the debrief. A person who has only the order and the debrief c
 Put the sections in this order:
 
 1. **The order.** Two sentences at most: the request, and its date.
-2. **Decisions for you.** A numbered list. Each item has the question, the context that the answer needs, your recommendation, and the exact word that answers it.
-3. **Results.** A table with one row for each part: the part, its state, its location (branch, thread, PR, or link), and its proof.
+2. **Decisions for you.** A numbered list. Each item has the question, the context that the answer needs, your recommendation, and the exact word that answers it. A question goes into this list only after you looked for the answer in the repository, the tracker, and the earlier threads. A fact is yours to find.
+3. **Results.** A table with one row for each part: the part, its state, its location (branch, thread, PR, or link), and its proof. A report is a claim. Check each claim that is cheap to check on the real artifact before it goes into the table. Put the others in **Not proven**.
 4. **Not proven.** Each claim that no run confirmed, and the reason.
 5. **Choices I made.** Each choice that you made alone and that the user can reverse.
 6. **Findings.** Each problem outside the order that you found and did not change.
 7. **Cost.** Each system that continues to run or to cost money.
+
+An item about a change has three parts: what it was, what it is now, and what that changes for the user.
 
 The debrief is complete when:
 

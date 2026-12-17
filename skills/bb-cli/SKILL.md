@@ -1,6 +1,6 @@
 ---
 name: bb-cli
-description: "Inspect or manage BB state with the bb CLI; use for BB commands and configuration."
+description: "Inspect or manage BB state with the bb CLI. Use before the first bb command of a session, and before you spawn, message, answer, archive, or restore a thread."
 ---
 
 # BB CLI
@@ -77,6 +77,10 @@ A plugin's commands and settings are documented in that plugin's own skill.
   direction, a hard stop, or a critical clarification; use `--mode queue` for
   non-urgent follow-ups. A send reported as `queued` is not a failure; do not
   resend it.
+- To answer a thread that is blocked on a question, use
+  `bb thread interactions list <thread-id>`, then
+  `bb thread interactions answer`. A `bb thread tell` to that thread waits in
+  the queue behind the question.
 - For a review or fix pipeline, spawn the follow-up with
   `--environment <environment-id>` from `bb thread show <thread-id> --json` so
   it sees the same files.
