@@ -32,6 +32,8 @@ ssh -p 2222 -o StrictHostKeyChecking=no agent@localhost id
 - `artifact-pool-note.sh` runs at the start of a session. If the bb Account Pooler routes the thread, the hook tells the agent to run `bb pool bypass` before it publishes an artifact. Claude Code refuses the Artifact tool in a routed thread before a tool hook can run, so the note comes at the start.
 - `plan-ref-gate.py` runs before each shell command. It stops a `git push` if a commit in the push names a private plan. The patterns are in `~/.config/ghost-in-the-shell/plan-refs.conf`, with one line for each repository: text from the remote URL, the path that can hold references, and a Python regex. That file is only on the machine, because this repository is public.
 
+On the Mac, `install.sh` runs `host/claude-hooks/install.sh`, which puts the same two hooks into the same paths. If `plan-refs.conf` is not on the Mac, that script copies it from the machine one time.
+
 ## The root volume
 
 The platform boots the image with a root file system in memory, and that root does not stay after a restart. So `ukc/boot.sh`, the first process, makes the volume `remote-dev` the root of the machine, as exe.dev does:
