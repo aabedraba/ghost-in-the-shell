@@ -1,0 +1,16 @@
+.claude/skills/syncing-skills/SKILL.md
+  h_4e6eaebc850750 16,31,34,36,40-42
+install.sh
+  h_4e6eaebc850750 90,101-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9b47fe5b6f854a54db6f1344425ded149e5a2ffe",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
