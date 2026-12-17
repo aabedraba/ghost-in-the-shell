@@ -271,6 +271,13 @@ else
   fi
 fi
 
+step "Claude Code hooks"
+if [[ $DRY -eq 1 ]]; then
+  "$REPO/host/claude-hooks/install.sh" --dry-run
+else
+  "$REPO/host/claude-hooks/install.sh"
+fi
+
 # Each entry is "<plugin>@<marketplace> <marketplace source>". A third-party
 # plugin cannot live in skills/, because its subagents and skills call each
 # other by the plugin prefix. So the plugin installs whole from its
