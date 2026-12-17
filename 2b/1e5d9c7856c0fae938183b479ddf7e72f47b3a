@@ -1,0 +1,18 @@
+skills-lock.json
+  h_4e6eaebc850750 52-54,172-174,186-188,246-248
+skills/pr-description/SKILL.md
+  h_4e6eaebc850750 1-75
+skills/pr-description/UPLOAD.md
+  h_4e6eaebc850750 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2b1e5d9c7856c0fae938183b479ddf7e72f47b3a",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
