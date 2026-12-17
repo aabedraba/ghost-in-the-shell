@@ -1,7 +1,4 @@
 #!/bin/sh
-# Merge the attribution and cleanupPeriodDays settings into
-# ~/.claude/settings.json.
-#
 # The settings cannot ship as a file, because Claude Code and `claude plugin
 # install` also write settings.json, and a shipped file replaces their keys.
 # The merge keeps every other key, so the image build and push-home.sh can
@@ -20,5 +17,14 @@ f="$d/settings.json"
 mkdir -p "$d"
 [ -s "$f" ] || printf '{}' > "$f"
 t="$d/.settings.json.tmp"
-jq '. + {attribution: {commit: "", pr: "", sessionUrl: false}, cleanupPeriodDays: 36500}' "$f" > "$t"
+h=/home/agent/.local/lib/ghost-in-the-shell/hooks
+jq --arg note "sh $h/artifact-pool-note.sh" --arg gate "python3 $h/plan-ref-gate.py" '
+  def ours: [$note, $gate];
+  def without_ours: map(select(.hooks | all(.command as $c | ours | index($c) | not)));
+  . + {attribution: {commit: "", pr: "", sessionUrl: false}, cleanupPeriodDays: 36500}
+  | .hooks.SessionStart = ((.hooks.SessionStart // [] | without_ours)
+      + [{hooks: [{type: "command", command: $note}]}])
+  | .hooks.PreToolUse = ((.hooks.PreToolUse // [] | without_ours)
+      + [{matcher: "Bash", hooks: [{type: "command", command: $gate}]}])
+' "$f" > "$t"
 mv "$t" "$f"
