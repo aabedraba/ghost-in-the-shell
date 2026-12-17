@@ -1,0 +1,24 @@
+host/claude-hooks/install.sh
+  s_667f75dc20b330::t_60275343d83077 1-37,40-46,49-82
+  s_667f75dc20b330::t_656d2bcf0f618c 38-39,47-48
+install.sh
+  s_667f75dc20b330::t_e1918263100e7e 274-280
+ukc/reference.md
+  s_667f75dc20b330::t_b5b9b0c69d8ae0 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "adcbe9565f6ad2b8f1a01d7889258979075f4d53",
+  "prompts": {},
+  "sessions": {
+    "s_667f75dc20b330": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f8adecb2-760c-4319-a6ac-c994c7f604aa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
