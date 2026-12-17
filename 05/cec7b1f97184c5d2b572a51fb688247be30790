@@ -1,0 +1,18 @@
+skills-lock.json
+  h_4e6eaebc850750 16-22,81-87
+skills/bump-holocron-consumers/SKILL.md
+  h_4e6eaebc850750 1-137
+skills/holocron/SKILL.md
+  h_4e6eaebc850750 1-1022
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "05cec7b1f97184c5d2b572a51fb688247be30790",
+  "prompts": {},
+  "humans": {
+    "h_4e6eaebc850750": {
+      "author": "aabedraba <27779735+aabedraba@users.noreply.github.com>"
+    }
+  }
+}
