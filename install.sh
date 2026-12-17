@@ -87,6 +87,7 @@ fi
 # step below links it back, so a clone on a second machine gets the skill too.
 # If the machine lock holds the name, the skill came from upstream, and its pin
 # joins skills-lock.json below.
+LOCAL_SKILLS="$HOME/.agents/local-skills"
 declare -a ADOPTED=()
 for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
   [[ -d "$store" ]] || continue
@@ -97,6 +98,10 @@ for store in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
     [[ -f "$dir/SKILL.md" ]] || continue
     name="$(basename "$dir")"
     [[ -e "$REPO/skills/$name" || -e "$REPO/.claude/skills/$name" ]] && continue
+    if [[ -f "$LOCAL_SKILLS" ]] && grep -qxF "$name" "$LOCAL_SKILLS"; then
+      info "local $name (named in ~/.agents/local-skills)"
+      continue
+    fi
     info "adopt $name -> skills/$name (was ${store/#$HOME/~} only)"
     run mv "$dir" "$REPO/skills/$name"
     ADOPTED+=("$name")

@@ -13,6 +13,7 @@ Four words carry the model. `install.sh` prints all four, so the same words name
 - The **source** is this repository. Every skill keeps its real directory in `skills/`, and `skills-lock.json` names the ones that come from upstream.
 - A **link** lives in the global store and points here. Never the reverse. `skills add` needs a real directory tree at `~/.agents/skills`, so that path must hold what it expects to find.
 - A **stray** is a real directory in a global store that the source does not hold. A global `skills add` creates one. `install.sh` **adopts** it into `skills/`.
+- A **local** skill is a stray named in `~/.agents/local-skills`, one name per line. `install.sh` prints a `local` line for it and leaves it in the global store, so it stays on this machine and out of the public repository. To make a skill local after an adopt, move `skills/<name>` back to `~/.agents/skills/<name>`, delete its pin from `skills-lock.json`, and add its name to the file.
 - A **landing** is a directory the `skills` CLI wrote into `.claude/skills/` in this checkout. A project-scoped `skills add` creates one, because the CLI has no flag for another path. `install.sh` **lands** it in `skills/` when the lock names it, and it replaces the copy there.
 
 ## Steps
@@ -27,14 +28,18 @@ Four words carry the model. `install.sh` prints all four, so the same words name
 
 ## Done when
 
-Every entry in `~/.claude/skills` resolves inside this repository, neither global store holds a real directory, and `.claude/skills/` holds no directory that the lock names.
+Every entry in `~/.claude/skills` except a local skill resolves inside this repository, neither global store holds a real directory except a local skill, and `.claude/skills/` holds no directory that the lock names.
 
 ```sh
+is_local() { grep -qxF "$(basename "$1")" ~/.agents/local-skills 2>/dev/null; }
 for d in ~/.claude/skills/*; do
+  is_local "$d" && continue
   real="$(readlink -f "$d")"
   [[ "$real" == "$PWD"/* ]] || echo "outside the source: $d -> $real"
 done
-find ~/.agents/skills ~/.claude/skills -maxdepth 1 -mindepth 1 -type d
+for d in $(find ~/.agents/skills ~/.claude/skills -maxdepth 1 -mindepth 1 -type d); do
+  is_local "$d" || echo "stray: $d"
+done
 for d in .claude/skills/*/; do
   jq -e --arg n "$(basename "$d")" '.skills | has($n)' skills-lock.json >/dev/null && echo "landing not moved: $d"
 done
