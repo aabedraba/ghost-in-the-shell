@@ -19,6 +19,37 @@ loop has a fixed number of rounds. The default is 2.
 
 The message of each round carries the steps. Follow that message.
 
+## Answer a review
+
+Take `OWNER/NAME`, the PR number, and the review ID from the review URL in
+the message. The review ID follows `#pullrequestreview-`. If the message
+names a host, add `--hostname <host>` to each command.
+
+Read the review and its inline comments:
+
+```
+gh api repos/OWNER/NAME/pulls/NUMBER/reviews/REVIEW_ID --jq .body
+gh api --paginate repos/OWNER/NAME/pulls/NUMBER/reviews/REVIEW_ID/comments
+```
+
+Reply to a comment in its thread:
+
+```
+gh api repos/OWNER/NAME/pulls/NUMBER/comments/COMMENT_ID/replies -f body='<reply>'
+```
+
+Get the IDs of the open threads of the review:
+
+```
+gh api graphql -f owner=OWNER -f name=NAME -F number=NUMBER -f query='query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(last: 100) { nodes { id isResolved comments(first: 1) { nodes { pullRequestReview { databaseId } } } } } } } }' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | select(.comments.nodes[0].pullRequestReview.databaseId == REVIEW_ID) | .id'
+```
+
+Resolve each thread, also a thread where you pushed back:
+
+```
+gh api graphql -f id=THREAD_ID -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }'
+```
+
 ## Commands
 
 ```

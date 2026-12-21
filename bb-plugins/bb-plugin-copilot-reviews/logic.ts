@@ -51,58 +51,26 @@ export function hasTimedOut(request: Pick<ReviewRequest, 'requestedAt'>, waitHou
   return now - request.requestedAt > waitHours * 60 * 60 * 1000;
 }
 
-type PromptRequest = Pick<ReviewRequest, 'host' | 'repository' | 'number' | 'url' | 'round' | 'rounds'>;
-
-const THREADS_QUERY =
-  'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(last: 100) { nodes { id isResolved comments(first: 1) { nodes { pullRequestReview { databaseId } } } } } } } }';
-const RESOLVE_MUTATION = 'mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }';
+type PromptRequest = Pick<ReviewRequest, 'host' | 'number' | 'round' | 'rounds'>;
 
 export function reviewPrompt(request: PromptRequest, review: Review): string {
-  const { repository, number, url, round, rounds } = request;
-  const hostFlag = request.host === 'github.com' ? '' : ` --hostname ${request.host}`;
-  const api = `gh api${hostFlag}`;
-  const pull = `repos/${repository}/pulls/${number}`;
-  const [owner, name] = repository.split('/');
-  const openThreads = `.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | select(.comments.nodes[0].pullRequestReview.databaseId == ${review.id}) | .id`;
-  const last = round >= rounds;
-  const lastStep = last
-    ? [
-        '6. Do not ask for a new review, because this is the last round. Tell me that the Copilot review loop is done.',
-        '   Give one line for each comment of this round: the URL of the comment, then your change or your pushback.',
-      ]
-    : [
-        `6. Run \`bb copilot-reviews request\`. This command asks Copilot for review round ${round + 1}. This thread gets that review when Copilot answers.`,
-        '   If the review has no comments and you changed nothing, do not run the command. Tell me that Copilot has no more comments.',
-      ];
+  const { host, number, round, rounds } = request;
+  const lastStep =
+    round >= rounds
+      ? '5. This is the last round. Tell me that the Copilot review loop is done, with one line for each comment: its URL and what you did.'
+      : `5. Run \`bb copilot-reviews request\` for round ${round + 1}. If the review had no comments, do not run it. Tell me that Copilot has no more comments.`;
   return [
-    `/receiving-code-review GitHub Copilot reviewed pull request #${number} (${url}). This is review round ${round} of ${rounds}. The review is ${review.url}.`,
+    `/receiving-code-review Copilot reviewed PR #${number}, round ${round} of ${rounds}: ${review.url}`,
     '',
-    'Read the review and its inline comments first:',
+    '1. If a comment needs a redesign, ask me first. A redesign changes the approach, a public interface, or the scope of the PR.',
+    '2. Fix each other comment, or push back with a technical reason.',
+    '3. Commit and push the fixes. I approve the commit and the push.',
+    '4. Reply to each comment on GitHub. Then resolve each thread of this review.',
+    lastStep,
     '',
-    `    ${api} ${pull}/reviews/${review.id} --jq .body`,
-    `    ${api} --paginate ${pull}/reviews/${review.id}/comments`,
-    '',
-    'Then do these steps in order:',
-    '',
-    '1. Apply the skill to each comment. If a comment needs a redesign, stop and ask me before you change anything.',
-    '   A redesign is a change to the approach, to a public interface, or to the scope of the pull request. After I answer, continue with step 2.',
-    '2. For each other comment, make the fix, or push back with a technical reason.',
-    '3. Commit the fixes. Then push the commit to the branch of the pull request. I approve this commit and this push now, so do not ask again.',
-    '   If there is nothing to commit, skip this step.',
-    '4. Reply to each comment in its thread on GitHub. Say what you changed, or why you changed nothing:',
-    '',
-    `    ${api} ${pull}/comments/<comment-id>/replies -f body='<your reply>'`,
-    '',
-    '5. Resolve each thread of this review on GitHub. Do this also for a thread where you pushed back.',
-    '   This command gives the IDs of the open threads of this review:',
-    '',
-    `    ${api} graphql -f owner=${owner} -f name=${name} -F number=${number} -f query='${THREADS_QUERY}' --jq '${openThreads}'`,
-    '',
-    '   Resolve each thread with this command:',
-    '',
-    `    ${api} graphql -f id=<thread-id> -f query='${RESOLVE_MUTATION}'`,
-    '',
-    ...lastStep,
+    host === 'github.com'
+      ? 'The copilot-reviews skill has the gh commands.'
+      : `The copilot-reviews skill has the gh commands. Add \`--hostname ${host}\` to each one.`,
   ].join('\n');
 }
 

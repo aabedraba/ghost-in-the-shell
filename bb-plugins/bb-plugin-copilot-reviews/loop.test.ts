@@ -70,9 +70,7 @@ describe('review loop', () => {
     expect(world.tells).toHaveLength(1);
     expect(world.tells[0]).toContain('/receiving-code-review');
     expect(world.tells[0]).toContain('round 1 of 2');
-    expect(world.tells[0]).toContain('reviews/13/comments');
-    expect(world.tells[0]).toContain('pullRequestReview.databaseId == 13');
-    expect(world.tells[0]).toContain('resolveReviewThread');
+    expect(world.tells[0]).toContain('#pullrequestreview-13');
     expect(world.tells[0]).toContain('bb copilot-reviews request');
     expect(world.automations.size).toBe(0);
   });
