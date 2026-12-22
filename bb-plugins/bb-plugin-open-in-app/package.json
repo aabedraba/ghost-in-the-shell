@@ -1,0 +1,42 @@
+{
+  "name": "bb-plugin-open-in-app",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "Open in App",
+    "description": "Open Linear links in the Linear desktop app. If the app is not installed, the link opens in the browser.",
+    "branding": {
+      "icon": "ExternalLink"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "hono": "^4.11.9",
+    "react": "^19.0.0",
+    "sonner": "^2.0.8",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
+  },
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "bb plugin build ."
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "nub",
+      "version": "^0.9.6",
+      "onFail": "ignore"
+    }
+  }
+}

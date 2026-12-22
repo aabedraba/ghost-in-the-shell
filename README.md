@@ -90,6 +90,7 @@ Give each rule `paths:` frontmatter. A rule with no `paths` loads in every sessi
 | `html-in-browser` | Opens a local HTML file in the bb Browser, with no server. |
 | `link-preview` | Shows where a link goes when the pointer is on it: the page title, the redirects, and the GitHub pull request state. |
 | `my-pull-requests` | Shows my open pull requests next to the threads that work on them. |
+| `open-in-app` | Opens Linear links in the Linear desktop app, or in the browser if the app is not installed. |
 | `pr-title` | Puts the PR number in front of the thread title, as in `#1388 - Prepare user suspension tools`. |
 | `project-tree` | Shows the files of a thread in its side panel. |
 | `projects-with-threads` | Shows a project in the sidebar only when it has threads. |
