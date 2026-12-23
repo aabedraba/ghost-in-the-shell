@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install on this Mac the two Claude Code hooks of the remote dev machine.
+# Install on this Mac the Claude Code hooks of the remote dev machine.
 #
 #   host/claude-hooks/install.sh            apply
 #   host/claude-hooks/install.sh --dry-run  print what would change, touch nothing
@@ -55,15 +55,17 @@ fi
 settings="$HOME/.claude/settings.json"
 note="sh '$lib/artifact-pool-note.sh'"
 gate="python3 '$lib/plan-ref-gate.py'"
+commit="python3 '$lib/commit-gate.py'"
 merged="$(mktemp)"
 if [[ -f "$settings" ]]; then cat "$settings"; else printf '{}'; fi \
-  | jq --arg note "$note" --arg gate "$gate" '
-    def ours: [$note, $gate];
+  | jq --arg note "$note" --arg gate "$gate" --arg commit "$commit" '
+    def ours: [$note, $gate, $commit];
     def without_ours: map(select(.hooks | all(.command as $c | ours | index($c) | not)));
     .hooks.SessionStart = ((.hooks.SessionStart // [] | without_ours)
         + [{hooks: [{type: "command", command: $note}]}])
     | .hooks.PreToolUse = ((.hooks.PreToolUse // [] | without_ours)
-        + [{matcher: "Bash", hooks: [{type: "command", command: $gate}]}])
+        + [{matcher: "Bash", hooks: [{type: "command", command: $gate},
+            {type: "command", command: $commit}]}])
   ' > "$merged"
 if [[ -f "$settings" ]] && cmp -s "$merged" "$settings"; then
   info "ok   SessionStart and PreToolUse hooks in ~/.claude/settings.json"

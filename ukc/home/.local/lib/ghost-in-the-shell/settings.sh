@@ -18,13 +18,15 @@ mkdir -p "$d"
 [ -s "$f" ] || printf '{}' > "$f"
 t="$d/.settings.json.tmp"
 h=/home/agent/.local/lib/ghost-in-the-shell/hooks
-jq --arg note "sh $h/artifact-pool-note.sh" --arg gate "python3 $h/plan-ref-gate.py" '
-  def ours: [$note, $gate];
+jq --arg note "sh $h/artifact-pool-note.sh" --arg gate "python3 $h/plan-ref-gate.py" \
+  --arg commit "python3 $h/commit-gate.py" '
+  def ours: [$note, $gate, $commit];
   def without_ours: map(select(.hooks | all(.command as $c | ours | index($c) | not)));
   . + {attribution: {commit: "", pr: "", sessionUrl: false}, cleanupPeriodDays: 36500}
   | .hooks.SessionStart = ((.hooks.SessionStart // [] | without_ours)
       + [{hooks: [{type: "command", command: $note}]}])
   | .hooks.PreToolUse = ((.hooks.PreToolUse // [] | without_ours)
-      + [{matcher: "Bash", hooks: [{type: "command", command: $gate}]}])
+      + [{matcher: "Bash", hooks: [{type: "command", command: $gate},
+          {type: "command", command: $commit}]}])
 ' "$f" > "$t"
 mv "$t" "$f"

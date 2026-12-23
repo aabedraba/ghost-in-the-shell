@@ -27,12 +27,13 @@ docker run --rm -it --privileged -p 2222:22 -e PUBKEY="$(cat ~/.ssh/id_ed25519.p
 ssh -p 2222 -o StrictHostKeyChecking=no agent@localhost id
 ```
 
-**Claude Code hooks.** The settings script adds two hooks from `~/.local/lib/ghost-in-the-shell/hooks` to `~/.claude/settings.json`.
+**Claude Code hooks.** The settings script adds three hooks from `~/.local/lib/ghost-in-the-shell/hooks` to `~/.claude/settings.json`.
 
 - `artifact-pool-note.sh` runs at the start of a session. If the bb Account Pooler routes the thread, the hook tells the agent to run `bb pool bypass` before it publishes an artifact. Claude Code refuses the Artifact tool in a routed thread before a tool hook can run, so the note comes at the start.
-- `plan-ref-gate.py` runs before each shell command. It stops a `git push` if a commit in the push names a private plan. The patterns are in `~/.config/ghost-in-the-shell/plan-refs.conf`, with one line for each repository: text from the remote URL, the path that can hold references, and a Python regex. That file is only on the machine, because this repository is public.
+- `plan-ref-gate.py` runs before each shell command. It stops a `git push` or a `gh stack` push if a commit in the push names a private plan. The patterns are in `~/.config/ghost-in-the-shell/plan-refs.conf`, with one line for each repository: text from the remote URL, the path that can hold references, and a Python regex. That file is only on the machine, because this repository is public.
+- `commit-gate.py` runs before each shell command. It stops a `git push` or a `gh stack` push for two causes. The first cause is a commit message over the limits in `commit-gate.conf`, which is next to the script. Each line of that file gives text from the remote URL, the longest message line, and the most words in a body. The second cause is a code comment that the `no-comments` check did not see. The agent does the check, then puts `NO_COMMENTS_CHECKED=1` in front of the push. The gate then records each comment in `~/.local/state/ghost-in-the-shell/no-comments`, so one comment needs one check. License headers and tool directives do not count.
 
-On the Mac, `install.sh` runs `host/claude-hooks/install.sh`, which puts the same two hooks into the same paths. If `plan-refs.conf` is not on the Mac, that script copies it from the machine one time.
+On the Mac, `install.sh` runs `host/claude-hooks/install.sh`, which puts the same hooks into the same paths. If `plan-refs.conf` is not on the Mac, that script copies it from the machine one time.
 
 ## The root volume
 
