@@ -144,4 +144,4 @@ A transcript can hold a token that a tool printed. Keep the backup on this Mac.
 
 ## Third-party sources
 
-`skills-lock.json` names each upstream skill and its source. `writing-code-comments`, `writing-tests`, and `writing-user-facing-copy` come from [PostHog](https://github.com/PostHog/posthog), with my changes, so they have no upstream now.
+`skills-lock.json` names each upstream skill and its source. `writing-code-comments`, `writing-tests`, and `writing-user-facing-copy` come from [PostHog](https://github.com/PostHog/posthog), with my changes, so they have no upstream now. `receiving-code-review` comes from [obra/superpowers](https://github.com/obra/superpowers), and has no upstream now for the same reason.

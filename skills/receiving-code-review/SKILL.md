@@ -85,6 +85,23 @@ IF conflicts with your human partner's prior decisions:
 
 **your human partner's rule:** "External feedback - be skeptical, but check carefully"
 
+### From a reviewer agent
+
+Copilot and each review that starts with `ai` come from a reviewer agent. A reviewer agent posts in **rounds**: each round adds findings, and each push starts the rounds again. Most of its findings are real, and it always has more. So answer a round as one **batch**, with one push.
+
+1. **Collect the batch.** List each open review thread of the PR. Done when the list holds each thread with no reply from you.
+2. **Sort the batch before the first fix.** Give each finding one decision. Done when each finding has one.
+   - `fix here`: you reproduced it, and the fix stays inside what the PR already does.
+   - `new layer`: it is real, but the fix adds a mechanism, such as a table, a lock, a worker, or a flag. The fix goes into a new PR on top, so that the reviewed PR stops moving. Ask your human partner first.
+   - `decline`: you could not reproduce it, or it is against a decision of your human partner. Reply with the reason.
+3. **Sweep the class.** A finding is often one case of a **class**, such as "the step succeeds and the data is lost" or "a flag accepts a value that stops the job". Search the full diff for the other cases and fix them in this batch, because the next round finds the next case. Done when each reply names the class and its cases, or says that the finding has no class.
+4. **Review the batch as new code.** A fix that passes its own test can break a rule that the PR promised. Done when both checks are clean on the commit that you push:
+   - A new subagent reviews the diff of the batch, with `asimov:review` where that skill is loaded. Give it the diff and the PR body, not your replies. Fix each `blocker` and each `bug` that it proves.
+   - Run each proof in the PR body again, and correct the body where a result changed.
+5. **Read the threads again, then push one time.** A finding that arrived during your work joins the batch at step 2. On a stack, each push of a lower layer forces a rebase of each layer above it.
+6. **Reply in each thread** with the decision and the commit.
+7. **Say when the rounds stop paying.** If a round holds no `blocker` and no `bug`, tell your human partner, and recommend the human review as the next step.
+
 ## YAGNI Check for "Professional" Features
 
 ```
