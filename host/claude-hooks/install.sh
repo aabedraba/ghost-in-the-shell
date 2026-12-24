@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Install on this Mac the Claude Code hooks of the remote dev machine.
 #
-#   host/claude-hooks/install.sh            apply
-#   host/claude-hooks/install.sh --dry-run  print what would change, touch nothing
+#   host/claude-hooks/install.sh            apply the changes
+#   host/claude-hooks/install.sh --dry-run  print each change, and change nothing
 #
-# Idempotent. A second run gives the same settings.json.
+# The script is idempotent. A second run gives the same settings.json.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
