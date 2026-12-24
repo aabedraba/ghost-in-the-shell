@@ -4,16 +4,11 @@
 The config file gives one line for each repository:
 
     <text in the remote URL> <path that can hold references> <Python regex>
-
-A script error lets the push through, because Claude Code continues after a
-hook that fails.
 """
-import json
 import os
 import re
-import sys
 
-from pushes import deny, find_pushes, git, may_push, new_commits
+from pushes import deny, find_pushes, git, new_commits, run_gate
 
 CONF = os.path.expanduser("~/.config/ghost-in-the-shell/plan-refs.conf")
 OVERRIDE = "PLAN_REFS_CHECKED=1"
@@ -64,10 +59,8 @@ def check_push(cwd, remote, sources):
     return hits
 
 
-def main():
-    data = json.load(sys.stdin)
-    command = (data.get("tool_input") or {}).get("command") or ""
-    if not may_push(command) or OVERRIDE in command:
+def check(data, command):
+    if OVERRIDE in command:
         return
     hits = []
     for cwd, remote, sources in find_pushes(command, data.get("cwd") or os.getcwd()):
@@ -88,4 +81,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_gate("plan-ref-gate", check)

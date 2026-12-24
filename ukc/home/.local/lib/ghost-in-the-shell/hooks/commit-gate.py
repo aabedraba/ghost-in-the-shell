@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 import hashlib
-import json
 import os
 import re
-import sys
 
-from pushes import deny, find_pushes, git, resolve_sources, may_push, new_commits
+from pushes import deny, find_pushes, git, new_commits, resolve_sources, run_gate
 
 CONF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "commit-gate.conf")
 SEEN = os.path.expanduser("~/.local/state/ghost-in-the-shell/no-comments")
@@ -141,11 +139,7 @@ def shown(hits):
     return "\n".join(hits[:MAX_HITS]) + more
 
 
-def main():
-    data = json.load(sys.stdin)
-    command = (data.get("tool_input") or {}).get("command") or ""
-    if not may_push(command):
-        return
+def check(data, command):
     limits, messages, comments = None, [], []
     for cwd, remote, sources in find_pushes(command, data.get("cwd") or os.getcwd()):
         found_limits, found_messages, found_comments = check_push(cwd, remote, sources, command)
@@ -177,4 +171,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_gate("commit-gate", check)

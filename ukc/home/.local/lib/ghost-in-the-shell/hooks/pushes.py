@@ -3,6 +3,7 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 from typing import NamedTuple
 
 MAX_COMMITS = 200
@@ -119,3 +120,19 @@ def deny(reason):
         "permissionDecision": "deny",
         "permissionDecisionReason": reason,
     }}))
+
+
+def run_gate(name, check):
+    command = ""
+    try:
+        data = json.load(sys.stdin)
+        command = (data.get("tool_input") or {}).get("command") or ""
+        if may_push(command):
+            check(data, command)
+    except Exception as error:
+        if may_push(command):
+            deny(
+                f"{name}: the gate stopped with an error, so it did not check this push.\n"
+                f"{type(error).__name__}: {error}\n"
+                "Do not push. Give this error to the user."
+            )
