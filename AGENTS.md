@@ -2,7 +2,7 @@
 
 **Prose.** Every word a person reads is ASD-STE100 Simplified Technical English: chat, code comments, commit messages, docs, error strings. Not identifiers, not code. Invoke `writing-simplified-technical-english` and run its check.
 
-**Pull requests.** A PR title, a PR body, and a review comment take the `voice` skill in place of Simplified Technical English. Invoke `voice` before you write one.
+**Pull requests.** A PR title, a PR body, and a review comment take the `voice` skill in place of Simplified Technical English. Invoke `voice` before you write one. Open each PR as a draft. Before you mark it ready or ask for a review, invoke `ready-review`.
 
 **Commits.** Never name yourself in one. No `Co-Authored-By` for a model or a bot, no "Generated with" line, no session URL, no `AI:` note. Never pass `--author`, never write `git config user.*`, never work around a signing failure. The repository's git config is the only authority on identity, and a conditional include makes it differ per directory. Ask first before `push`, before `amend` on a pushed commit, before `rebase` or `reset --hard`, and before any commit on the default branch. One exception: on the branch of your own draft PR, amend, rebase, and push with `--force-with-lease` without a question, while no person has reviewed the PR. A review from Copilot or one that starts with `ai` is not from a person.
 
