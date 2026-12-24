@@ -92,6 +92,7 @@ Give each rule `paths:` frontmatter. A rule with no `paths` loads in every sessi
 | `my-pull-requests` | Shows my open pull requests next to the threads that work on them. |
 | `open-in-app` | Opens Linear links in the Linear desktop app, or in the browser if the app is not installed. |
 | `pr-title` | Puts the PR number in front of the thread title, as in `#1388 - Prepare user suspension tools`. |
+| `pr-watch` | Watches the pull requests of each thread. Tells the thread about new review comments and a conflict with the base, and sends a digest on each weekday. |
 | `project-tree` | Shows the files of a thread in its side panel. |
 | `projects-with-threads` | Shows a project in the sidebar only when it has threads. |
 | `release-runtime` | Stops the agent runtime of an idle thread from its composer. |
